@@ -1,0 +1,21 @@
+# Shared by every environment: parsing, taxonomy, classical matching, API.
+# Deliberately free of torch/transformers so the serving image stays small.
+# Versions are the verified-working set from the Python 3.11.9 venv (Phase 0).
+
+fastapi==0.163.2
+uvicorn[standard]==0.54.0
+python-multipart==0.0.34
+pydantic==2.14.3
+pydantic-settings==2.16.3
+SQLAlchemy==2.1.9
+
+pdfplumber==0.11.10
+python-docx==1.2.0
+
+spacy==3.8.18
+scikit-learn==1.9.1
+PyYAML==6.0.3
+httpx==0.28.1
+
+# spaCy English pipeline. Not on PyPI - install separately:
+#   python -m spacy download en_core_web_sm

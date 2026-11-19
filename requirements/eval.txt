@@ -1,0 +1,18 @@
+# Evaluation / local development environment (Windows + Linux).
+# CPU-only torch: training happens on Colab/Kaggle, never here.
+#
+# Install:
+#   python -m pip install -r requirements/eval.txt --extra-index-url https://download.pytorch.org/whl/cpu
+
+-r base.txt
+
+torch==2.15.0+cpu
+sentence-transformers==6.3.0
+
+# NOTE: transformers is 5.x, not 4.x. Most LoRA tutorials target 4.x and some
+# Trainer arguments moved. training/requirements.txt pins a matching trio.
+transformers==5.23.0
+peft==0.21.3
+accelerate==1.16.0
+sentencepiece==0.2.3
+protobuf==7.36.2

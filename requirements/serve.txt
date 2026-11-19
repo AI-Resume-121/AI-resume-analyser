@@ -1,0 +1,16 @@
+# Production serving environment. LINUX / DOCKER ONLY.
+#
+# Do NOT install this in the Windows development venv: llama-cpp-python builds
+# native code and is only exercised inside the container image.
+#
+# Production runs llama-cpp against a quantised GGUF adapter-merged model and
+# carries NO torch/transformers/peft - that is the whole point of the split.
+
+-r base.txt
+
+# Pin verified against PyPI (latest release at time of writing: 0.3.37).
+# Unlike every other pin in this project, this one has NOT been exercised in a
+# real install yet - it is first built in the Phase 9 Docker image. If the build
+# fails there, this pin is the thing to adjust.
+llama-cpp-python==0.3.37
+streamlit==1.67.0
