@@ -1,0 +1,94 @@
+# Hand-written alias map: abbreviations, trade names and spelling variants that
+# a taxonomy does not list but real resumes use constantly.
+#
+# Format:  <canonical target>: [<alias>, <alias>, ...]
+# Keys and values are canonicalised on load (lowercased, punctuation stripped
+# except + and #), so "Node.JS" and "nodejs" are the same entry.
+#
+# Rules:
+#   - An alias may belong to only one target; a duplicate is a load-time error.
+#   - Do not add an alias that is genuinely ambiguous out of context. "go" is
+#     excluded on purpose: "go to market", "go-getter". "golang" is listed.
+#   - The target should match an ESCO preferredLabel where one exists.
+#   - Write aliases in their NATURAL CASING ("K8s", "ML", "AWS"). Matching
+#     lowercases them anyway, but the synthetic data generator reuses these
+#     strings verbatim as document text, and a resume listing "ml" or "js" in
+#     lowercase does not look like a real resume.
+#   - Only list spellings people actually write. Inventions like "np numpy" or
+#     "pytest testing" inflate the alias count while adding no real recall, and
+#     they leak into generated documents as text no human would produce.
+
+skills:
+  javascript: [JS, ECMAScript, ES6, ES2015, Java Script]
+  typescript: [TS]
+  python: [Python3, CPython]
+  java: [Core Java, Java SE]
+  c++: [CPP, C plus plus]
+  c#: [CSharp, C Sharp]
+  golang: [Go lang, Go programming language]
+  ruby on rails: [Rails, RoR]
+  php: [PHP7, PHP8]
+
+  kubernetes: [K8s, K8, Kube]
+  docker: [Dockerised, Dockerized, Containerisation, Containerization]
+  amazon web services: [AWS]
+  microsoft azure: [Azure, MS Azure]
+  google cloud platform: [GCP, Google Cloud]
+  terraform: [HashiCorp Terraform]
+  jenkins: [Hudson]
+  continuous integration: [CI, CI/CD, CICD]
+  github actions: [GH Actions]
+
+  postgresql: [Postgres, psql, pgsql]
+  mysql: [My SQL]
+  microsoft sql server: [MSSQL, SQL Server, T-SQL, TSQL]
+  mongodb: [Mongo]
+  elasticsearch: [Elastic Search]
+  sqlite: [SQL Lite]
+  structured query language: [SQL]
+
+  react: [ReactJS, React.js]
+  angular: [AngularJS, Angular.js]
+  vue.js: [Vue, VueJS]
+  node.js: [Node, NodeJS]
+  next.js: [NextJS]
+  django: [Django REST Framework, DRF]
+  spring boot: [SpringBoot, Spring]
+  dot net: [.NET, dotnet, .NET Core, ASP.NET]
+  tailwind css: [Tailwind, TailwindCSS]
+
+  machine learning: [ML]
+  deep learning: [DL]
+  natural language processing: [NLP]
+  artificial intelligence: [AI]
+  tensorflow: [TF, Tensor Flow]
+  pytorch: [Torch, PyTorch]
+  scikit-learn: [sklearn, scikit learn]
+  large language models: [LLM, LLMs]
+  retrieval augmented generation: [RAG]
+
+  representational state transfer: [REST, RESTful, REST API, RESTful API]
+  graphql: [Graph QL]
+  grpc: [gRPC]
+  apache kafka: [Kafka]
+  rabbitmq: [Rabbit MQ]
+  microservices: [Micro services, Microservice architecture]
+
+  version control: [VCS]
+  linux: [GNU/Linux]
+  bash: [Shell scripting, Bash scripting]
+  agile methodology: [Agile]
+  test driven development: [TDD]
+  unit testing: [Unit tests]
+
+  data analysis: [Data analytics]
+  data visualisation: [Data visualization, DataViz]
+  microsoft excel: [Excel, MS Excel, Advanced Excel]
+  power bi: [PowerBI, MS Power BI]
+  tableau: [Tableau Desktop]
+  extract transform load: [ETL, ETL pipelines]
+  apache spark: [Spark, PySpark]
+
+  user interface design: [UI design]
+  user experience design: [UX design]
+  search engine optimisation: [SEO, Search engine optimization]
