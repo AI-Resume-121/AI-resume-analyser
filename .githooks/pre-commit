@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Pre-commit guard: blocks commits that would leak secrets, private data,
+# model weights or large files. See docs/decisions.md (D12).
+#
+# Activate once per clone:   git config core.hooksPath .githooks
+#
+# Do not bypass with --no-verify. If this blocks something legitimate, change
+# the rule here in a reviewed commit instead.
+
+set -u
+
+MAX_BYTES=$((5 * 1024 * 1024))
+blocked=0
+
+block() {
+    echo "pre-commit: BLOCKED  $1" >&2
+    blocked=1
+}
+
+# --- 1. Path rules ----------------------------------------------------------
+while IFS= read -r -d '' path; do
+    name="${path##*/}"
+
+    case "$name" in
+        .env.example) ;;
+        .env|.env.*) block "$path  (environment file - may hold secrets)" ;;
+    esac
+
+    case "$path" in
+        data/private/*)        block "$path  (real resumes - data/private/ is never committed)" ;;
+        data/external/*)       block "$path  (Djinni corpora/labels - never committed)" ;;
+        data/taxonomy/esco/*)  block "$path  (ESCO - not redistributed)" ;;
+    esac
+
+    case "$name" in
+        *.gguf|*.safetensors|*.bin|*.pt|*.pth|*.ckpt|*.onnx)
+            block "$path  (model weights - publish to HF Hub / GitHub Release instead)" ;;
+        *.pdf|*.docx|*.doc)
+            block "$path  (document file - likely a resume)" ;;
+    esac
+
+    size=$(git cat-file -s ":$path" 2>/dev/null || echo 0)
+    if [ "$size" -gt "$MAX_BYTES" ]; then
+        block "$path  ($size bytes > $MAX_BYTES byte limit)"
+    fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+# --- 2. Content rules (added lines only) --------------------------------------
+# Secret-shaped strings. Placeholders such as "sk-replace-me" are too short to
+# match. Hits are reported as path:line only - the matched text is never echoed,
+# so a blocked secret does not end up in terminal scrollback.
+SECRET_PATTERN='sk-[A-Za-z0-9_-]{20,}'\
+'|hf_[A-Za-z0-9]{30,}'\
+'|gh[pousr]_[A-Za-z0-9]{36,}'\
+'|AKIA[0-9A-Z]{16}'\
+'|Bearer[[:space:]]+[A-Za-z0-9._~+/=-]{20,}'\
+'|-----BEGIN [A-Z ]*PRIVATE KEY-----'\
+'|(AICREDITS_API_KEY|DEEPSEEK_API_KEY|HF_TOKEN)[[:space:]]*=[[:space:]]*[^[:space:]#]{8,}'
+
+hits=$(
+    git diff --cached -U0 --no-color --no-ext-diff --diff-filter=ACMR |
+    awk '
+        /^\+\+\+ b\// { file = substr($0, 7); next }
+        /^@@/ {
+            match($0, /\+[0-9]+/)
+            line = substr($0, RSTART + 1, RLENGTH - 1) - 1
+            next
+        }
+        /^\+/ { line++; print file ":" line ":" substr($0, 2) }
+    ' |
+    grep -E "^[^:]+:[0-9]+:.*(${SECRET_PATTERN})" |
+    grep -v 'replace-me' |
+    cut -d: -f1,2
+)
+
+if [ -n "$hits" ]; then
+    while IFS= read -r hit; do
+        block "$hit  (secret-shaped string; content not shown)"
+    done <<< "$hits"
+fi
+
+# --- Verdict ------------------------------------------------------------------
+if [ "$blocked" -ne 0 ]; then
+    cat >&2 <<'EOF'
+
+Commit aborted. To fix:
+  git restore --staged <path>      # unstage the offending file
+  move secrets to .env (gitignored), data to data/private/ or data/external/
+EOF
+    exit 1
+fi
+exit 0

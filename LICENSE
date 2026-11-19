@@ -1,0 +1,15 @@
+LICENCE: NOT YET DECIDED
+
+The project owners have not yet chosen a licence for this repository. Until a
+licence is added here, all rights are reserved by the authors: no permission is
+granted to copy, modify or redistribute this code.
+
+To be decided before the repository is made public. Constraints to respect when
+choosing:
+
+- Base models Qwen2.5-0.5B/1.5B-Instruct are Apache-2.0; any released adapter
+  must retain their licence notice.
+- The Djinni corpora (MIT) are not redistributed here, only downloaded by script.
+- ESCO is not redistributed here.
+- Synthetic data was generated through a third-party API gateway; see
+  AI_DISCLOSURE.md and docs/aicredits_rights_query.md.

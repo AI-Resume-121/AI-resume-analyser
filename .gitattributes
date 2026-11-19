@@ -1,0 +1,17 @@
+# Normalise line endings in the repo; check out with the platform's native
+# endings. Two contributors on different OSes would otherwise produce
+# whole-file diffs from CRLF/LF churn.
+* text=auto
+
+# Shell scripts must stay LF or bash on Linux (and Git for Windows' hook
+# runner) fails with "\r: command not found".
+*.sh text eol=lf
+.githooks/* text eol=lf
+
+# Binary: never diff or normalise.
+*.pdf binary
+*.docx binary
+*.parquet binary
+*.png binary
+*.gguf binary
+*.safetensors binary

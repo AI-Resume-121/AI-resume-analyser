@@ -1,0 +1,70 @@
+# =============================================================================
+# Secrets
+# =============================================================================
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.claude/settings.local.json
+
+# =============================================================================
+# Private and licensed data - NEVER COMMIT
+# =============================================================================
+# Real resumes (renamed resume_NN; the name mapping lives outside the repo).
+data/private/
+
+# Djinni corpora, PII-scan report and real-CV labelling exports. MIT-licensed
+# but not ours to re-host, and labels quote real CV text. Download script only.
+data/external/
+
+# ESCO: licence accepted at download time; redistribution not assumed.
+data/taxonomy/esco/
+
+# Safety net for real documents saved to the repo root by mistake.
+/*.pdf
+/*.docx
+/*.doc
+
+# Cached raw gateway responses (reproducible; the MANIFEST.jsonl IS committed).
+data/gen/cache/*.json
+
+# Raw per-example evaluation artefacts contain document text. Only aggregate
+# tables (eval/results.md) are committed.
+eval/results/*.json
+eval/results/*.jsonl
+
+# =============================================================================
+# Model weights - published via HF Hub / GitHub Release, linked from README
+# =============================================================================
+training/runs/*/adapter*/
+training/runs/*/merged/
+training/runs/*/checkpoint-*/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# =============================================================================
+# Databases
+# =============================================================================
+*.db
+*.sqlite
+*.sqlite3
+
+# =============================================================================
+# Python / tooling
+# =============================================================================
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

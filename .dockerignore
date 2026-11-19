@@ -1,0 +1,46 @@
+# Mirrors the private paths in .gitignore: nothing here may enter an image.
+
+# Secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.claude/
+
+# Private and licensed data
+data/private/
+data/external/
+data/taxonomy/esco/
+*.pdf
+*.docx
+*.doc
+data/gen/cache/
+eval/results/
+
+# Training artefacts (the served GGUF is copied in explicitly at build time)
+training/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Development-only material
+.git/
+.githooks/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+tests/
+eval/
+docs/
+data/instruct/
