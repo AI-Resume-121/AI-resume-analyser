@@ -24,7 +24,7 @@ The split follows the phase plan so the two tracks can proceed in parallel
 after Phase 1, with a clean interface between them: Student A produces the
 extraction model and the numbers; Student B turns them into a running service.
 
-### Student A — data, training, evaluation
+### Student A — repository owner: data, training, evaluation
 
 | Area | Paths |
 |---|---|
@@ -36,7 +36,7 @@ extraction model and the numbers; Student B turns them into a running service.
 | Evaluation harness, ablations, error analysis | `eval/` |
 | Matching and scoring | `app/matching/` |
 
-### Student B — service, interface, deployment
+### Student B — teammate: API, frontend, deployment
 
 | Area | Paths |
 |---|---|
@@ -52,6 +52,18 @@ extraction model and the numbers; Student B turns them into a running service.
 
 `app/core/`, `README.md`, `docs/`, `tests/` — whoever writes a module writes
 its tests, in the same commit as the code.
+
+## Working in parallel
+
+Phases 1-4 (data, evaluation harness, baselines, fine-tuning) are Student A's;
+phases 7-9 (API, frontend, deployment) are Student B's. Phases 5-6 (matching,
+gap analysis, suggestions) straddle the two and are the natural handover point.
+
+Student B is not blocked waiting for the fine-tuned model: the deterministic
+scoring path never calls an LLM, so the API, the frontend and the Docker image
+can all be built and tested against the rule-based extractor while training is
+still in progress. The adapter is dropped in behind the existing
+`SuggestionProvider` and runner interfaces afterwards.
 
 The contract between the tracks is `app/llm/schema.py`. Changing it affects
 both, so it changes by agreement, and the schema version is bumped.
@@ -77,5 +89,11 @@ their name at the viva. Where an AI coding assistant was used, it is recorded
 in `AI_DISCLOSURE.md`; commits drafted with assistance carry a `Co-Authored-By`
 trailer. Using an assistant does not transfer responsibility for the result.
 
-**Student A:** `<name>` — `<registration number>`
-**Student B:** `<name>` — `<registration number>`
+| Role | Name | Registration number | Git identity |
+|---|---|---|---|
+| Student A (repository owner) | `<fill in>` | `<fill in>` | `ArshAli911` |
+| Student B (teammate) | `<fill in>` | `<fill in>` | `<their own, set in their clone>` |
+
+Student B's git identity is configured by Student B, in Student B's own clone.
+Nothing in this repository is committed on their behalf, so the commit history
+reflects who actually did the work.

@@ -136,9 +136,28 @@ just the resulting numbers.
 ## When you are done
 
 ```powershell
+python scripts/review_labels.py apply
 python -m pytest tests/test_dataset_splits.py
 ```
 
 Confirms no leakage, no manifest drift, and that every test record is now
 `human_verified`. Then the evaluation harness will accept the split and Phase 2
 can produce real numbers.
+
+### Only now: close Phase 1 in git
+
+**Do not merge or tag before this point.** The `phase-1` tag is meant to mark a
+dataset whose test labels a human has signed off; tagging a split that is still
+machine-labelled would attach the claim to data that does not support it, and
+tags get pushed and referenced in the report.
+
+```powershell
+python -m pytest tests/                       # expect all green
+git add -A ; git commit -m "Verify the 60-example test split by hand"
+git checkout main
+git merge --no-ff phase-1-data
+git tag -a phase-1 -m "Phase 1: data foundation, test split human-verified"
+```
+
+Then `git log --oneline --graph --decorate` to confirm the tag sits on the
+merge, and start Phase 2 on a fresh branch (`git checkout -b phase-2-eval`).

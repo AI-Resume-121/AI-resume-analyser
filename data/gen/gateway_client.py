@@ -97,6 +97,33 @@ class GatewayClient:
             "Content-Type": "application/json",
         }
 
+    def list_models_raw(self) -> list[dict[str, Any]]:
+        """Return the gateway's model entries as given, sorted by ID.
+
+        Kept separate from :meth:`list_models` because the per-model metadata
+        varies by gateway: some report pricing, context length and capabilities,
+        others only an ID. Cost estimates should use reported prices rather than
+        an assumed constant, so the caller needs the whole entry.
+        """
+        url = f"{self.settings.base_url.rstrip('/')}/models"
+        try:
+            response = httpx.get(url, headers=self._headers(), timeout=self.timeout)
+            response.raise_for_status()
+            payload = response.json()
+        except httpx.HTTPStatusError as exc:
+            raise GatewayError(
+                f"GET /models returned {exc.response.status_code}. "
+                "Check AICREDITS_BASE_URL and AICREDITS_API_KEY."
+            ) from exc
+        except Exception as exc:
+            raise GatewayError(f"could not reach {url}: {exc}") from exc
+
+        entries = payload.get("data", payload if isinstance(payload, list) else [])
+        return sorted(
+            (entry for entry in entries if isinstance(entry, dict) and entry.get("id")),
+            key=lambda entry: str(entry["id"]),
+        )
+
     def list_models(self) -> list[str]:
         """Return model IDs the gateway exposes, sorted.
 
