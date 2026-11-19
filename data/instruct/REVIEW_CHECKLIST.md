@@ -1,0 +1,144 @@
+# Test-split review checklist
+
+**Who:** project owner (you). **What:** 60 examples. **Time:** 60–90 minutes.
+
+This is the single most load-bearing hour in the project. Until it is done,
+`human_verified` is `false` on every record and **no metric may be reported**.
+
+## Why this is not a formality
+
+Train and validation labels are machine-produced. If the same process generated
+the data *and* its test labels, the test set measures agreement with the
+generator rather than correctness, and any blind spot shared between them is
+invisible — the model is graded by its own teacher.
+
+Your corrections are what convert the test split from "machine-authored" to
+"ground truth". Everything downstream — the four-system comparison, the
+fine-tune-vs-prompt verdict, the retention ratio — inherits its credibility from
+this step and nowhere else.
+
+## Before you start
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m data.gen.make_splits                  # writes splits/test.jsonl (once)
+python scripts/review_labels.py export          # writes data/instruct/review/<id>.txt + <id>.json
+```
+
+Each example is two files:
+
+- `<id>.txt` — the document. Read it; edits here are ignored.
+- `<id>.json` — the label. Edit it, then set `"reviewed": true`.
+  Set `"drop": true` instead for an unusable document.
+
+**You edit `evidence_text`, never character offsets.** `apply` finds each quote
+in the document (nearest its old position, via `start_hint`) and recomputes the
+offsets. A quote that isn't verbatim in the document is rejected with a message.
+Leave `start_hint` alone; it's only a position hint.
+
+Check progress any time with `python scripts/review_labels.py status`.
+Applying partial progress is safe: unreviewed examples stay unverified, and the
+evaluation harness refuses unverified test labels.
+
+## What to check, per example
+
+### 1. Skills — the main event
+
+- [ ] **Missing skills.** Is any skill in the document absent from
+      `output.skills`? Recall errors are the most common machine-label failure.
+- [ ] **Spurious skills.** Is anything listed that is not really a skill?
+      (Company names, job titles, and section headings all get mislabelled.)
+- [ ] **Evidence.** Does each `evidence_text` quote the right mention? The
+      tool checks the quote exists mechanically — your job is whether it is the
+      *right* mention. To add a missing skill, add an entry with `name`,
+      `evidence_text` and (for JDs) `requirement`; `section` may be left `null`
+      and is then derived from the document.
+- [ ] **Repeat mentions.** A skill in both Skills and Experience should appear
+      twice, with different spans and different `section` values.
+- [ ] **One concept, one entry.** `k8s` and `Kubernetes` in the same list are
+      one concept, not two.
+- [ ] **Section attribution.** Does `section` match where the mention actually
+      sits?
+
+### 2. Job descriptions only
+
+- [ ] **must_have vs nice_to_have.** Does the cue wording genuinely support the
+      label? Pay attention to hedged phrasing ("ideally", "strong plus",
+      "familiarity with") — these are where the classifier will be wrong and
+      where a wrong gold label is most damaging.
+- [ ] **`cue`.** Does it quote the wording that justifies the classification?
+
+### 3. Numbers and education
+
+- [ ] **`experience_years`.** Does it follow from year ranges in the text? If
+      the document gives no basis, the correct value is `null`, not a guess.
+- [ ] **`education`.** Degree, field, institution and year correct? Omitted
+      fields should be `null`, not invented.
+
+### 4. The document itself
+
+- [ ] **Readable as a real document?** If a free-written example is incoherent
+      or contradicts itself, mark it `drop` — a bad document makes a bad test
+      item regardless of its label.
+- [ ] **No real identities.** Synthetic names must be fictional. Flag anything
+      that looks like a real person, company or institution.
+
+## Recording your decisions
+
+Run `python scripts/review_labels.py apply`. It is all-or-nothing: if any
+reviewed file fails (a quote not in the document, a schema violation such as a
+JD skill without `requirement`), nothing is written and every problem is
+listed.
+
+| You set | Effect |
+|---|---|
+| `"reviewed": true` (label unchanged) | stored as `human_verified` |
+| `"reviewed": true` (label edited) | your label is validated, stored, marked `human_verified` |
+| `"drop": true` | removed from the test split; recorded in the manifest |
+| neither | untouched, stays unverified |
+
+Dropping is expected and healthy — the drop rate is reported in
+`eval/results.md` as a data-quality statistic. Do not accept a label you are
+unsure about to keep the count at 60. `apply` warns if the split falls below
+the agreed floor of 50.
+
+## Real CVs (~25, same tool)
+
+```powershell
+python scripts/review_labels.py status --labels data/external/djinni/labeling/real_cvs.jsonl --review-dir data/external/djinni/labeling/review
+```
+
+These start with **empty** skill lists on purpose (pre-filling would anchor you
+toward an extractor). Add every skill with its `evidence_text`. Leave
+`experience_years` as pre-filled: it comes from the platform's own field, and
+is `null` where the platform top-coded it (`11` means "more than 10").
+They live under `data/external/` and are never committed.
+
+## Calibration: do the first five slowly
+
+Label the first five examples carefully and deliberately, then re-read them.
+Most inconsistency in hand-labelling comes from the labeller's own standard
+drifting partway through — particularly on borderline must-have/nice-to-have
+calls. Decide your rule early, write it down below, and apply it mechanically
+afterwards.
+
+**My borderline rule (fill this in):**
+
+```
+e.g. "familiarity with X" -> nice_to_have
+     "working knowledge of X" -> must_have
+     "X a plus" -> nice_to_have
+```
+
+Record it here, because the report needs to state the annotation standard, not
+just the resulting numbers.
+
+## When you are done
+
+```powershell
+python -m pytest tests/test_dataset_splits.py
+```
+
+Confirms no leakage, no manifest drift, and that every test record is now
+`human_verified`. Then the evaluation harness will accept the split and Phase 2
+can produce real numbers.

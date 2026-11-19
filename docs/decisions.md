@@ -1,0 +1,123 @@
+# Design decisions
+
+Short records of choices that a reviewer might reasonably question. Each states
+the decision, the alternative rejected, and why.
+
+## D1. Generation is restricted to `deepseek/*` models
+
+The LLM gateway routes to many providers. Only DeepSeek's terms explicitly
+permit training other models on outputs; Anthropic's and OpenAI's prohibit it.
+Enforced in code (`GatewaySettings.assert_generation_allowed`), not by
+convention. See `docs/aicredits_rights_query.md` for the gateway-level gap.
+
+## D2. The model never computes character offsets
+
+Language models cannot count characters reliably. The generator asks for a
+verbatim evidence *quote*, and offsets are computed locally by search
+(`data/gen/spans.py`). A quote that is not found rejects the example. Asking
+the model for offsets would produce confidently wrong numbers that look valid.
+
+## D3. Humans edit evidence text, not offsets
+
+The review tool (`scripts/review_labels.py`) exposes quotes and recomputes
+offsets on apply. Hand-maintained offsets would be the likeliest source of
+silent label errors.
+
+## D4. Generation vocabulary is the curated IT list, not ESCO
+
+ESCO has ~13,900 skills across all occupations ("manage livestock", "sew
+garments"). Sampling it at random would produce absurd IT resumes. The
+templated generator draws from the hand-curated IT seed list plus the alias
+map. This is a choice of *document vocabulary* only: no reported number comes
+from the seed taxonomy. The rule baseline uses ESCO, and evaluation matches on
+alias-resolved canonical names, so a seed skill ESCO lacks counts honestly as
+an ESCO coverage miss.
+
+## D5. Gold `canonical_id` is re-resolved, never trusted
+
+Taxonomy IDs change when ESCO replaces the seed (`seed:python` becomes an ESCO
+URI). Stored labels keep the skill *name* and evidence as the stable truth;
+IDs are re-resolved against the active taxonomy on review and at evaluation
+time. For the same reason, fine-tuning targets will strip `canonical_id`
+(Phase 4): the LLM emits names, and IDs are resolved deterministically after
+generation. The model should not memorise URIs.
+
+## D6. Test split by quota, held-out never trained on
+
+Test = 30 free-written + 30 held-out-template examples, so each results column
+rests on ~30 documents. Held-out templates use vocabulary withheld from
+training; any not used in test go to validation, never to training. Enforced
+in `data/gen/make_splits.py` and tested.
+
+## D7. Splits are frozen once
+
+`make_splits` refuses to overwrite an existing manifest without `--force`.
+Re-splitting after results exist would silently invalidate them. Content
+hashes cover document text only, so label review cannot change them.
+
+## D8. Phone detection requires a positive signal
+
+A permissive "digits-separator-digits" phone pattern also matched date ranges
+like `2022-2024`. Scrubbing those would destroy the evidence
+`experience_years` is derived from. The pattern now requires a country code, a
+parenthesised area code, or 10–12 unbroken digits.
+
+## D9. Photo detection requires context
+
+Found by the Djinni PII scan: bare "photo" matched skill phrases on design CVs
+("photo editing"). All 19 hits in a 2,000-CV sample were false positives; the
+rule now requires "attached", "passport-size", "headshot" or similar.
+
+## D10. Real CVs are labelled unanchored
+
+The ~25 Djinni CVs start with empty skill lists. Pre-filling from any extractor
+would anchor the labeller toward that extractor and bias the comparison these
+labels exist to make.
+
+## D11. Constrained JSON decoding: not used (future work)
+
+Grammar-constrained decoding (e.g. `outlines`, `lm-format-enforcer`) would push
+JSON validity toward 100% for every system. JSON validity is one of the
+comparison metrics between prompting and fine-tuning, so constraining decoding
+would erase a difference the project is trying to measure. Measured raw
+validity is reported instead; constrained decoding is recorded as future work
+for production hardening.
+
+## D12. A pre-commit hook enforces the privacy rules
+
+`.gitignore` protects against accident, not against `git add -f` or a path no
+rule anticipated. `.githooks/pre-commit` is a second, independent check that
+runs on the staged set and blocks:
+
+- any `.env*` file except `.env.example`;
+- anything under `data/private/`, `data/external/` or `data/taxonomy/esco/`;
+- model weights (`.gguf`, `.safetensors`, `.bin`, `.pt`, `.pth`, `.ckpt`, `.onnx`);
+- `.pdf` / `.docx` / `.doc` anywhere in the tree;
+- files over 5 MB;
+- added lines matching secret shapes (`sk-…`, `hf_…`, `ghp_…`, AWS keys,
+  `Bearer …`, PEM private keys, or an assignment to a known key variable).
+
+It is activated per clone — hooks are not cloned — with:
+
+    git config core.hooksPath .githooks
+
+Two deliberate properties. It reports secret hits as `path:line` and never
+echoes the matched text, so a blocked secret does not end up in terminal
+scrollback or a screen share. And it scans only *added* lines, so it stays
+fast on large commits and does not re-flag pre-existing content.
+
+Verified by running each rule against a throwaway repository: all eight
+forbidden cases were blocked and three legitimate ones (`.env.example` with
+placeholders, the gateway client, the hook's own source) committed cleanly.
+
+`scripts/audit_repo.py` is the broader, slower companion: it also scans for
+emails, phone numbers, identity terms and verbatim overlap with the private
+resumes, in either the worktree or the whole of history. Real names live in a
+mapping file outside the repository and are reported redacted.
+
+## D13. Model weights are never committed
+
+Adapters and GGUF files are published to the Hugging Face Hub or a GitHub
+Release and referenced from the README by link. Git stores every version of a
+binary forever, so a few hundred megabytes of checkpoints would make the
+repository permanently slow to clone. Enforced by `.gitignore` and the hook.

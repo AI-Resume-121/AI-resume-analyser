@@ -1,0 +1,316 @@
+# Dataset
+
+Instruction-tuning data for resume/JD → structured JSON extraction.
+
+**Schema version:** 1.0 (`app/llm/schema.py`)
+**Status (2026-11-18):** templated batch generated (450); Djinni corpora
+downloaded, PII-scanned, 25 real CVs sampled for labelling. Pending: free-written
+batch (needs gateway credentials), then frozen splits, then hand verification.
+
+---
+
+## 1. Composition
+
+| Source | Target | Generated | Label source | Marked |
+|---|---|---|---|---|
+| Templated synthetic | ~450 | ✅ 450 | `by_construction` | `synthetic: true`, `method: templated` |
+| Free-written synthetic | ~150 | ⬜ not run (needs gateway credentials) | `model_prefilled` → `human_verified` | `synthetic: true`, `method: freeform_gateway` |
+| Djinni real (JD) | matcher eval (Phase 5) | ✅ downloaded, 141,897 rows | none needed yet | `synthetic: false`, `method: djinni_real` |
+| Djinni real (CV) | 25 hand-labelled | ✅ 25 sampled, **awaiting labels** | `unlabeled` → `human_verified` | `synthetic: false`, `method: djinni_real` |
+
+Every record carries a `provenance` block naming its generation method, its label
+source, and whether a human has verified it. Nothing is implicitly trusted.
+
+### Current templated batch
+
+| | |
+|---|---|
+| Examples | 450 (227 job descriptions, 223 resumes), all 450 documents unique |
+| Subsets | 405 `templated_train`, 45 `templated_heldout` (30 → test, 15 → val, 0 → train) |
+| Mean skill mentions / example | 9.0 |
+| Median document length | 479 characters |
+| Generation vocabulary | curated IT seed list + alias map (see `docs/decisions.md` D4) |
+| Generator seed | `20260101` (byte-reproducible) |
+| Command | `python -m data.gen.generate_templated --count 450` |
+
+---
+
+## 2. How templated labels are produced
+
+Not annotated — **emitted by construction**. `data/gen/document_builder.py`
+records the exact character offset of every skill surface form *as it writes it*.
+Recovering spans afterwards by searching would be ambiguous whenever a skill is
+mentioned twice, which on a real resume is the normal case.
+
+Two invariants are asserted at generation time, and generation fails rather than
+writing a plausible-looking broken dataset:
+
+1. **`assert_normalised`** — the emitted text is already normalised, so
+   `normalize_text()` cannot shift offsets downstream.
+2. **`assert_spans_exact`** — every recorded span slices back to exactly the
+   surface form it claims.
+
+`tests/test_dataset_splits.py` re-checks both over a fresh batch.
+
+### `experience_years` is derivable, not invented
+
+Early generations assigned `experience_years` at random while the document
+contained no basis for it — which would have trained the model to emit a
+confident unsupported number, the exact behaviour the hallucination metric
+exists to detect. Resumes now state explicit year ranges
+(`Backend Developer, Northwind Systems (2022 - 2024)`) and the label is their
+sum. A test asserts the label equals the sum of ranges parsed back out of the
+text.
+
+---
+
+## 3. Known methodological risks
+
+### 3.1 Template leakage
+
+A model trained on templated text can score well on templated test text by
+memorising surface patterns rather than learning extraction.
+
+**Mitigations.** Slot vocabulary is partitioned into disjoint `train` and
+`heldout` pools (companies, institutions, roles, headings, bullet skeletons, JD
+cue phrases). Skill concepts are partitioned by a *stable hash*, so growing the
+taxonomy cannot move a concept from held-out into train. The test split is
+filled by **quota: 30 free-written + 30 held-out templated**, never from
+`templated_train`, and held-out examples **never reach training** (leftovers go
+to validation; `make_splits` raises rather than leak them). Results are
+reported as **separate columns per subset**; if the model has only learned
+templates, the gap between columns exposes it.
+
+Held-out examples deliberately draw only ~30% of their skills from the held-out
+concept pool. An earlier version drew 100%, which made every held-out example a
+pure unseen-vocabulary test and conflated two different failure modes.
+
+### 3.2 Label independence
+
+Train and val labels are machine-produced. If the same process generated the
+data *and* the test labels, the test set measures agreement with the generator,
+not correctness — and any shared blind spot is invisible.
+
+**Mitigation.** The 60-example test split is hand-corrected by the project owner
+before any number is reported (`REVIEW_CHECKLIST.md`). `human_verified` is
+`false` on every record until then, and the evaluation harness refuses to write
+a results row from unverified labels.
+
+### 3.3 Teacher ceiling, not an independent upper bound
+
+The same model family generates the free-written data and serves as evaluation
+row (e). Row (e) is therefore the **teacher**, not an independent ceiling, and is
+labelled as such. The reported quantity is the retention ratio
+`F1(adapted 0.5B) / F1(teacher)` with a bootstrap CI.
+
+### 3.4 Small test set
+
+n=60, with ~30 per subset. Expected 95% CI half-widths on F1 are roughly
+±0.08–0.12, so only large differences will be statistically distinguishable.
+This is reported, not hidden; see `eval/results.md`.
+
+---
+
+## 4. Free-written batch (pending)
+
+```
+python scripts/list_models.py --filter deepseek      # discover a model ID
+python -m data.gen.generate_freeform --count 150     # requires .env
+```
+
+**The model is never asked for character offsets.** It quotes an evidence
+snippet; offsets are computed locally by searching the normalised document.
+Language models cannot count characters, so requesting offsets would yield
+confidently wrong numbers. A quote that cannot be located **rejects the
+example** rather than entering the dataset. The rejection rate is reported by
+the generator and recorded here once run.
+
+### Generation provenance (recorded per example)
+
+| Field | Value |
+|---|---|
+| Gateway | AICredits (`aicredits`) |
+| Requested model | from `AICREDITS_MODEL` — **not** hardcoded |
+| Served model | as reported by the API response, which can differ |
+| Date | UTC date of generation |
+| Temperature | 0.95 |
+
+Raw responses are cached under `data/gen/cache/` (gitignored); the
+`MANIFEST.jsonl` of cache keys, model strings and dates **is** committed, so the
+generation history is auditable from the repository alone.
+
+### Output rights
+
+AICredits' Terms of Service are **silent** on output ownership and on training
+other models — neither granting nor prohibiting it. §5 prohibits IP
+infringement, which arguably routes the question upstream, where DeepSeek's own
+terms §4.2(3) *do* explicitly permit *"training other models (such as model
+distillation)"*. But the gateway's terms do not transfer that grant, and this
+project is AICredits' customer, not DeepSeek's. The gap is documented rather
+than assumed away; see `docs/aicredits_rights_query.md`.
+
+Consequence enforced in code: generation refuses any provider outside
+`ALLOWLISTED_GENERATION_PROVIDERS` (`deepseek` only). `anthropic/*` and
+`openai/*` models are routable through the same gateway but their terms prohibit
+using outputs to train other models.
+
+AICredits' privacy policy §10 retains request/response content for 7 days; §2
+states prompts are not used to train their models. Only synthetic text is ever
+sent.
+
+---
+
+## 5. Djinni real-data corpora
+
+```
+python scripts/download_djinni.py                      # -> data/external/djinni/ (gitignored)
+python scripts/pii_scan_djinni.py --sample 2000
+python scripts/sample_djinni_for_labeling.py --count 25
+```
+
+| | |
+|---|---|
+| Publisher | lang-uk; data provided by the Djinni IT job platform |
+| Licence | MIT |
+| Paper | *Introducing the Djinni Recruitment Dataset: A Corpus of Anonymized CVs and Job Postings*, UNLP @ LREC-COLING 2024 |
+| Size (measured) | 141,897 job postings; 210,250 CVs; 100% tagged `en` |
+| Downloaded | 2026-11-18 (139.1 MB + 226.4 MB parquet) |
+
+### Measured properties that constrain how it can be used
+
+| Finding | Consequence |
+|---|---|
+| CV `Experience Years` is **top-coded**: 16,863 rows at `11.0` (= "more than 10") | `11.0` is not an exact duration. Excluded from experience-years MAE; left `null` in labelling records. |
+| CVs are short platform profiles: median **751 chars**, p90 1,892 | Not formatted resumes. Section segmentation mostly yields one `other` section, so section attribution is evaluated on synthetic data only. |
+| JD experience is a string: `'3y'`, `'2y'`, `'no_exp'` | Parsed to a number before use. |
+| `Experience Years` is a platform form field, not necessarily stated in the CV text | MAE against it measures agreement with a self-reported field, not span-grounded extraction. Reported with that caveat. |
+| Non-engineering roles present (Design, Marketing, Project Manager, …) | Excluded from the labelling sample; extraction is scoped to technical roles. |
+
+Accepted because provenance survives scrutiny: provided by the platform that
+holds the data rather than scraped, anonymised before release, documented in a
+peer-reviewed paper, published by a named academic group. Most permissively
+*tagged* resume datasets on the Hub fail at least one of those.
+
+**Not committed.** Only the download script is. The data is large and not ours
+to re-host.
+
+### Anonymisation is verified, not assumed
+
+The card states the CVs are anonymised but does not say how.
+`scripts/pii_scan_djinni.py` measured a random sample of **2,000 CVs**
+(seed 7):
+
+| Rule | CVs with ≥1 hit | Rate |
+|---|---|---|
+| email | 0 | 0.00% |
+| phone | 1 | 0.05% |
+| url | 32 | 1.60% |
+| gendered term (pronoun/honorific) | 107 | 5.35% |
+| age | 9 | 0.45% |
+| protected attribute (gender/nationality/…) | 5 | 0.25% |
+
+**Reading:** contact details were effectively removed by the platform (no
+emails, one phone in 2,000). Residual URLs (possibly portfolio links) and
+age/gender statements remain, so scrubbing is necessary, not merely precautionary.
+Detectors find *structured* identifiers only; a 0% rate is evidence of
+de-identification, not proof — free-form names are not detected.
+
+**A detector bug this scan found:** the first run reported `photo` in 19 CVs
+(0.95%). All 19 were false positives — "photo editing"-style *skills* on design
+CVs. The rule now requires context ("attached", "passport-size", "headshot");
+the re-run reports 0. See `docs/decisions.md` D9.
+
+`pii_scrubber.scrub()` runs over every document from this corpus before it
+reaches the scorer, the embedder, or any prompt. Real CV text is never sent to
+any API.
+
+### Limitation: Ukrainian IT market, 2020–2023
+
+Skewed by geography, industry and period. Skill distribution, seniority
+language and salary conventions do not generalise to, for example, the Indian
+graduate market this tool is aimed at. Reported as a limitation.
+
+### Real-data labels
+
+Skill P/R/F1 on real data needs hand labels: **25 CVs**, sampled evenly over
+the 12 most common technical roles (length 400–2,500 chars), PII-scrubbed,
+labelled by the project owner. Skill lists start **empty** — pre-filling from
+any extractor would anchor the labeller toward it (`docs/decisions.md` D10).
+3 of the 25 have top-coded experience and carry `experience_years: null`.
+`eval/results.md` states plainly that the real-data column rests on 25
+documents, against 60 for synthetic.
+
+Labelling files live in `data/external/djinni/labeling/` (gitignored): labels
+quote real CV text, so they are not committed either.
+
+### Gold skill IDs are re-resolved, not stored as truth
+
+The truth in every label is the skill *name* plus its evidence. `canonical_id`
+is re-resolved against the active taxonomy at review and evaluation time, so
+labels made while only the development seed is present remain valid once ESCO
+is installed (`docs/decisions.md` D5).
+
+---
+
+## 6. Splits (pending — frozen only after the free-written batch exists)
+
+```
+python -m data.gen.make_splits
+```
+
+| Split | Target | Composition | Verified by |
+|---|---|---|---|
+| train | ~450 | `templated_train` + leftover `freeform` | — |
+| val | 90 | 15 `templated_heldout` + others | — |
+| **test** | **60** | **30 `freeform` + 30 `templated_heldout`**, resumes and JDs interleaved | **project owner, by hand** |
+
+Splits are deliberately **not** frozen yet: freezing before the free-written
+batch exists would fill the free-written half of the test quota with training
+templates, and the freeze is one-way.
+
+Written once. `make_splits.py` refuses to overwrite an existing manifest without
+`--force`, because regenerating splits silently invalidates every metric already
+reported against them.
+
+`SPLIT_MANIFEST.json` records a SHA-256 content hash per example. The hash
+covers task and input text only — the same document in two splits is leakage
+even if its annotations were edited. `tests/test_dataset_splits.py` fails the
+build on any cross-split overlap and on any drift between the manifest and the
+split files.
+
+---
+
+## 7. Record format
+
+```json
+{
+  "id": "res-tmpl-00042",
+  "task": "resume_extraction",
+  "instruction": "Extract the candidate's skills, ...",
+  "input": "<normalised document text>",
+  "output": { "schema_version": "1.0", "skills": [ ... ], "experience_years": 8.0, "education": [ ... ] },
+  "provenance": {
+    "synthetic": true,
+    "method": "templated",
+    "label_source": "by_construction",
+    "human_verified": false,
+    "generator": null,
+    "template_id": "resume-v1-train",
+    "note": "synthetic_name=Vivek Rao"
+  },
+  "tags": { "subset": "templated_train", "seniority": "Senior", "difficulty": "easy", "unseen_skill_count": 0 },
+  "split": "unassigned"
+}
+```
+
+`output.skills[].evidence_span` holds `{start, end, text}` as offsets into
+`input`. Both offsets and quoted text are stored because they fail differently:
+wrong offsets with real text indicate a misplaced span, while valid offsets for
+text that is not in the document indicate fabrication.
+
+All personal names, companies and institutions in synthetic data are invented.
+
+Real resumes held by the project owner are used for qualitative testing only —
+never committed, never sent to any API, never used for any reported number.
+Their place is `data/private/` (gitignored); `.gitignore` additionally ignores
+`*.pdf` / `*.docx` at the repository root as a safety net.
