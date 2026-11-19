@@ -99,14 +99,42 @@ def allocate(
         rng.shuffle(pool)
 
     def take_balanced(subset: str, limit: int, chosen: set[str]) -> list[InstructExample]:
-        """Up to ``limit`` unchosen examples, alternating resume / JD."""
+        """Up to ``limit`` unchosen examples, alternating resume / JD.
+
+        Examples sharing a ``blueprint_id`` are selected as one unit. Splitting
+        a pair would put one rendering of a fact-set in training and its twin in
+        test - near-duplicate content that the content hash cannot catch,
+        because the two documents are worded differently. It would also leave an
+        unpaired document in the paired analysis.
+        """
         pool = [e for e in pools.get(subset, []) if e.id not in chosen]
-        resumes = [e for e in pool if e.task.value == "resume_extraction"]
-        jobs = [e for e in pool if e.task.value == "job_extraction"]
-        interleaved = [e for pair in zip(resumes, jobs) for e in pair]
+
+        units: list[list[InstructExample]] = []
+        groups: dict[str, list[InstructExample]] = {}
+        for example in pool:
+            key = example.tags.blueprint_id
+            if key is None:
+                units.append([example])
+            elif key in groups:
+                groups[key].append(example)
+            else:
+                groups[key] = [example]
+                units.append(groups[key])
+
+        resumes = [u for u in units if u[0].task.value == "resume_extraction"]
+        jobs = [u for u in units if u[0].task.value == "job_extraction"]
+        interleaved = [u for pair in zip(resumes, jobs) for u in pair]
         # Odd leftovers from the longer list come last.
         interleaved += resumes[len(jobs):] + jobs[len(resumes):]
-        return interleaved[:limit]
+
+        taken: list[InstructExample] = []
+        for unit in interleaved:
+            # Never take a partial unit: better to stop one short than to split
+            # a pair across two splits.
+            if len(taken) + len(unit) > limit:
+                continue
+            taken += unit
+        return taken
 
     scale = test_size / sum(TEST_QUOTAS.values())
     chosen: set[str] = set()
@@ -137,6 +165,8 @@ def allocate(
     val = protected + others[: val_size - len(protected)]
     train = others[val_size - len(protected):]
 
+    _assert_pairs_intact({"train": train, "val": val, "test": test})
+
     for example in test:
         example.split = SplitName.TEST
     for example in val:
@@ -147,6 +177,21 @@ def allocate(
     return {SplitName.TRAIN: train, SplitName.VAL: val, SplitName.TEST: test}
 
 
+def _assert_pairs_intact(splits: dict[str, list[InstructExample]]) -> None:
+    """Raise if any blueprint's renderings are spread across splits."""
+    location: dict[str, str] = {}
+    for name, subset in splits.items():
+        for example in subset:
+            key = example.tags.blueprint_id
+            if key is None:
+                continue
+            if location.setdefault(key, name) != name:
+                raise ValueError(
+                    f"blueprint {key} is split across {location[key]} and {name}; "
+                    "paired renderings must stay together"
+                )
+
+
 def _describe(examples: list[InstructExample]) -> dict[str, object]:
     """Summarise one split for the manifest."""
     return {
@@ -155,6 +200,17 @@ def _describe(examples: list[InstructExample]) -> dict[str, object]:
         "by_subset": dict(Counter(e.tags.subset for e in examples)),
         "by_method": dict(Counter(e.provenance.method.value for e in examples)),
         "by_label_source": dict(Counter(e.provenance.label_source.value for e in examples)),
+        # Which model wrote which documents is a design variable now that the
+        # free-form test half is rendered by two families, so it is recorded
+        # alongside the counts rather than only in prose.
+        "by_renderer": dict(
+            Counter(
+                e.provenance.generator.requested_model
+                for e in examples
+                if e.provenance.generator is not None
+            )
+        ),
+        "blueprint_pairs": len({e.tags.blueprint_id for e in examples if e.tags.blueprint_id}),
         "human_verified": sum(1 for e in examples if e.provenance.human_verified),
         "synthetic": sum(1 for e in examples if e.provenance.synthetic),
         "total_skill_mentions": sum(len(e.output.get("skills", [])) for e in examples),

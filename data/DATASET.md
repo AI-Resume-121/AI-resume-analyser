@@ -14,7 +14,8 @@ batch (needs gateway credentials), then frozen splits, then hand verification.
 | Source | Target | Generated | Label source | Marked |
 |---|---|---|---|---|
 | Templated synthetic | ~450 | ✅ 450 | `by_construction` | `synthetic: true`, `method: templated` |
-| Free-written synthetic | ~150 | ⬜ not run (needs gateway credentials) | `model_prefilled` → `human_verified` | `synthetic: true`, `method: freeform_gateway` |
+| Free-written synthetic (**train/val**) | ~150 | ⬜ not run (needs gateway credentials) | `model_prefilled` → `human_verified` | `synthetic: true`, `method: freeform_gateway` |
+| Free-written synthetic (**test**, paired) | 15 blueprints × 2 models = 30 | ⬜ not run | `by_construction` → `human_verified` | `synthetic: true`, `method: freeform_gateway`, `blueprint_id` set |
 | Djinni real (JD) | matcher eval (Phase 5) | ✅ downloaded, 141,897 rows | none needed yet | `synthetic: false`, `method: djinni_real` |
 | Djinni real (CV) | 25 hand-labelled | ✅ 25 sampled, **awaiting labels** | `unlabeled` → `human_verified` | `synthetic: false`, `method: djinni_real` |
 
@@ -157,6 +158,86 @@ using outputs to train other models.
 AICredits' privacy policy §10 retains request/response content for 7 days; §2
 states prompts are not used to train their models. Only synthetic text is ever
 sent.
+
+---
+
+## 4a. Paired blueprint renderings (free-form test half)
+
+The free-form **test** documents are not generated the same way as the
+free-form training documents, and the difference is deliberate.
+
+### The problem
+
+One model (the teacher) writes the training data and is also evaluation row
+(e). If that same model also writes the test documents, row (e) is scored on
+prose in its own style, and the retention ratio `F1(d)/F1(e)` is inflated.
+
+Simply using a different model for the test documents does not fix it: the test
+set would then differ from training in author *and* style simultaneously, so a
+drop could not distinguish "did not generalise beyond the teacher's style" from
+"did not generalise to harder text".
+
+### The design
+
+A **blueprint** fixes the facts — skills (with canonical IDs), role,
+employment dates, education, derived `experience_years`, and the
+must-have/nice-to-have division for JDs. Two models each write a document
+expressing exactly those facts.
+
+```
+blueprint bp-000  ──┬── rendered by model A ──→ document A ─┐
+  (fixed facts)     └── rendered by model B ──→ document B ─┴─ same gold skills
+```
+
+Both renderings share one gold skill set and differ only in wording. The
+per-blueprint F1 difference therefore isolates **author style** from task
+difficulty.
+
+### Composition
+
+| | |
+|---|---|
+| Blueprints | 15 (8 resumes, 7 job descriptions) |
+| Renderings | 30 (each blueprint × 2 models) |
+| Held-out templated | 30 |
+| **Test total** | **60**, all hand-verified |
+
+### Guarantees enforced in code
+
+- **Faithfulness.** A rendering missing any blueprint skill is *rejected*, not
+  relabelled — relabelling would make the halves of a pair unequal.
+- **Pair integrity.** If one half is rejected its partner is dropped too; an
+  unpaired document cannot enter a paired analysis.
+- **No split contamination.** Both renderings must land in the same split. One
+  rendering in training with its twin in test is near-duplicate contamination
+  the content hash cannot catch, because the wording differs.
+  `_assert_pairs_intact` raises on violation.
+- **Seniority consistency.** Seniority is derived from `experience_years`, not
+  drawn independently. An earlier version produced "senior" engineers with two
+  years of history — self-contradictory, and a fair reason to drop an example.
+
+### Which model wrote what
+
+`SPLIT_MANIFEST.json` records `by_renderer` and `blueprint_pairs` per split,
+and every example carries `provenance.generator.requested_model` plus the model
+string the API actually returned. The table below is filled in after the run.
+
+| Role | Model | Documents | Date |
+|---|---|---|---|
+| Teacher / training-data author, row (e) | _pending approval_ | — | — |
+| Second family, test renderings only | _pending approval_ | — | — |
+
+### How the gap is reported
+
+Paired bootstrap over the per-blueprint F1 difference, reported as
+**descriptive** with n≈15 pairs. Not a significance claim — n is too small for
+one, and `eval/results.md` says so next to the number.
+
+### Residual bias
+
+Both renderers are instruction-tuned LLMs, so neither writes genuinely
+human-authored prose. The 25 hand-labelled Djinni CVs are the only
+non-LLM-authored text in the evaluation and are the check on this.
 
 ---
 

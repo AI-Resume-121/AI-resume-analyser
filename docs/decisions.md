@@ -121,3 +121,49 @@ Adapters and GGUF files are published to the Hugging Face Hub or a GitHub
 Release and referenced from the README by link. Git stores every version of a
 binary forever, so a few hundred megabytes of checkpoints would make the
 repository permanently slow to clone. Enforced by `.gitignore` and the hook.
+
+## D14. The free-form test half is paired blueprint renderings
+
+If one model writes the training data, the free-form test documents, and serves
+as evaluation row (e), then row (e) is scored on prose in its own style and the
+retention ratio F1(d)/F1(e) is inflated.
+
+Generating the test documents with a second model family alone would not fix
+it: the test set would then differ from training in author *and* in style at
+once, so a score drop could not distinguish "did not generalise beyond the
+teacher's style" from "did not generalise to harder text".
+
+So the facts and the prose are separated. A *blueprint*
+(`data/gen/blueprints.py`) fixes the skills, role, employment dates, education
+and derived `experience_years`. Two models each write a document expressing
+exactly those facts. Both renderings carry the same gold skill set and differ
+only in wording, so the per-blueprint F1 difference isolates author style.
+
+Consequences enforced in code:
+
+- A rendering that omits any blueprint skill is **rejected**, not relabelled;
+  relabelling would make the halves of a pair unequal. If one half is rejected,
+  its partner is dropped too, because an unpaired document cannot enter a
+  paired analysis.
+- Both renderings of a blueprint must land in the same split. One rendering in
+  training with its twin in test is near-duplicate contamination that the
+  content hash cannot detect, because the wording differs.
+- `SPLIT_MANIFEST.json` records `by_renderer` and `blueprint_pairs` per split.
+
+Reported as a **descriptive** gap over ~15 pairs with a paired bootstrap on the
+per-blueprint difference — not as a significance claim. n=15 is too small for
+one.
+
+Residual bias, stated rather than solved: both renderers are instruction-tuned
+LLMs, so neither produces genuinely human-written prose. The real-CV column
+(25 hand-labelled Djinni CVs) is the only non-LLM-authored text in the
+evaluation, and is the check on that.
+
+## D15. Generation spending is capped in the script
+
+`data/gen/generate_paired.py` tracks token usage reported by the API after
+every call and stops as soon as one more average call would breach
+`--max-spend-usd`. The cap applies one price to both input and output tokens,
+which overestimates - the safe direction for a cap. The default price is
+deliberately pessimistic, because a cap computed from a too-low price does not
+cap. A pricing mistake therefore costs one call, not the budget.

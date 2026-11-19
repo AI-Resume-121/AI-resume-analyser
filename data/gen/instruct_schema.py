@@ -104,6 +104,10 @@ class ExampleTags(BaseModel):
     difficulty: Literal["easy", "medium", "hard"] = "medium"
     #: Skills present whose surface form never appears in the training pool.
     unseen_skill_count: int = 0
+    #: Set on paired test documents: the fact-set both renderings express.
+    #: Examples sharing one blueprint_id must stay in the same split, and the
+    #: paired bootstrap groups per-document scores by it.
+    blueprint_id: str | None = None
 
 
 class InstructExample(BaseModel):

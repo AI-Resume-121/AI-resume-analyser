@@ -325,3 +325,147 @@ def test_slots_train_and_heldout_pools_are_disjoint() -> None:
             overlap = {str(v) for v in train} & {str(v) for v in heldout}
             # "" is a legitimate shared seniority value.
             assert not overlap - {""}, f"{name} pools overlap: {overlap}"
+
+
+# --- Paired blueprint renderings -------------------------------------------
+
+
+def _fake_pair(blueprint, document_a: str, document_b: str):
+    """Two renderings of one blueprint, as the gateway path would produce."""
+    from data.gen.generate_paired import build_example, label_rendering
+
+    made = []
+    for text, model in ((document_a, "deepseek/x"), (document_b, "other/y")):
+        made.append(
+            build_example(
+                blueprint,
+                text,
+                label_rendering(blueprint, text),
+                served_model=model,
+                requested_model=model,
+                generated_date="2026-11-19",
+                temperature=0.9,
+                train_surfaces=frozenset(),
+            )
+        )
+    return made
+
+
+@pytest.fixture(scope="module")
+def blueprint(taxonomy, alias_map):
+    from data.gen.blueprints import build_blueprints
+    from data.gen.skill_pool import build_skill_pool
+
+    pool = build_skill_pool(taxonomy, alias_map)
+    return next(b for b in build_blueprints(6, pool, seed=5) if not b.is_job)
+
+
+def _render(blueprint, *, style: str) -> str:
+    """A minimal document containing every blueprint skill."""
+    joined = ", ".join(blueprint.surfaces)
+    employment = "\n".join(
+        f"{e.title}, {e.company} ({e.start_year} - {e.end_year})" for e in blueprint.employments
+    )
+    if style == "terse":
+        return f"SKILLS\n{joined}\n\nEXPERIENCE\n{employment}\n"
+    return (
+        f"A {blueprint.seniority} professional.\n\nCore Competencies\n{joined}\n\n"
+        f"Employment History\n{employment}\n"
+    )
+
+
+def test_blueprint_seniority_matches_experience(taxonomy, alias_map) -> None:
+    """A 'senior' engineer with two years would contradict itself."""
+    from data.gen.blueprints import build_blueprints, seniority_for
+    from data.gen.skill_pool import build_skill_pool
+
+    for bp in build_blueprints(20, build_skill_pool(taxonomy, alias_map), seed=3):
+        assert bp.seniority == seniority_for(bp.experience_years)
+
+
+def test_blueprints_are_deterministic(taxonomy, alias_map) -> None:
+    from data.gen.blueprints import build_blueprints
+    from data.gen.skill_pool import build_skill_pool
+
+    pool = build_skill_pool(taxonomy, alias_map)
+    assert build_blueprints(8, pool, seed=9) == build_blueprints(8, pool, seed=9)
+
+
+def test_paired_renderings_share_one_gold_skill_set(blueprint) -> None:
+    """The point of pairing: same facts, different prose."""
+    first, second = _fake_pair(blueprint, _render(blueprint, style="terse"),
+                               _render(blueprint, style="prose"))
+    assert first.input != second.input
+    names = lambda e: sorted(s["name"] for s in e.output["skills"])
+    assert names(first) == names(second) == sorted(blueprint.surfaces)
+    assert first.output["experience_years"] == second.output["experience_years"]
+    assert first.tags.blueprint_id == second.tags.blueprint_id
+
+
+def test_paired_renderings_have_their_own_spans(blueprint) -> None:
+    first, second = _fake_pair(blueprint, _render(blueprint, style="terse"),
+                               _render(blueprint, style="prose"))
+    assert first.spans_are_consistent() and second.spans_are_consistent()
+    # Offsets are located per document, so they must differ between renderings.
+    assert [s["evidence_span"]["start"] for s in first.output["skills"]] != [
+        s["evidence_span"]["start"] for s in second.output["skills"]
+    ]
+
+
+def test_rendering_missing_a_skill_is_rejected(blueprint) -> None:
+    """Relabelling instead would make the two halves of a pair unequal."""
+    from data.gen.generate_paired import RenderRejected, label_rendering
+
+    document = _render(blueprint, style="terse").replace(blueprint.surfaces[0], "", 1)
+    with pytest.raises(RenderRejected, match="omitted"):
+        label_rendering(blueprint, document)
+
+
+def test_renderers_are_distinguishable(blueprint) -> None:
+    first, second = _fake_pair(blueprint, _render(blueprint, style="terse"),
+                               _render(blueprint, style="prose"))
+    assert first.provenance.generator.requested_model != second.provenance.generator.requested_model
+    assert first.id != second.id
+
+
+def test_pairs_are_never_split_across_splits(generated, blueprint) -> None:
+    """One rendering in train and its twin in test is near-duplicate leakage
+    that the content hash cannot catch, because the wording differs."""
+    pair = _fake_pair(blueprint, _render(blueprint, style="terse"),
+                      _render(blueprint, style="prose"))
+    pool = [e.model_copy(deep=True) for e in generated] + pair
+    splits = allocate(pool, test_size=10, val_size=10, seed=4)
+
+    located = {
+        name: {e.tags.blueprint_id for e in subset if e.tags.blueprint_id}
+        for name, subset in splits.items()
+    }
+    seen = [name for name, ids in located.items() if blueprint.blueprint_id in ids]
+    assert len(seen) == 1, f"blueprint appears in {seen}"
+
+
+def test_split_integrity_check_catches_a_broken_pair(blueprint) -> None:
+    from data.gen.make_splits import _assert_pairs_intact
+
+    first, second = _fake_pair(blueprint, _render(blueprint, style="terse"),
+                               _render(blueprint, style="prose"))
+    with pytest.raises(ValueError, match="split across"):
+        _assert_pairs_intact({"train": [first], "test": [second]})
+
+
+def test_spend_tracker_stops_before_exceeding_cap() -> None:
+    from data.gen.generate_paired import BudgetExceeded, SpendTracker
+
+    tracker = SpendTracker(max_usd=0.01, price_per_mtok=2.00)
+    tracker.record(2000, 3000)          # 5k tokens = $0.01
+    with pytest.raises(BudgetExceeded, match="stopping"):
+        tracker.check_room_for_another()
+
+
+def test_spend_tracker_allows_calls_within_cap() -> None:
+    from data.gen.generate_paired import SpendTracker
+
+    tracker = SpendTracker(max_usd=1.00, price_per_mtok=2.00)
+    tracker.record(300, 700)
+    tracker.check_room_for_another()
+    assert tracker.spent_usd == pytest.approx(0.002)
