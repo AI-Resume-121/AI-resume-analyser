@@ -1,0 +1,261 @@
+"""Human review of gold labels: export to editable files, then apply corrections.
+
+    python scripts/review_labels.py export     # splits/test.jsonl -> review/*.json + *.txt
+    python scripts/review_labels.py status     # how many are reviewed
+    python scripts/review_labels.py apply      # validate + write back as human_verified
+
+Each example becomes two files in the review directory:
+
+    <id>.txt   the document, read-only (edits here are ignored)
+    <id>.json  the label - edit this, then set "reviewed": true
+               (or set "drop": true for an unusable document)
+
+You edit evidence *text*, never character offsets. ``apply`` recomputes offsets
+by locating each quote in the document (nearest to its old position, so editing
+one mention of a repeated skill cannot jump to another) and refuses any quote
+that does not occur verbatim. Hand-maintained offsets would be the single most
+likely source of silent label errors, so they are kept out of human hands.
+
+The same tool serves the real-CV labelling set:
+
+    python scripts/review_labels.py export \\
+        --labels data/external/djinni/labeling/real_cvs.jsonl \\
+        --review-dir data/external/djinni/labeling/review
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from pydantic import ValidationError  # noqa: E402
+
+from app.core.config import PROJECT_ROOT  # noqa: E402
+from app.llm.schema import (  # noqa: E402
+    EvidenceSpan,
+    ExtractedSkill,
+    JobExtraction,
+    ResumeExtraction,
+)
+from app.parsing.section_segmenter import section_for_offset, segment_sections  # noqa: E402
+from app.skills.normalizer import load_alias_map  # noqa: E402
+from app.skills.resolver import build_concept_index  # noqa: E402
+from app.skills.taxonomy import load_taxonomy  # noqa: E402
+from data.gen.instruct_schema import (  # noqa: E402
+    InstructExample,
+    LabelSource,
+    TaskKind,
+    dump_output,
+    read_jsonl,
+    write_jsonl,
+)
+from data.gen.spans import SpanNotFound, locate_span  # noqa: E402
+
+DEFAULT_LABELS = PROJECT_ROOT / "data" / "instruct" / "splits" / "test.jsonl"
+DEFAULT_REVIEW_DIR = PROJECT_ROOT / "data" / "instruct" / "review"
+
+
+def to_editable(example: InstructExample) -> dict[str, Any]:
+    """Convert a stored label into the human-editable form."""
+    output = dict(example.output)
+    skills = [
+        {
+            "name": skill["name"],
+            "evidence_text": skill["evidence_span"]["text"],
+            "section": skill.get("section"),
+            "requirement": skill.get("requirement"),
+            "cue": skill.get("cue"),
+            # Position hint only, used to disambiguate repeated quotes.
+            "start_hint": skill["evidence_span"]["start"],
+        }
+        for skill in output.pop("skills", [])
+    ]
+    output.pop("schema_version", None)
+    return {
+        "id": example.id,
+        "task": example.task.value,
+        "reviewed": example.provenance.human_verified,
+        "drop": False,
+        "notes": "",
+        "label": {"skills": skills, **output},
+    }
+
+
+def from_editable(
+    edited: dict[str, Any], document: str, task: TaskKind
+) -> ResumeExtraction | JobExtraction:
+    """Rebuild a validated extraction from the edited form.
+
+    Raises:
+        SpanNotFound: If an evidence quote does not occur in the document.
+        ValidationError: If the label violates the schema.
+    """
+    index = build_concept_index(load_taxonomy(), load_alias_map())
+    sections = segment_sections(document)
+    label = dict(edited["label"])
+
+    skills: list[ExtractedSkill] = []
+    for entry in label.pop("skills", []):
+        start, end = locate_span(document, entry["evidence_text"], near=entry.get("start_hint"))
+        skills.append(
+            ExtractedSkill(
+                name=entry["name"],
+                # Re-resolved against the active taxonomy rather than trusted
+                # from the file, so labels survive the switch to ESCO.
+                canonical_id=index.resolve(entry["name"]),
+                evidence_span=EvidenceSpan(start=start, end=end, text=document[start:end]),
+                section=entry.get("section") or section_for_offset(sections, start),
+                requirement=entry.get("requirement"),
+                cue=entry.get("cue"),
+            )
+        )
+
+    model = JobExtraction if task is TaskKind.JOB else ResumeExtraction
+    return model.model_validate({"skills": skills, **label})
+
+
+def export(labels: Path, review_dir: Path, *, overwrite: bool) -> None:
+    """Write one .txt + .json pair per example."""
+    review_dir.mkdir(parents=True, exist_ok=True)
+    written = skipped = 0
+    for example in read_jsonl(labels):
+        json_path = review_dir / f"{example.id}.json"
+        if json_path.exists() and not overwrite:
+            skipped += 1  # never clobber work in progress
+            continue
+        (review_dir / f"{example.id}.txt").write_text(example.input, encoding="utf-8")
+        json_path.write_text(
+            json.dumps(to_editable(example), indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        written += 1
+    print(f"exported {written}, kept {skipped} existing review file(s) -> {review_dir}")
+
+
+def status(labels: Path, review_dir: Path) -> None:
+    """Report review progress."""
+    examples = read_jsonl(labels)
+    reviewed = [
+        e.id
+        for e in examples
+        if (review_dir / f"{e.id}.json").exists()
+        and json.loads((review_dir / f"{e.id}.json").read_text(encoding="utf-8"))["reviewed"]
+    ]
+    applied = sum(1 for e in examples if e.provenance.human_verified)
+    print(f"{len(reviewed)}/{len(examples)} marked reviewed, {applied} applied as human_verified")
+
+
+#: Agreed minimum test size. Dropping below it means pulling replacements
+#: before any number is reported.
+MIN_TEST_SIZE = 50
+
+
+def apply(labels: Path, review_dir: Path) -> int:
+    """Validate reviewed files and write them back. Returns an exit code.
+
+    Reviewed examples become ``human_verified``; examples marked ``drop`` leave
+    the split. Unreviewed examples are untouched and stay unverified - the
+    evaluation harness refuses unverified test labels, so partial progress is
+    safe to apply.
+    """
+    examples = read_jsonl(labels)
+    errors: list[str] = []
+    kept: list[InstructExample] = []
+    dropped: list[str] = []
+    applied = 0
+
+    for example in examples:
+        path = review_dir / f"{example.id}.json"
+        edited = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        if edited.get("drop"):
+            dropped.append(example.id)
+            continue
+        kept.append(example)
+        if not edited.get("reviewed"):
+            continue
+        try:
+            extraction = from_editable(edited, example.input, example.task)
+        except (SpanNotFound, ValidationError, KeyError) as exc:
+            errors.append(f"{example.id}: {exc}")
+            continue
+
+        example.output = dump_output(extraction)
+        example.provenance.label_source = LabelSource.HUMAN_VERIFIED
+        example.provenance.human_verified = True
+        if edited.get("notes", "").strip():
+            example.provenance.note = "; ".join(
+                part for part in (example.provenance.note, f"review: {edited['notes'].strip()}") if part
+            )
+        applied += 1
+
+    if errors:
+        # All-or-nothing: a half-applied review is harder to reason about than
+        # none, so nothing is written until every reviewed file validates.
+        print(f"{len(errors)} reviewed file(s) failed validation; nothing written:")
+        for line in errors:
+            print(f"  - {line}")
+        return 1
+
+    write_jsonl(kept, labels)
+    _refresh_manifest(labels, kept, dropped)
+    verified = sum(1 for e in kept if e.provenance.human_verified)
+    print(f"applied {applied}; dropped {len(dropped)}; {verified}/{len(kept)} now human_verified")
+    if labels.stem == "test" and len(kept) < MIN_TEST_SIZE:
+        print(f"WARNING: {len(kept)} test examples is below the agreed floor of {MIN_TEST_SIZE}.")
+    return 0
+
+
+def _refresh_manifest(labels: Path, examples: list[InstructExample], dropped: list[str]) -> None:
+    """Update the split summary after labels change or examples are dropped.
+
+    Content hashes cover document text only, so label edits cannot change them;
+    the only permitted hash change is removal by an explicit drop.
+    """
+    from data.gen.make_splits import MANIFEST_PATH, _describe
+
+    if labels.parent != MANIFEST_PATH.parent or not MANIFEST_PATH.exists():
+        return
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    split = labels.stem
+    if split not in manifest["splits"]:
+        return
+    before = set(manifest["splits"][split]["content_hashes"])
+    summary = _describe(examples)
+    if not set(summary["content_hashes"]) <= before:
+        raise SystemExit("review changed document text - refusing to update manifest")
+    manifest["splits"][split] = summary
+    manifest.setdefault("dropped_in_review", {}).setdefault(split, [])
+    manifest["dropped_in_review"][split] = sorted(
+        set(manifest["dropped_in_review"][split]) | set(dropped)
+    )
+    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    """CLI entry point."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=["export", "status", "apply"])
+    parser.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
+    parser.add_argument("--review-dir", type=Path, default=DEFAULT_REVIEW_DIR)
+    parser.add_argument("--overwrite", action="store_true", help="export: replace existing files")
+    args = parser.parse_args()
+
+    if not args.labels.exists():
+        print(f"{args.labels} not found - freeze the splits first (python -m data.gen.make_splits)")
+        return 2
+    if args.command == "export":
+        export(args.labels, args.review_dir, overwrite=args.overwrite)
+    elif args.command == "status":
+        status(args.labels, args.review_dir)
+    else:
+        return apply(args.labels, args.review_dir)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
