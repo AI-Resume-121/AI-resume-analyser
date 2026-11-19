@@ -1,0 +1,299 @@
+"""Minimal OpenAI-compatible chat client over httpx, with an on-disk cache.
+
+Deliberately not the ``openai`` SDK: the only features needed are one POST, a
+retry, and response caching, and avoiding the dependency keeps the approved
+dependency list short.
+
+Three safety properties, all enforced here rather than by convention:
+
+* **The key is never logged.** It is held in a ``SecretStr`` and only ever read
+  into a request header. It is not accepted as a CLI argument, so it cannot end
+  up in shell history.
+* **Only allowlisted providers.** :meth:`GatewayClient.chat` refuses models whose
+  provider prohibits training on outputs. See
+  :func:`app.core.config.GatewaySettings.assert_generation_allowed`.
+* **Every raw response is cached.** Generation is therefore reproducible and
+  re-runnable without re-billing, and the cache is the audit trail for what the
+  model actually returned.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import time
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Final
+
+import httpx
+
+from app.core.config import PROJECT_ROOT, GatewaySettings, get_gateway_settings
+from app.core.logging import get_logger
+
+logger = get_logger(__name__)
+
+CACHE_DIR: Final[Path] = PROJECT_ROOT / "data" / "gen" / "cache"
+CACHE_MANIFEST: Final[Path] = CACHE_DIR / "MANIFEST.jsonl"
+
+DEFAULT_TIMEOUT: Final[float] = 180.0
+MAX_ATTEMPTS: Final[int] = 4
+#: Retried; anything else fails fast so a bad request is not retried 4 times.
+RETRY_STATUS: Final[frozenset[int]] = frozenset({408, 409, 425, 429, 500, 502, 503, 504})
+
+
+class GatewayError(RuntimeError):
+    """Raised when the gateway cannot be reached or returns an error."""
+
+
+@dataclass(frozen=True, slots=True)
+class ChatResult:
+    """One completion plus the metadata the dataset needs to record."""
+
+    text: str
+    #: Model string the API reported, which can differ from the one requested.
+    served_model: str
+    requested_model: str
+    cached: bool
+    prompt_tokens: int | None
+    completion_tokens: int | None
+
+    @property
+    def generated_date(self) -> str:
+        """Today's UTC date, for :class:`~data.gen.instruct_schema.GeneratorInfo`."""
+        return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def _cache_key(model: str, messages: list[dict[str, str]], temperature: float) -> str:
+    """Stable hash over everything that affects the response."""
+    payload = json.dumps(
+        {"model": model, "messages": messages, "temperature": temperature},
+        sort_keys=True,
+        ensure_ascii=False,
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:32]
+
+
+class GatewayClient:
+    """Calls an OpenAI-compatible ``/chat/completions`` endpoint."""
+
+    def __init__(
+        self,
+        settings: GatewaySettings | None = None,
+        *,
+        cache_dir: Path = CACHE_DIR,
+        timeout: float = DEFAULT_TIMEOUT,
+    ) -> None:
+        self.settings = settings or get_gateway_settings()
+        self.cache_dir = cache_dir
+        self.timeout = timeout
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+
+    def _headers(self) -> dict[str, str]:
+        """Build request headers. The only place the key is read."""
+        return {
+            "Authorization": f"Bearer {self.settings.api_key.get_secret_value()}",
+            "Content-Type": "application/json",
+        }
+
+    def list_models(self) -> list[str]:
+        """Return model IDs the gateway exposes, sorted.
+
+        Raises:
+            GatewayError: If the endpoint is unreachable or not JSON.
+        """
+        url = f"{self.settings.base_url.rstrip('/')}/models"
+        try:
+            response = httpx.get(url, headers=self._headers(), timeout=self.timeout)
+            response.raise_for_status()
+            payload = response.json()
+        except httpx.HTTPStatusError as exc:
+            raise GatewayError(
+                f"GET /models returned {exc.response.status_code}. "
+                "Check AICREDITS_BASE_URL and AICREDITS_API_KEY."
+            ) from exc
+        except Exception as exc:
+            raise GatewayError(f"could not reach {url}: {exc}") from exc
+
+        entries = payload.get("data", payload if isinstance(payload, list) else [])
+        ids = [
+            str(entry.get("id"))
+            for entry in entries
+            if isinstance(entry, dict) and entry.get("id")
+        ]
+        return sorted(ids)
+
+    def chat(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        temperature: float = 0.9,
+        max_tokens: int = 2048,
+        use_cache: bool = True,
+    ) -> ChatResult:
+        """Send a chat completion request.
+
+        Args:
+            messages: OpenAI-style ``{"role", "content"}`` dicts.
+            temperature: Sampling temperature. Kept high for data generation, so
+                600 examples are not 600 paraphrases of each other.
+            max_tokens: Output cap.
+            use_cache: Serve from the on-disk cache when a response is present.
+
+        Returns:
+            A :class:`ChatResult`.
+
+        Raises:
+            GatewayError: On persistent transport or HTTP failure.
+            RuntimeError: If the configured model's provider is not allowlisted.
+        """
+        self.settings.assert_generation_allowed()
+
+        model = self.settings.model
+        key = _cache_key(model, messages, temperature)
+        cache_path = self.cache_dir / f"{key}.json"
+
+        if use_cache and cache_path.exists():
+            cached = json.loads(cache_path.read_text(encoding="utf-8"))
+            return ChatResult(
+                text=cached["text"],
+                served_model=cached["served_model"],
+                requested_model=cached["requested_model"],
+                cached=True,
+                prompt_tokens=cached.get("prompt_tokens"),
+                completion_tokens=cached.get("completion_tokens"),
+            )
+
+        url = f"{self.settings.base_url.rstrip('/')}/chat/completions"
+        body = {
+            "model": model,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+        }
+
+        last_error: Exception | None = None
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            try:
+                response = httpx.post(
+                    url, headers=self._headers(), json=body, timeout=self.timeout
+                )
+                if response.status_code in RETRY_STATUS:
+                    raise httpx.HTTPStatusError(
+                        f"retryable status {response.status_code}",
+                        request=response.request,
+                        response=response,
+                    )
+                response.raise_for_status()
+                payload = response.json()
+                break
+            except Exception as exc:
+                last_error = exc
+                if attempt == MAX_ATTEMPTS:
+                    raise GatewayError(
+                        f"{MAX_ATTEMPTS} attempts to {url} failed: {exc}"
+                    ) from exc
+                backoff = 2.0**attempt
+                logger.warning(
+                    "gateway attempt failed, retrying",
+                    extra={"attempt": attempt, "backoff_seconds": backoff},
+                )
+                time.sleep(backoff)
+        else:  # pragma: no cover - loop always breaks or raises
+            raise GatewayError(str(last_error))
+
+        try:
+            text = payload["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise GatewayError(f"unexpected response shape from {url}: {exc}") from exc
+
+        usage = payload.get("usage") or {}
+        result = ChatResult(
+            text=text,
+            served_model=str(payload.get("model") or model),
+            requested_model=model,
+            cached=False,
+            prompt_tokens=usage.get("prompt_tokens"),
+            completion_tokens=usage.get("completion_tokens"),
+        )
+
+        cache_path.write_text(
+            json.dumps(
+                {
+                    "text": result.text,
+                    "served_model": result.served_model,
+                    "requested_model": result.requested_model,
+                    "prompt_tokens": result.prompt_tokens,
+                    "completion_tokens": result.completion_tokens,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        _append_manifest(key, result)
+        return result
+
+
+def _append_manifest(key: str, result: ChatResult) -> None:
+    """Record a cache entry in the committed manifest.
+
+    The cached JSON bodies are gitignored (they are large), but the manifest is
+    committed so the dataset's generation history is auditable from the repo
+    alone - which model served each call, and when.
+    """
+    entry = {
+        "cache_key": key,
+        "served_model": result.served_model,
+        "requested_model": result.requested_model,
+        "generated_date": result.generated_date,
+        "prompt_tokens": result.prompt_tokens,
+        "completion_tokens": result.completion_tokens,
+    }
+    CACHE_MANIFEST.parent.mkdir(parents=True, exist_ok=True)
+    with CACHE_MANIFEST.open("a", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
+def extract_json_block(text: str) -> Any:
+    """Parse the first JSON object or array in ``text``.
+
+    Chat models wrap JSON in prose or fences even when told not to. This strips
+    fences and scans for a balanced top-level structure.
+
+    Raises:
+        ValueError: If no parseable JSON is found.
+    """
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        lines = [line for line in cleaned.splitlines() if not line.strip().startswith("```")]
+        cleaned = "\n".join(lines).strip()
+
+    for opener, closer in (("{", "}"), ("[", "]")):
+        start = cleaned.find(opener)
+        if start == -1:
+            continue
+        depth = 0
+        in_string = False
+        escaped = False
+        for index in range(start, len(cleaned)):
+            char = cleaned[index]
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == '"':
+                    in_string = False
+                continue
+            if char == '"':
+                in_string = True
+            elif char == opener:
+                depth += 1
+            elif char == closer:
+                depth -= 1
+                if depth == 0:
+                    return json.loads(cleaned[start : index + 1])
+
+    raise ValueError("no parseable JSON found in response")
