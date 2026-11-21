@@ -150,3 +150,49 @@ def test_lowercase_mid_sentence_skill_is_accepted(resume_bp: Blueprint) -> None:
     lowered = ", ".join(s.lower() if len(s) >= 3 else s for s in resume_bp.surfaces)
     extraction = label_rendering(resume_bp, f"Worked with {lowered}.\n\n{GOOD_RESUME}")
     assert len(extraction.skills) == len(resume_bp.skills)
+
+
+# --- Free-written experience_years support ----------------------------------
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        "Backend Developer (2021 - 2024). Earlier: Intern (2020 - 2021).",
+        "I have 4 years of experience.",
+        "Roughly four years of experience in backend work.",
+    ],
+)
+def test_supported_experience_years_is_accepted(document: str) -> None:
+    from data.gen.fact_checks import experience_years_supported
+
+    assert experience_years_supported(document, 4.0)
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        "Backend Developer (2021 - 2024).",          # ranges sum to 3, not 7
+        "Backend Developer (2021 - Present).",       # open-ended
+        "Backend Developer. No dates anywhere.",     # no basis at all
+    ],
+)
+def test_unsupported_experience_years_is_rejected(document: str) -> None:
+    from data.gen.fact_checks import experience_years_supported
+
+    assert not experience_years_supported(document, 7.0)
+
+
+def test_none_is_always_supported() -> None:
+    """None is the correct label when the document gives no basis."""
+    from data.gen.fact_checks import experience_years_supported
+
+    assert experience_years_supported("No dates at all.", None)
+
+
+def test_education_years_alone_do_not_support_experience() -> None:
+    from data.gen.fact_checks import experience_years_supported
+
+    assert not experience_years_supported(
+        "B.Tech, Konark Institute of Applied Sciences, 2017 - 2021", 4.0
+    )

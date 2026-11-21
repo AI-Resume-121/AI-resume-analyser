@@ -3,14 +3,14 @@
     "deepseek/deepseek-v4.1-flash-1017",
     "mistralai/mistral-small-24b-instruct-2501"
   ],
-  "blueprints_rendered": 23,
+  "blueprints_rendered": 16,
   "rejections": [
     {
       "blueprint_id": "bp-000",
       "task": "resume_extraction",
       "model": "mistralai/mistral-small-24b-instruct-2501",
       "attempt": 1,
-      "kind": "placeholder",
+      "kind": "placeholder+facts",
       "missing": [],
       "final": false
     },
@@ -19,11 +19,20 @@
       "task": "resume_extraction",
       "model": "mistralai/mistral-small-24b-instruct-2501",
       "attempt": 2,
+      "kind": "facts",
+      "missing": [],
+      "final": false
+    },
+    {
+      "blueprint_id": "bp-000",
+      "task": "resume_extraction",
+      "model": "mistralai/mistral-small-24b-instruct-2501",
+      "attempt": 3,
       "kind": "omission",
       "missing": [
-        "Penetration testing"
+        "Natural language processing"
       ],
-      "final": false
+      "final": true
     },
     {
       "blueprint_id": "bp-001",
@@ -32,104 +41,27 @@
       "attempt": 1,
       "kind": "omission",
       "missing": [
-        "Time series analysis",
-        "Linear algebra",
         "GCP"
       ],
       "final": false
     },
     {
-      "blueprint_id": "bp-001",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 2,
-      "kind": "omission",
-      "missing": [
-        "Time series analysis"
-      ],
-      "final": false
-    },
-    {
-      "blueprint_id": "bp-001",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 3,
-      "kind": "omission",
-      "missing": [
-        "Time series analysis"
-      ],
-      "final": true
-    },
-    {
       "blueprint_id": "bp-002",
       "task": "resume_extraction",
       "model": "mistralai/mistral-small-24b-instruct-2501",
       "attempt": 1,
-      "kind": "omission",
-      "missing": [
-        "Teamwork",
-        "Data structures",
-        "Continuous deployment"
-      ],
+      "kind": "facts",
+      "missing": [],
       "final": false
     },
     {
-      "blueprint_id": "bp-002",
-      "task": "resume_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 2,
-      "kind": "omission",
-      "missing": [
-        "Teamwork"
-      ],
-      "final": false
-    },
-    {
-      "blueprint_id": "bp-004",
+      "blueprint_id": "bp-006",
       "task": "resume_extraction",
       "model": "mistralai/mistral-small-24b-instruct-2501",
       "attempt": 1,
-      "kind": "omission",
-      "missing": [
-        "User experience design"
-      ],
+      "kind": "facts",
+      "missing": [],
       "final": false
-    },
-    {
-      "blueprint_id": "bp-005",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 1,
-      "kind": "omission",
-      "missing": [
-        "Object oriented programming",
-        "Project management",
-        "Time series analysis"
-      ],
-      "final": false
-    },
-    {
-      "blueprint_id": "bp-005",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 2,
-      "kind": "omission",
-      "missing": [
-        "Neo4j"
-      ],
-      "final": false
-    },
-    {
-      "blueprint_id": "bp-005",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 3,
-      "kind": "omission",
-      "missing": [
-        "Object oriented programming",
-        "Neo4j"
-      ],
-      "final": true
     },
     {
       "blueprint_id": "bp-007",
@@ -141,73 +73,12 @@
       "final": false
     },
     {
-      "blueprint_id": "bp-007",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 2,
-      "kind": "placeholder",
-      "missing": [],
-      "final": false
-    },
-    {
-      "blueprint_id": "bp-007",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 3,
-      "kind": "omission",
-      "missing": [
-        "Retrieval augmented generation",
-        "System design"
-      ],
-      "final": true
-    },
-    {
-      "blueprint_id": "bp-009",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 1,
-      "kind": "omission",
-      "missing": [
-        "Data warehousing",
-        "Internet of things",
-        "Functional programming"
-      ],
-      "final": false
-    },
-    {
-      "blueprint_id": "bp-009",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 2,
-      "kind": "omission",
-      "missing": [
-        "Data warehousing",
-        "Internet of things",
-        "Functional programming"
-      ],
-      "final": false
-    },
-    {
-      "blueprint_id": "bp-009",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 3,
-      "kind": "omission",
-      "missing": [
-        "Data warehousing",
-        "LLM"
-      ],
-      "final": true
-    },
-    {
-      "blueprint_id": "bp-012",
+      "blueprint_id": "bp-008",
       "task": "resume_extraction",
       "model": "mistralai/mistral-small-24b-instruct-2501",
       "attempt": 1,
-      "kind": "omission",
-      "missing": [
-        "Model evaluation"
-      ],
+      "kind": "facts",
+      "missing": [],
       "final": false
     },
     {
@@ -226,33 +97,27 @@
       "attempt": 2,
       "kind": "omission",
       "missing": [
-        "Computer vision",
-        "Debugging",
-        "System design"
+        "Debugging"
       ],
       "final": false
     },
     {
-      "blueprint_id": "bp-013",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 3,
-      "kind": "placeholder",
-      "missing": [],
-      "final": true
-    },
-    {
-      "blueprint_id": "bp-016",
+      "blueprint_id": "bp-014",
       "task": "resume_extraction",
       "model": "mistralai/mistral-small-24b-instruct-2501",
       "attempt": 1,
+      "kind": "facts",
+      "missing": [],
+      "final": false
+    },
+    {
+      "blueprint_id": "bp-014",
+      "task": "resume_extraction",
+      "model": "mistralai/mistral-small-24b-instruct-2501",
+      "attempt": 2,
       "kind": "omission",
       "missing": [
-        "Containerization",
-        "Test driven development",
-        "Time series analysis",
-        "Debugging",
-        "Data analytics"
+        "Query optimisation"
       ],
       "final": false
     },
@@ -260,121 +125,10 @@
       "blueprint_id": "bp-016",
       "task": "resume_extraction",
       "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 2,
-      "kind": "omission",
-      "missing": [
-        "Test driven development"
-      ],
-      "final": false
-    },
-    {
-      "blueprint_id": "bp-017",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
       "attempt": 1,
-      "kind": "omission",
-      "missing": [
-        "Test driven development",
-        "Data structures",
-        "Feature engineering"
-      ],
-      "final": false
-    },
-    {
-      "blueprint_id": "bp-017",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 2,
-      "kind": "omission",
-      "missing": [
-        "Test driven development",
-        "Data structures"
-      ],
-      "final": false
-    },
-    {
-      "blueprint_id": "bp-017",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 3,
-      "kind": "omission",
-      "missing": [
-        "Data structures"
-      ],
-      "final": true
-    },
-    {
-      "blueprint_id": "bp-018",
-      "task": "resume_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 1,
-      "kind": "placeholder",
+      "kind": "facts",
       "missing": [],
       "final": false
-    },
-    {
-      "blueprint_id": "bp-018",
-      "task": "resume_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 2,
-      "kind": "omission",
-      "missing": [
-        "Communication",
-        "Data visualization",
-        "Distributed systems"
-      ],
-      "final": false
-    },
-    {
-      "blueprint_id": "bp-018",
-      "task": "resume_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 3,
-      "kind": "omission",
-      "missing": [
-        "Data visualization",
-        "Critical thinking"
-      ],
-      "final": true
-    },
-    {
-      "blueprint_id": "bp-021",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 1,
-      "kind": "omission",
-      "missing": [
-        "Recommender systems",
-        "Dockerized"
-      ],
-      "final": false
-    },
-    {
-      "blueprint_id": "bp-021",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 2,
-      "kind": "omission",
-      "missing": [
-        "Go programming",
-        "Web accessibility",
-        "Prompt engineering"
-      ],
-      "final": false
-    },
-    {
-      "blueprint_id": "bp-021",
-      "task": "job_extraction",
-      "model": "mistralai/mistral-small-24b-instruct-2501",
-      "attempt": 3,
-      "kind": "omission",
-      "missing": [
-        "LLM",
-        "Prompt engineering",
-        "Recommender systems",
-        "Apache Airflow"
-      ],
-      "final": true
     }
   ]
 }

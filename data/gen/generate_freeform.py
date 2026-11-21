@@ -26,7 +26,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Final
 
-from app.core.config import PROJECT_ROOT
+from app.core.config import PROJECT_ROOT, GatewaySettings
 from app.llm.schema import (
     EducationEntry,
     EvidenceSpan,
@@ -40,7 +40,9 @@ from app.parsing.section_segmenter import section_for_offset, segment_sections
 from app.skills.normalizer import canonical_form, load_alias_map
 from app.skills.resolver import build_concept_index
 from app.skills.taxonomy import load_taxonomy
+from data.gen.fact_checks import experience_years_supported
 from data.gen.gateway_client import GatewayClient, extract_json_block
+from data.gen.placeholders import PROMPT_RULES, describe_violations, violations
 from data.gen.generate_templated import JOB_INSTRUCTION, RESUME_INSTRUCTION
 from data.gen.instruct_schema import (
     ExampleTags,
@@ -63,6 +65,7 @@ from data.gen.spend_ledger import (
     DEFAULT_USD_TO_INR,
     BudgetExceeded,
     ModelPrice,
+    RunGuard,
     SpendLedger,
 )
 
@@ -113,6 +116,8 @@ Rules for labels:
 - Make each "evidence_text" long enough to be unique in the document.
 - List every skill mention, including repeats in different sections.
 - "experience_years" must follow from the year ranges you wrote. Do not invent it.
+
+{placeholder_rules}
 """
 
 _JOB_PROMPT: Final[str] = """\
@@ -147,6 +152,8 @@ Rules for labels:
 - "evidence_text" must appear VERBATIM in "document". Copy it, do not retype it.
 - Make each "evidence_text" long enough to be unique in the document.
 - Every skill must be classified must_have or nice_to_have.
+
+{placeholder_rules}
 """
 
 _ROLES: Final[tuple[str, ...]] = (
@@ -241,6 +248,7 @@ def build_prompt(rng: random.Random, *, is_job: bool, alias_examples: str) -> li
         role=rng.choice(_ROLES),
         skill_count=rng.randint(6, 12),
         alias_examples=alias_examples,
+        placeholder_rules=PROMPT_RULES,
     )
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -249,10 +257,10 @@ def build_prompt(rng: random.Random, *, is_job: bool, alias_examples: str) -> li
 
 
 def generate(
-    count: int, *, seed: int = 20260102, temperature: float = 0.95,
-    ledger: SpendLedger, price: ModelPrice,
+    count: int, *, model: str, seed: int = 20260102, temperature: float = 0.95,
+    ledger: SpendLedger, price: ModelPrice, guard: RunGuard | None = None,
 ) -> tuple[list[InstructExample], list[str]]:
-    """Generate ``count`` free-written examples.
+    """Generate ``count`` free-written examples from ``model``.
 
     Returns:
         ``(examples, rejections)`` - rejections are human-readable reasons, which
@@ -260,13 +268,15 @@ def generate(
         hidden.
     """
     rng = random.Random(seed)
-    client = GatewayClient()
+    guard = guard or RunGuard()
+    client = GatewayClient(GatewaySettings(model=model), purpose="training")
     pool = build_skill_pool(load_taxonomy(), load_alias_map())
     train_surfaces = pool.train_surface_forms
     alias_samples = [s.surface for s in pool.train if s.is_alias]
 
     examples: list[InstructExample] = []
     rejections: list[str] = []
+    nulled: list[str] = []
 
     for index in range(count):
         is_job = index % 2 == 1
@@ -278,10 +288,12 @@ def generate(
             max_prompt_tokens=ESTIMATED_PROMPT_TOKENS,
             max_output_tokens=MAX_OUTPUT_TOKENS,
         )
+        guard.before_call()
         try:
             result = client.chat(
                 messages, temperature=temperature, max_tokens=MAX_OUTPUT_TOKENS
             )
+            guard.success()
             if not result.cached:
                 ledger.record(
                     script="generate_freeform",
@@ -298,6 +310,11 @@ def generate(
             raw_document = str(payload.get("document", "")).strip()
             if not raw_document:
                 raise RejectedExample("empty document")
+            found = violations(normalize_text(raw_document))
+            if found:
+                raise RejectedExample(
+                    f"unsafe contact details ({describe_violations(found)})"
+                )
 
             # Normalise FIRST, then compute every offset against the normalised
             # text, so spans index the same string the rest of the pipeline uses.
@@ -311,8 +328,32 @@ def generate(
             if not extraction.skills:
                 raise RejectedExample("no skills labelled")
 
+            # An unsupported number teaches the model to invent one, which is
+            # exactly what the hallucination metric measures. None is the
+            # correct label when the document gives no basis.
+            claimed = (
+                extraction.experience_years_required
+                if is_job
+                else extraction.experience_years
+            )
+            if not experience_years_supported(document, claimed):
+                nulled.append(f"{index}: experience_years {claimed} unsupported -> None")
+                if is_job:
+                    extraction = extraction.model_copy(
+                        update={"experience_years_required": None}
+                    )
+                else:
+                    extraction = extraction.model_copy(
+                        update={"experience_years": None}
+                    )
+
+        except BudgetExceeded:
+            # A spend stop must never be recorded as a mere rejection and
+            # looped past: that would keep spending after the guard fired.
+            raise
         except Exception as exc:
             rejections.append(f"{index}: {type(exc).__name__}: {exc}")
+            guard.failure(exc)
             continue
 
         unseen = sum(
@@ -346,6 +387,7 @@ def generate(
             )
         )
 
+    rejections.extend(nulled)
     return examples, rejections
 
 
@@ -353,6 +395,9 @@ def main() -> None:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--count", type=int, default=150)
+    parser.add_argument("--model", default="deepseek/deepseek-v4.1-flash-1017",
+                        help="Teacher model. Must be allowlisted for training data.")
+    parser.add_argument("--max-calls", type=int, default=400)
     parser.add_argument("--seed", type=int, default=20260102)
     parser.add_argument("--temperature", type=float, default=0.95)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -401,8 +446,9 @@ def main() -> None:
 
     try:
         examples, rejections = generate(
-            args.count, seed=args.seed, temperature=args.temperature,
-            ledger=ledger, price=price,
+            args.count, model=args.model, seed=args.seed,
+            temperature=args.temperature, ledger=ledger, price=price,
+            guard=RunGuard(max_calls=args.max_calls),
         )
     except BudgetExceeded as exc:
         print(f"BUDGET STOP: {exc}")

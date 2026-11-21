@@ -154,3 +154,25 @@ def fact_fix_instruction(blueprint: Blueprint, document: str, problems: list[str
         "Write both years for every role as four-digit years. Do not use 'Present', "
         "'Current' or any other open-ended date, and do not add any other role."
     )
+
+
+def experience_years_supported(document: str, claimed: float | None) -> bool:
+    """True when ``claimed`` years is evidenced by the document itself.
+
+    Accepts either an explicit statement ("5 years of experience") or year
+    ranges that sum to the claim. Used for free-written documents, where the
+    model proposes the number instead of it coming from a blueprint: an
+    unsupported number trains the model to invent one, which is the behaviour
+    the hallucination metric exists to detect.
+    """
+    if claimed is None:
+        return True
+    years = int(claimed)
+    forms = [str(years)] + ([_NUMBER_WORDS[years]] if years in _NUMBER_WORDS else [])
+    if re.search(rf"\b(?:{'|'.join(forms)})\s*\+?\s*(?:years?|yrs?)\b", document, re.I):
+        return True
+    employment = [r for r in find_year_ranges(document) if not r.on_education_line]
+    if not employment or any(r.is_open_ended for r in employment):
+        return False
+    total = sum((r.end or 0) - r.start for r in employment)
+    return abs(total - claimed) < 0.51
