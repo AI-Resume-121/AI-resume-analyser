@@ -1,0 +1,119 @@
+"""Every committed generated document must carry only unreachable placeholders.
+
+Generated data is committed to a public repository. A plausible-looking phone
+number belongs to somebody, so "it looks invented" is not a standard. These
+tests hold both generators to reserved ranges only, and scan the committed
+corpora so a violation fails the build rather than reaching the repository.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from app.core.config import PROJECT_ROOT
+from data.gen.generate_templated import generate
+from data.gen.instruct_schema import read_jsonl
+from data.gen.placeholders import (
+    describe_violations,
+    email_violations,
+    phone_violations,
+    violations,
+)
+
+RAW_DIR = PROJECT_ROOT / "data" / "instruct" / "raw"
+
+
+# --- The rules themselves --------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "address",
+    ["a@example.com", "x.y@example.org", "p@example.net",
+     "q@anything.invalid", "r@foo.test", "s@bar.example"],
+)
+def test_reserved_email_domains_are_accepted(address: str) -> None:
+    assert email_violations(f"Contact: {address}") == []
+
+
+@pytest.mark.parametrize(
+    "address",
+    ["a@gmail.com", "b@outlook.com", "c@company.co.in", "d@example.company.com"],
+)
+def test_registrable_email_domains_are_rejected(address: str) -> None:
+    assert email_violations(f"Contact: {address}") == [address]
+
+
+@pytest.mark.parametrize("number", ["555-0142", "555 0199", "(212) 555-0142"])
+def test_nanp_fiction_numbers_are_accepted(number: str) -> None:
+    # 555-0100..555-0199 is the reserved *exchange and line* range, so the 555
+    # must sit in the exchange slot: (212) 555-0142, not (555) 014-2000.
+    assert phone_violations(f"Phone: {number}") == []
+
+
+@pytest.mark.parametrize("number", ["+91 01234 56789", "+1 0555 12345"])
+def test_trunk_prefixed_numbers_are_accepted(number: str) -> None:
+    # A leading 0 after a country code is a trunk prefix, never a subscriber
+    # digit, so the number cannot be dialled.
+    assert phone_violations(f"Phone: {number}") == []
+
+
+@pytest.mark.parametrize(
+    "number",
+    ["+91 98765 43210", "9876543210", "(044) 2345 6789", "555-105-0928", "123 456 7890"],
+)
+def test_dialable_numbers_are_rejected(number: str) -> None:
+    assert phone_violations(f"Phone: {number}") == [number]
+
+
+def test_nanp_three_three_four_numbers_are_detected() -> None:
+    """Regression: 555-105-0928 was reported clean.
+
+    The placeholder check reuses the PII scrubber's detector, which did not
+    match NANP 3-3-4 numbers at all - a gap in the scrubber, not only here.
+    """
+    assert phone_violations("call 555-105-0928") == ["555-105-0928"]
+
+
+def test_a_document_with_no_contact_details_is_clean() -> None:
+    assert violations("SKILLS\nPython, Docker\n\nEDUCATION\nB.Tech, 2024") == {}
+
+
+def test_dates_and_metrics_are_not_mistaken_for_numbers() -> None:
+    text = "Backend Developer (2022 - 2024). Raised coverage to 95% across 1,200 users."
+    assert violations(text) == {}
+
+
+def test_describe_violations_is_readable() -> None:
+    found = violations("a@gmail.com and +91 98765 43210")
+    assert "email" in describe_violations(found)
+    assert "phone" in describe_violations(found)
+
+
+# --- The generators --------------------------------------------------------
+
+
+def test_templated_generator_emits_only_placeholders() -> None:
+    for example in generate(60, seed=99):
+        found = violations(example.input)
+        assert not found, f"{example.id}: {describe_violations(found)}"
+
+
+@pytest.mark.parametrize(
+    "path", sorted(RAW_DIR.glob("*.jsonl")) if RAW_DIR.exists() else []
+)
+def test_committed_generated_corpora_are_clean(path: Path) -> None:
+    """Scans every committed *.jsonl of generated documents.
+
+    Parameterised per file so a failure names the corpus, and so new corpora
+    are covered automatically as they are added rather than needing a new test.
+    """
+    offenders: list[str] = []
+    for example in read_jsonl(path):
+        found = violations(example.input)
+        if found:
+            offenders.append(f"{example.id}: {describe_violations(found)}")
+    assert not offenders, f"{path.name} contains reachable contact details:\n" + "\n".join(
+        offenders[:10]
+    )

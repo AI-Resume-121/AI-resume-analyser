@@ -222,10 +222,89 @@ difficulty.
 and every example carries `provenance.generator.requested_model` plus the model
 string the API actually returned. The table below is filled in after the run.
 
-| Role | Model | Documents | Date |
-|---|---|---|---|
-| Teacher / training-data author, row (e) | _pending approval_ | — | — |
-| Second family, test renderings only | _pending approval_ | — | — |
+| Role | Gateway model ID | Served as | Licence | Documents | Date |
+|---|---|---|---|---|---|
+| Teacher: training data, row (e), DeepSeek side of each pair | `deepseek/deepseek-v4.1-flash-1017` | `deepseek-ai/DeepSeek-V4.1-Flash-1017` | DeepSeek Open Platform Terms §4.2(3) permit training on outputs | _pending run_ | _pending_ |
+| Second renderer: test documents only | `mistralai/mistral-small-24b-instruct-2501` | `mistralai/Mistral-Small-24B-Instruct-2501` | **`apache-2.0`** | _pending run_ | _pending_ |
+
+`deepseek/deepseek-v4-pro` is permitted by the key but **deliberately unused**.
+Using it for row (e) would stop `F1(d)/F1(e)` being a *retention* ratio - the
+student would be compared against a model that never taught it. Using it as the
+DeepSeek side of a pair would mean that side is no longer the teacher, so the
+pair would no longer isolate the teacher-style advantage.
+
+### Second renderer's licence, verbatim
+
+Read from the model card and cross-checked against the Hugging Face Hub API's
+`license` field on 2026-11-21:
+
+> **Card metadata:** `License: apache-2.0`
+>
+> **Card, Key Features:** "Apache 2.0 License: Open license allowing usage and
+> modification for both commercial and non-commercial purposes."
+>
+> **Hub API:** `"license":"apache-2.0"`
+
+No `license_name` field is present, and the card states no restriction on use
+of the model's outputs. Two further candidates were verified the same way and
+are allowlisted but unused: `microsoft/phi-4` (`mit`) and
+`openai/gpt-oss-120b` (`apache-2.0`).
+
+Licences were checked **per model, not per family**: the same gateway serves
+`mistral-large-*`, `codestral-*` and `ministral-*` under the Mistral Research
+Licence or the Mistral AI Non-Production Licence, and those are refused in code
+for both training and test rendering.
+
+### Rejection sampling biases the surviving test set
+
+A rendering is rejected unless every blueprint skill appears verbatim. Second-
+renderer failures in the 5-blueprint dry run were:
+
+| Blueprint | Omitted |
+|---|---|
+| bp-001 | `Time series analysis` |
+| bp-002 | `Teamwork` |
+| bp-004 | `C plus plus` (vocabulary bug, since fixed - see below) |
+
+**This is not a neutral filter.** Surviving test examples over-represent skills
+the second renderer mentions reliably, and under-represent skills it tends to
+leave implicit - which in the dry run were the abstract and non-technical ones
+(`Teamwork`) and the broad method names (`Time series analysis`). Precisely the
+skills a real extractor finds hardest.
+
+The consequence is that the free-form test half is **easier than an unfiltered
+sample would be**, and the paired gap is measured on the subset both renderers
+could express. This is recorded as a limitation; the held-out templated half of
+the test split is not rejection-sampled and acts as the control.
+
+Mitigations, in the order applied: skill counts per blueprint are **not**
+reduced (shorter lists would make the test easier still and would
+under-represent exactly these implicit skills); failed renderings get up to two
+further attempts naming the specific omissions; and blueprints are
+over-generated so 15 pairs survive. The per-blueprint rejection log is kept so
+the bias can be quantified rather than merely acknowledged.
+
+One rejection cause was our own fault, not the model's: the generator demanded
+the surface form `"C plus plus"` verbatim and the model wrote `C++`, which is
+what a resume actually says. Aliases are now split into natural spellings
+(matched and generated) and awkward ones (matched only).
+
+### Contact details in generated documents
+
+Generated documents are committed publicly, so every email and phone number
+must be incapable of reaching a real person - "it looks invented" is not a
+standard. Only reserved ranges are accepted: emails at RFC 2606 / RFC 6761
+domains (`example.com`, `.invalid`, `.test`, `.example`), and phone numbers
+either in the NANP fiction range `555-01xx` or undialable by construction
+(`+<country> 0...`, where a leading zero is a trunk prefix). A document with no
+contact details is also fine.
+
+Enforced in three places, because a prompt is a request and not a guarantee:
+the renderer is told the rules, a rendering that breaks them is rejected and
+retried, and `tests/test_placeholders.py` scans every committed corpus so a
+violation fails the build. That test immediately caught a dry-run document
+containing `555-105-0928`, which also exposed a gap in the PII scrubber: it did
+not match NANP `3-3-4` numbers at all.
 
 ### How the gap is reported
 

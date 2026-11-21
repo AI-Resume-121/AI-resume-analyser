@@ -45,6 +45,7 @@ from app.skills.taxonomy import load_taxonomy
 from data.gen.blueprints import Blueprint, build_blueprints, render_prompt
 from data.gen.gateway_client import GatewayClient
 from data.gen.generate_templated import JOB_INSTRUCTION, RESUME_INSTRUCTION
+from data.gen.placeholders import PROMPT_RULES, describe_violations, violations
 from data.gen.instruct_schema import (
     ExampleTags,
     GenerationMethod,
@@ -75,8 +76,11 @@ ESTIMATED_PROMPT_TOKENS: Final[int] = 320
 ESTIMATED_OUTPUT_TOKENS: Final[int] = 700
 MAX_OUTPUT_TOKENS: Final[int] = 1600
 
-#: Attempts per rendering. The second names the omitted skills.
-RENDER_ATTEMPTS: Final[int] = 2
+#: Attempts per rendering. Attempts after the first name the specific defect
+#: (omitted skills, or unsafe contact details) rather than repeating the
+#: original instruction. Only a *failed* rendering is retried, so a model
+#: that succeeds first time costs one call.
+RENDER_ATTEMPTS: Final[int] = 3
 
 
 class RenderRejected(ValueError):
@@ -86,9 +90,24 @@ class RenderRejected(ValueError):
     which is far more effective than repeating the original instruction.
     """
 
-    def __init__(self, message: str, missing: tuple[str, ...] = ()) -> None:
+    def __init__(
+        self,
+        message: str,
+        missing: tuple[str, ...] = (),
+        fix_instruction: str = "",
+    ) -> None:
         super().__init__(message)
         self.missing = missing
+        #: What to tell the model on the retry. Naming the specific defect works
+        #: far better than repeating the original instruction.
+        self.fix_instruction = fix_instruction or (
+            "That draft left out these required skills: "
+            + ", ".join(missing)
+            + ". Rewrite the whole document so each one appears verbatim, "
+            "spelled exactly as listed. Keep everything else."
+            if missing
+            else ""
+        )
 
 
 def label_rendering(blueprint: Blueprint, document: str) -> ResumeExtraction | JobExtraction:
@@ -97,6 +116,19 @@ def label_rendering(blueprint: Blueprint, document: str) -> ResumeExtraction | J
     Raises:
         RenderRejected: If any blueprint skill is absent from the text.
     """
+    # Contact-detail rules first: a document that would leak a reachable
+    # address must not be accepted however good its skill coverage is.
+    found = violations(document)
+    if found:
+        raise RenderRejected(
+            f"rendering breaks the placeholder rules ({describe_violations(found)})",
+            fix_instruction=(
+                "That draft used contact details that are not safe placeholders "
+                f"({describe_violations(found)}). Rewrite the whole document "
+                "observing these rules exactly.\n\n" + PROMPT_RULES
+            ),
+        )
+
     sections = segment_sections(document)
     skills: list[ExtractedSkill] = []
     missing: list[str] = []
@@ -298,20 +330,14 @@ def generate(
                     break
                 except RenderRejected as exc:
                     failure = str(exc)
-                    if attempt == RENDER_ATTEMPTS or not exc.missing:
+                    if attempt == RENDER_ATTEMPTS or not exc.fix_instruction:
                         break
                     attempt_messages = messages + [
                         {"role": "assistant", "content": result.text},
                         {
                             "role": "user",
-                            "content": (
-                                "That draft left out these required skills: "
-                                + ", ".join(exc.missing)
-                                + ". Rewrite the whole document so each one "
-                                "appears verbatim, spelled exactly as listed. "
-                                "Keep everything else. Reply with the document "
-                                "text only."
-                            ),
+                            "content": exc.fix_instruction
+                            + " Reply with the document text only.",
                         },
                     ]
                 except ValueError as exc:

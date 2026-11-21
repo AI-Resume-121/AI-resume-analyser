@@ -68,3 +68,7 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
+
+# Scratch generator output (leading underscore). Not a deliverable; the
+# real corpora have plain names and are committed.
+data/instruct/raw/_*.jsonl

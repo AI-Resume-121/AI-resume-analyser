@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from app.skills.normalizer import canonical_form
+from data.gen.placeholders import PROMPT_RULES
 from data.gen.skill_pool import SkillPool
 
 #: Share of blueprint skills drawn from the held-out concept pool.
