@@ -357,23 +357,32 @@ to re-host.
 ### Anonymisation is verified, not assumed
 
 The card states the CVs are anonymised but does not say how.
-`scripts/pii_scan_djinni.py` measured a random sample of **2,000 CVs**
-(seed 7):
+`scripts/pii_scan_djinni.py` measured a random sample of **40,000 CVs**
+(seed 7), rescanned after the phone-pattern fix below:
 
-| Rule | CVs with ≥1 hit | Rate |
+| Rule | CVs with >=1 hit | Rate |
 |---|---|---|
+| gendered term (pronoun/honorific) | 2,385 | 5.96% |
+| url | 504 | 1.26% |
+| age | 125 | 0.31% |
+| protected attribute (gender/nationality/...) | 60 | 0.15% |
+| phone | 6 | 0.01% |
+| date of birth | 1 | 0.00% |
 | email | 0 | 0.00% |
-| phone | 1 | 0.05% |
-| url | 32 | 1.60% |
-| gendered term (pronoun/honorific) | 107 | 5.35% |
-| age | 9 | 0.45% |
-| protected attribute (gender/nationality/…) | 5 | 0.25% |
 
-**Reading:** contact details were effectively removed by the platform (no
-emails, one phone in 2,000). Residual URLs (possibly portfolio links) and
-age/gender statements remain, so scrubbing is necessary, not merely precautionary.
-Detectors find *structured* identifiers only; a 0% rate is evidence of
-de-identification, not proof — free-form names are not detected.
+**Reading:** contact details were effectively removed by the platform - zero
+emails in 40,000 CVs, and six phone numbers. Residual URLs (likely portfolio
+links) and age or gender statements remain in a few percent, so scrubbing is
+necessary rather than merely precautionary. Detectors find *structured*
+identifiers only; a 0% email rate is evidence of de-identification, not proof,
+because free-form names are not detected at all.
+
+The earlier figure in this document came from a 2,000-CV sample scanned with a
+phone pattern that missed NANP `3-3-4` numbers. The rescan with the corrected
+pattern returned the same count at n=2,000 (1 phone) and 6 at n=40,000, so the
+fix did not reveal hidden phone numbers here - the corpus genuinely has almost
+none. The wider sample is reported because at this rate a 2,000-document sample
+carries too few hits to bound.
 
 **A detector bug this scan found:** the first run reported `photo` in 19 CVs
 (0.95%). All 19 were false positives — "photo editing"-style *skills* on design

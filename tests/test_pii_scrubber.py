@@ -40,15 +40,41 @@ def test_short_number_runs_are_not_treated_as_phones() -> None:
 
 
 @pytest.mark.parametrize(
-    "span", ["2022-2024", "2022 - 2024", "(2021 - 2023)", "1,200 resumes", "40%"]
+    "span",
+    [
+        "2022-2024", "2022 - 2024", "(2021 - 2023)", "1,200 resumes", "40%",
+        # Near-misses for the 3-3-4 branch added for NANP numbers. Each has a
+        # digit grouping that must NOT be read as 3-3-4.
+        "2024-01-15",        # ISO date: 4-2-2
+        "v1.2.3456",         # version: 1-1-4
+        "192.168.1.1",       # IPv4: 3-3-1-1
+        "2019-2021",         # 4-4
+        "Section 4.2.3",     # 1-1-1
+    ],
 )
 def test_date_ranges_and_metrics_are_not_scrubbed_as_phones(span: str) -> None:
     """Regression: a permissive phone pattern ate employment date ranges.
 
     experience_years is derived from these ranges, so corrupting them would make
     the field unlearnable - and would have done so silently.
+
+    The later cases guard the 3-3-4 branch added for NANP numbers such as
+    555-105-0928: it must match a phone grouping and nothing else that happens
+    to contain digits and separators.
     """
     assert span in scrub(f"Backend Developer, Northwind {span}").text
+
+
+@pytest.mark.parametrize(
+    "number", ["555-105-0928", "212 555 0199", "044.234.5678"]
+)
+def test_nanp_three_three_four_numbers_are_scrubbed(number: str) -> None:
+    """The other half of the above: the branch must actually fire.
+
+    Found by the placeholder test, which flagged 555-105-0928 in a generated
+    document that the scrubber had passed as clean.
+    """
+    assert number not in scrub(f"Phone: {number}").text
 
 
 @pytest.mark.parametrize(

@@ -69,6 +69,15 @@ _NAME_STOPWORDS = frozenset(
 SHINGLE_WORDS = 8
 MAX_SCAN_BYTES = 5 * 1024 * 1024
 
+#: Paths held to zero tolerance for contact details. These are generated or
+#: real-world *data*: any reachable email or phone in them is a leak.
+#:
+#: Everywhere else - detector sources, their tests, documentation - a
+#: non-placeholder number is usually a deliberate negative fixture proving the
+#: detector fires. Without this split the audit reports its own test suite as a
+#: finding on every run, and a real leak would be lost in that noise.
+STRICT_PREFIXES = ("data/instruct/", "data/external/", "data/gen/cache/")
+
 
 @dataclass(frozen=True)
 class Hit:
@@ -76,6 +85,11 @@ class Hit:
     path: str
     line: int
     detail: str
+
+    @property
+    def is_strict(self) -> bool:
+        """True when this hit is in a data corpus, where it is a real leak."""
+        return self.path.replace("\\", "/").startswith(STRICT_PREFIXES)
 
 
 def _git(*args: str) -> str:
@@ -201,20 +215,35 @@ def main() -> int:
     print(f"identity terms loaded: {len(terms)}   private shingles: {len(shingles)}")
     print()
 
-    by_category: dict[str, list[Hit]] = defaultdict(list)
-    for hit in hits:
-        by_category[hit.category].append(hit)
-    for category in sorted(by_category):
-        group = by_category[category]
-        files = defaultdict(list)
-        for hit in group:
-            files[hit.path].append(hit.line)
-        print(f"{category}: {len(group)} hit(s) in {len(files)} file(s)")
-        for path, lines in sorted(files.items()):
-            shown = ", ".join(str(n) for n in lines[:8]) + (" ..." if len(lines) > 8 else "")
-            print(f"    {path}  lines {shown}")
-    if not hits:
-        print("no hits")
+    # Always-serious categories, plus anything at all inside a data corpus.
+    def serious(hit: Hit) -> bool:
+        return (
+            hit.category in {"secret", "forbidden-path", "identity"}
+            or (hit.is_strict and "REAL?" in hit.category)
+        )
+
+    for label, selected in (
+        ("FINDINGS (data corpora and always-serious categories)",
+         [h for h in hits if serious(h)]),
+        ("informational (detector sources, tests, docs - expected fixtures)",
+         [h for h in hits if not serious(h)]),
+    ):
+        print(f"{label}:")
+        by_category: dict[str, list[Hit]] = defaultdict(list)
+        for hit in selected:
+            by_category[hit.category].append(hit)
+        if not by_category:
+            print("    none")
+        for category in sorted(by_category):
+            group = by_category[category]
+            files = defaultdict(list)
+            for hit in group:
+                files[hit.path].append(hit.line)
+            print(f"    {category}: {len(group)} hit(s) in {len(files)} file(s)")
+            for path, lines in sorted(files.items()):
+                shown = ", ".join(str(n) for n in lines[:8]) + (" ..." if len(lines) > 8 else "")
+                print(f"        {path}  lines {shown}")
+        print()
 
     print()
     print("verbatim overlap with private resumes (8-word shingles):",
@@ -229,8 +258,12 @@ def main() -> int:
                 handle.write(f"{hit.category}\t{hit.path}:{hit.line}\t{detail}\n")
         print(f"\nfull list: {args.out}")
 
-    serious = [h for h in hits if h.category in {"secret", "forbidden-path", "identity"} or "REAL?" in h.category]
-    return 1 if serious or overlap else 0
+    failures = [
+        h for h in hits
+        if h.category in {"secret", "forbidden-path", "identity"}
+        or (h.is_strict and "REAL?" in h.category)
+    ]
+    return 1 if failures or overlap else 0
 
 
 if __name__ == "__main__":
