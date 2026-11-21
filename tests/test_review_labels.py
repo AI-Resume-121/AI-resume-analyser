@@ -134,3 +134,47 @@ def test_apply_ignores_edits_to_the_document_file(review_setup) -> None:
     _edit(review_dir, first.id, lambda d: None)
     assert apply(labels, review_dir) == 0
     assert next(e for e in read_jsonl(labels) if e.id == first.id).input == first.input
+
+
+# --- Locator tolerance and boundaries --------------------------------------
+
+
+def test_locate_is_case_insensitive_for_ordinary_skills() -> None:
+    """Regression: 22 of 24 recorded renderer 'omissions' were this case."""
+    document = "Must have experience with time series analysis and Python."
+    start, end = locate_span(document, "Time series analysis")
+    assert document[start:end] == "time series analysis"
+
+
+def test_locate_prefers_exact_case_when_both_exist() -> None:
+    document = "python scripts, then Python services"
+    start, _ = locate_span(document, "Python")
+    assert start == document.index("Python")
+
+
+def test_locate_tolerates_hyphenation() -> None:
+    document = "Strong test-driven development habits."
+    start, end = locate_span(document, "Test driven development")
+    assert document[start:end] == "test-driven development"
+
+
+def test_locate_respects_word_boundaries() -> None:
+    """'C' must not match inside 'Collaborated'; 'Java' not inside 'JavaScript'."""
+    with pytest.raises(SpanNotFound):
+        locate_span("Collaborated on JavaScript services", "C")
+    with pytest.raises(SpanNotFound):
+        locate_span("Collaborated on JavaScript services", "Java")
+
+
+def test_locate_matches_symbol_edged_skills() -> None:
+    assert locate_span("Languages: C++, C#", "C++") == (11, 14)
+    document = "Built ASP.NET services"
+    start, end = locate_span(document, ".NET")
+    assert document[start:end] == ".NET"
+
+
+def test_short_quotes_stay_case_sensitive() -> None:
+    # Case-insensitive 'r' or 'c' would match far too much.
+    with pytest.raises(SpanNotFound):
+        locate_span("an r-value and a c-string", "R")
+    assert locate_span("statistics in R and Python", "R") == (14, 15)

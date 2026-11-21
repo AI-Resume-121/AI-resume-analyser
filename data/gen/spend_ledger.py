@@ -41,7 +41,21 @@ from app.core.config import PROJECT_ROOT
 LEDGER_PATH: Final[Path] = PROJECT_ROOT / "data" / "private" / "spend_ledger.json"
 
 #: Hard cumulative cap across every run of every generation script, in INR.
-DEFAULT_CAP_INR: Final[Decimal] = Decimal("50")
+#: Raised from 50 to 100 on 2026-11-22 at the owner's instruction: credit is
+#: not the constraint, the owner will say when about INR 10 is left, and the cap
+#: now exists to stop a *bug* draining the account rather than to ration spend.
+DEFAULT_CAP_INR: Final[Decimal] = Decimal("100")
+
+#: No single call should cost anywhere near this. A normal generation call costs
+#: INR 0.03-0.12 at calibrated prices; anything above this ceiling means a
+#: pricing mistake or a pathological response, and the run stops at once.
+MAX_SINGLE_CALL_INR: Final[Decimal] = Decimal("1.00")
+
+#: A call costing more than this multiple of the run's median is anomalous.
+ANOMALY_FACTOR: Final[Decimal] = Decimal("10")
+
+#: Calls needed before the median is trusted for the anomaly test.
+ANOMALY_MIN_HISTORY: Final[int] = 5
 
 #: Conservative USD -> INR rate. A higher rate means a lower USD allowance, so
 #: erring high errs toward underspending. The real market rate is lower.
@@ -75,7 +89,19 @@ _CENTS = Decimal("0.0001")
 
 
 class BudgetExceeded(RuntimeError):
-    """Raised when a call would push the cumulative total past the cap."""
+    """Raised when a call would push the cumulative total past the cap.
+
+    Also the base class of every other stop condition below, so a generator
+    that handles this one handles all of them: each means "stop spending now".
+    """
+
+
+class CostAnomaly(BudgetExceeded):
+    """Raised when one call costs far more than the run's normal calls."""
+
+
+class RunawayStop(BudgetExceeded):
+    """Raised on repeated call failures or when a run exceeds its call budget."""
 
 
 def _round_up(value: Decimal) -> Decimal:
@@ -165,6 +191,11 @@ class SpendLedger:
     cap_inr: Decimal = DEFAULT_CAP_INR
     per_call_overhead_inr: Decimal = DEFAULT_PER_CALL_OVERHEAD_INR
     entries: list[dict[str, Any]] = field(default_factory=list)
+    max_single_call_inr: Decimal = MAX_SINGLE_CALL_INR
+    anomaly_factor: Decimal = ANOMALY_FACTOR
+    #: Costs recorded by *this* process, for the anomaly test. Kept separate
+    #: from ``entries`` so earlier runs' probes cannot skew this run's median.
+    _run_costs: list[Decimal] = field(default_factory=list, repr=False)
 
     def __post_init__(self) -> None:
         self.load()
@@ -251,7 +282,29 @@ class SpendLedger:
             }
         )
         self.save()
+        self._check_anomaly(cost, script=script, model=model)
+        self._run_costs.append(cost)
         return cost
+
+    def _check_anomaly(self, cost: Decimal, *, script: str, model: str) -> None:
+        """Raise if this call's cost is implausible. The call is already recorded.
+
+        Recording first and raising second keeps the ledger truthful: the money
+        was spent either way, and an anomaly must not also hide itself.
+        """
+        if cost > self.max_single_call_inr:
+            raise CostAnomaly(
+                f"single call cost INR {cost} (> INR {self.max_single_call_inr} ceiling) "
+                f"in {script} for {model}; stopping. Check the price basis."
+            )
+        if len(self._run_costs) >= ANOMALY_MIN_HISTORY:
+            ordered = sorted(self._run_costs)
+            median = ordered[len(ordered) // 2]
+            if median > 0 and cost > median * self.anomaly_factor:
+                raise CostAnomaly(
+                    f"call cost INR {cost}, {cost / median:.0f}x this run's median "
+                    f"INR {median} ({script}, {model}); stopping."
+                )
 
     def save(self) -> None:
         """Write the ledger atomically.
@@ -286,3 +339,40 @@ class SpendLedger:
             f"ledger: {len(self.entries)} call(s), INR {self.total_inr} spent, "
             f"INR {self.remaining_inr} of INR {self.cap_inr} cap remaining"
         )
+
+
+@dataclass
+class RunGuard:
+    """Stops a run that is failing or looping, independently of cost.
+
+    Cost checks alone miss the cheap failure modes: an outage where every call
+    errors at zero cost, or a retry loop issuing thousands of small calls. This
+    counts calls and consecutive failures and stops on either limit.
+    """
+
+    max_calls: int = 500
+    max_consecutive_failures: int = 3
+    calls: int = 0
+    consecutive_failures: int = 0
+
+    def before_call(self) -> None:
+        """Raise if this run has already made its maximum number of calls."""
+        if self.calls >= self.max_calls:
+            raise RunawayStop(
+                f"run reached its limit of {self.max_calls} calls; stopping. "
+                "A run this long suggests a retry loop or a wrong target."
+            )
+        self.calls += 1
+
+    def success(self) -> None:
+        """Reset the failure streak after a call that returned a response."""
+        self.consecutive_failures = 0
+
+    def failure(self, error: Exception) -> None:
+        """Count a failed call; raise once failures repeat."""
+        self.consecutive_failures += 1
+        if self.consecutive_failures >= self.max_consecutive_failures:
+            raise RunawayStop(
+                f"{self.consecutive_failures} consecutive call failures, last: "
+                f"{error}; stopping rather than retrying into an outage."
+            )

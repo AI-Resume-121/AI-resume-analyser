@@ -47,6 +47,7 @@ from app.skills.taxonomy import load_taxonomy
 from data.gen.blueprints import Blueprint, build_blueprints, render_prompt
 from data.gen.gateway_client import GatewayClient
 from data.gen.generate_templated import JOB_INSTRUCTION, RESUME_INSTRUCTION
+from data.gen.fact_checks import fact_fix_instruction, fact_violations
 from data.gen.placeholders import PROMPT_RULES, describe_violations, violations
 from data.gen.instruct_schema import (
     ExampleTags,
@@ -69,6 +70,7 @@ from data.gen.spend_ledger import (
     DEFAULT_USD_TO_INR,
     BudgetExceeded,
     ModelPrice,
+    RunGuard,
     SpendLedger,
 )
 
@@ -96,48 +98,57 @@ RENDER_ATTEMPTS: Final[int] = 3
 class RenderRejected(ValueError):
     """Raised when a rendering does not faithfully express its blueprint.
 
-    Carries the omitted surface forms so one retry can name them explicitly,
-    which is far more effective than repeating the original instruction.
+    Collects every defect at once - unsafe contact details, omitted skills,
+    contradicted dates - so a single retry can name all of them. Fixing one
+    defect per attempt would exhaust the attempts on documents with several.
     """
 
     def __init__(
         self,
         message: str,
+        *,
+        kinds: tuple[str, ...],
         missing: tuple[str, ...] = (),
         fix_instruction: str = "",
     ) -> None:
         super().__init__(message)
+        self.kinds = kinds
         self.missing = missing
         #: What to tell the model on the retry. Naming the specific defect works
         #: far better than repeating the original instruction.
-        self.fix_instruction = fix_instruction or (
-            "That draft left out these required skills: "
-            + ", ".join(missing)
-            + ". Rewrite the whole document so each one appears verbatim, "
-            "spelled exactly as listed. Keep everything else."
-            if missing
-            else ""
-        )
+        self.fix_instruction = fix_instruction
 
 
 def label_rendering(blueprint: Blueprint, document: str) -> ResumeExtraction | JobExtraction:
     """Attach the blueprint's gold facts to one rendered document.
 
     Raises:
-        RenderRejected: If any blueprint skill is absent from the text.
+        RenderRejected: If the document has unsafe contact details, omits a
+            blueprint skill, or states employment facts that contradict the
+            blueprint - all collected into one rejection.
     """
-    # Contact-detail rules first: a document that would leak a reachable
-    # address must not be accepted however good its skill coverage is.
+    kinds: list[str] = []
+    messages: list[str] = []
+    instructions: list[str] = []
+
+    # Contact details: a document that could reach a real person is never
+    # accepted, however good its skill coverage.
     found = violations(document)
     if found:
-        raise RenderRejected(
-            f"rendering breaks the placeholder rules ({describe_violations(found)})",
-            fix_instruction=(
-                "That draft used contact details that are not safe placeholders "
-                f"({describe_violations(found)}). Rewrite the whole document "
-                "observing these rules exactly.\n\n" + PROMPT_RULES
-            ),
+        kinds.append("placeholder")
+        messages.append(f"unsafe contact details ({describe_violations(found)})")
+        instructions.append(
+            "That draft used contact details that are not safe placeholders "
+            f"({describe_violations(found)}). " + PROMPT_RULES
         )
+
+    # Dates and stated experience: otherwise the gold experience_years is not
+    # supported by the text even when every skill is present.
+    problems = fact_violations(blueprint, document)
+    if problems:
+        kinds.append("facts")
+        messages.append(f"contradicted facts ({'; '.join(problems)})")
+        instructions.append(fact_fix_instruction(blueprint, document, problems))
 
     sections = segment_sections(document)
     skills: list[ExtractedSkill] = []
@@ -164,8 +175,24 @@ def label_rendering(blueprint: Blueprint, document: str) -> ResumeExtraction | J
         )
 
     if missing:
+        kinds.insert(0, "omission")
+        messages.insert(0, f"omitted {len(missing)} skill(s): {missing}")
+        instructions.insert(
+            0,
+            "That draft left out these required skills: " + ", ".join(missing)
+            + ". Each must appear, spelled as listed.",
+        )
+
+    if kinds:
         raise RenderRejected(
-            f"rendering omitted {len(missing)} skill(s): {missing}", tuple(missing)
+            "rendering " + "; ".join(messages),
+            kinds=tuple(kinds),
+            missing=tuple(missing),
+            fix_instruction=(
+                " ".join(instructions)
+                + " Rewrite the whole document fixing all of this, and keep every "
+                "required skill."
+            ),
         )
 
     education = EducationEntry(
@@ -282,11 +309,13 @@ def generate(
     temperature: float,
     ledger: SpendLedger,
     price: ModelPrice,
-    target_pairs: int | None = None,
+    targets: dict[str, int] | None = None,
+    guard: RunGuard | None = None,
 ) -> tuple[list[InstructExample], list[str], list[dict[str, object]], int]:
     """Render blueprints with every model, keeping only complete pairs.
 
-    With ``target_pairs`` set, stops as soon as that many complete pairs exist,
+    With ``targets`` set (task -> complete pairs wanted), blueprints of a task
+    whose target is met are skipped and the run stops once every target is met,
     so over-generation costs only what the observed yield requires. Blueprints
     are prefix-stable for a fixed seed, so stopping early never changes the
     blueprints that were rendered.
@@ -309,15 +338,23 @@ def generate(
     rejections: list[dict[str, object]] = []
     rendered = 0
 
+    guard = guard or RunGuard()
+
+    def pairs_for(task: str) -> int:
+        return sum(1 for pair in accepted.values() if pair[0].task.value == task)
+
     try:
         for blueprint in blueprints:
-            if target_pairs is not None and len(accepted) >= target_pairs:
-                break
+            if targets is not None:
+                if all(pairs_for(task) >= n for task, n in targets.items()):
+                    break
+                if pairs_for(blueprint.task) >= targets.get(blueprint.task, 0):
+                    continue
             rendered += 1
             _render_blueprint(
                 blueprint, models, temperature=temperature, ledger=ledger,
                 price=price, train_surfaces=train_surfaces, accepted=accepted,
-                notes=notes, rejections=rejections,
+                notes=notes, rejections=rejections, guard=guard,
             )
     except BudgetExceeded as exc:
         # The cap did its job. Completed pairs are kept - they were paid for -
@@ -340,6 +377,7 @@ def _render_blueprint(
     accepted: dict[str, list[InstructExample]],
     notes: list[str],
     rejections: list[dict[str, object]],
+    guard: RunGuard,
 ) -> None:
     """Render one blueprint with every model; record a pair only if complete."""
     messages = render_prompt(blueprint)
@@ -364,6 +402,7 @@ def _render_blueprint(
                 max_prompt_tokens=ESTIMATED_PROMPT_TOKENS,
                 max_output_tokens=MAX_OUTPUT_TOKENS,
             )
+            guard.before_call()
             try:
                 result = client.chat(
                     attempt_messages,
@@ -372,7 +411,9 @@ def _render_blueprint(
                 )
             except Exception as exc:
                 failure = f"call failed: {exc}"
+                guard.failure(exc)  # raises RunawayStop on repeated failures
                 break
+            guard.success()
             # Cached replies cost nothing, so they are not charged.
             if not result.cached:
                 ledger.record(
@@ -396,7 +437,7 @@ def _render_blueprint(
                         "task": blueprint.task,
                         "model": model,
                         "attempt": attempt,
-                        "kind": "omission" if exc.missing else "placeholder",
+                        "kind": "+".join(exc.kinds),
                         "missing": list(exc.missing),
                         "final": attempt == RENDER_ATTEMPTS or not exc.fix_instruction,
                     }
@@ -447,8 +488,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--blueprints", type=int, default=15,
                         help="Blueprints to build. With --target-pairs, the maximum.")
-    parser.add_argument("--target-pairs", type=int, default=None,
-                        help="Stop as soon as this many complete pairs exist.")
+    parser.add_argument("--target-resume-pairs", type=int, default=None,
+                        help="Complete resume pairs wanted.")
+    parser.add_argument("--target-job-pairs", type=int, default=None,
+                        help="Complete job-description pairs wanted.")
+    parser.add_argument("--max-calls", type=int, default=500,
+                        help="Stop the run after this many calls (runaway guard).")
     parser.add_argument("--rejections-out", type=Path, default=REJECTIONS_OUT)
     parser.add_argument("--models", default="", help="Comma-separated gateway model IDs.")
     parser.add_argument("--seed", type=int, default=20260110)
@@ -499,11 +544,18 @@ def main() -> int:
     print(f"{ledger.summary()}")
     print()
 
+    targets: dict[str, int] | None = None
+    if args.target_resume_pairs is not None or args.target_job_pairs is not None:
+        targets = {
+            "resume_extraction": args.target_resume_pairs or 0,
+            "job_extraction": args.target_job_pairs or 0,
+        }
     calls_before = len(ledger.entries)
     spent_before = ledger.total_inr
     examples, notes, rejections, rendered = generate(
         args.blueprints, models, seed=args.seed, temperature=args.temperature,
-        ledger=ledger, price=price, target_pairs=args.target_pairs,
+        ledger=ledger, price=price, targets=targets,
+        guard=RunGuard(max_calls=args.max_calls),
     )
 
     for example in examples:
@@ -523,6 +575,9 @@ def main() -> int:
     print(f"wrote {written} document(s) in {pairs} complete pair(s) -> {args.out}")
     print(f"yield      : {pairs} complete pair(s) / {rendered} blueprint(s) rendered"
           f" = {pairs / max(rendered, 1):.0%}")
+    for task in ("resume_extraction", "job_extraction"):
+        task_pairs = len({e.tags.blueprint_id for e in examples if e.task.value == task})
+        print(f"  {task:18}: {task_pairs} complete pair(s)")
     print(f"calls made : {len(ledger.entries) - calls_before} "
           f"(INR {ledger.total_inr - spent_before} this run)")
     print(f"{ledger.summary()}")
@@ -541,20 +596,25 @@ def main() -> int:
         omitted = Counter(s for r in mine for s in r["missing"])
         for skill, count in omitted.most_common(10):
             print(f"      {count}x  {skill}")
-        kinds = Counter(r["kind"] for r in mine)
-        if kinds.get("placeholder"):
-            print(f"      {kinds['placeholder']}x  placeholder-rule violation")
+        kinds = Counter(k for r in mine for k in str(r["kind"]).split("+"))
+        for kind in ("facts", "placeholder"):
+            if kinds.get(kind):
+                print(f"      {kinds[kind]}x  {kind} violation")
     print(f"rejection log: {args.rejections_out}")
 
     budget_notes = [n for n in notes if n.startswith("BUDGET STOP")]
     if budget_notes:
         print()
         print(budget_notes[0])
-    if args.target_pairs is not None and pairs < args.target_pairs:
-        print()
-        print(f"TARGET NOT REACHED: {pairs} of {args.target_pairs} pairs "
-              f"after {rendered} blueprint(s).")
-        return 1
+    if targets is not None:
+        short = {
+            task: n for task, n in targets.items()
+            if len({e.tags.blueprint_id for e in examples if e.task.value == task}) < n
+        }
+        if short:
+            print()
+            print(f"TARGET NOT REACHED for {sorted(short)} after {rendered} blueprint(s).")
+            return 1
     return 0
 
 

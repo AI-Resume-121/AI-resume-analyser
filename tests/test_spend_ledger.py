@@ -118,7 +118,7 @@ def test_total_survives_a_restart(ledger_path: Path) -> None:
     first = SpendLedger(path=ledger_path, cap_inr=Decimal("50"))
     first.record(
         script="t", model="m", price=_price(),
-        prompt_tokens=100_000, completion_tokens=100_000, max_output_tokens=2048,
+        prompt_tokens=1_000, completion_tokens=1_000, max_output_tokens=2048,
     )
     spent = first.total_inr
     assert spent > 0
@@ -132,7 +132,7 @@ def test_remaining_never_goes_negative(ledger_path: Path) -> None:
     small = SpendLedger(path=ledger_path, cap_inr=Decimal("0.01"))
     small.record(
         script="t", model="m", price=_price(),
-        prompt_tokens=1_000_000, completion_tokens=0, max_output_tokens=2048,
+        prompt_tokens=1_000, completion_tokens=1_000, max_output_tokens=2048,
     )
     assert small.remaining_inr == Decimal(0)
 
@@ -249,3 +249,85 @@ def test_calibrated_prices_overestimate_the_measured_bill() -> None:
     )
     predicted = price.cost_inr(4583, 5268, overhead_inr=Decimal("0"))
     assert predicted > Decimal("0.28")
+
+
+# --- Runaway protection ----------------------------------------------------
+
+
+def test_default_cap_is_one_hundred_rupees() -> None:
+    from data.gen.spend_ledger import DEFAULT_CAP_INR
+
+    assert DEFAULT_CAP_INR == Decimal("100")
+
+
+def test_single_expensive_call_stops_the_run(ledger: SpendLedger) -> None:
+    from data.gen.spend_ledger import CostAnomaly
+
+    with pytest.raises(CostAnomaly, match="ceiling"):
+        ledger.record(
+            script="t", model="m", price=_price(),
+            prompt_tokens=0, completion_tokens=10_000_000, max_output_tokens=2048,
+        )
+    # Recorded before raising: an anomaly must not also hide its own cost.
+    assert len(ledger.entries) == 1
+
+
+def test_call_far_above_the_run_median_stops_the_run(ledger: SpendLedger) -> None:
+    from data.gen.spend_ledger import CostAnomaly
+
+    price = _price("15")
+    for _ in range(5):
+        ledger.record(script="t", model="m", price=price,
+                      prompt_tokens=300, completion_tokens=700, max_output_tokens=1600)
+    # Median call: 1,000 tokens at INR 15/Mtok + INR 0.02 overhead = INR 0.035.
+    # This one: 30,300 tokens -> INR 0.4745, ~13.6x the median yet under the
+    # INR 1 absolute ceiling, so it is the relative test that must catch it.
+    with pytest.raises(CostAnomaly, match="median"):
+        ledger.record(script="t", model="m", price=price,
+                      prompt_tokens=300, completion_tokens=30_000, max_output_tokens=1600)
+
+
+def test_normal_variation_is_not_an_anomaly(ledger: SpendLedger) -> None:
+    price = _price("15")
+    for completion in (500, 700, 900, 600, 1200, 1600, 400):
+        ledger.record(script="t", model="m", price=price,
+                      prompt_tokens=320, completion_tokens=completion,
+                      max_output_tokens=1600)
+
+
+def test_repeated_failures_stop_the_run() -> None:
+    from data.gen.spend_ledger import RunawayStop, RunGuard
+
+    guard = RunGuard(max_consecutive_failures=3)
+    guard.failure(RuntimeError("timeout"))
+    guard.failure(RuntimeError("timeout"))
+    with pytest.raises(RunawayStop, match="consecutive"):
+        guard.failure(RuntimeError("timeout"))
+
+
+def test_a_success_resets_the_failure_streak() -> None:
+    from data.gen.spend_ledger import RunGuard
+
+    guard = RunGuard(max_consecutive_failures=3)
+    for _ in range(10):
+        guard.failure(RuntimeError("x"))
+        guard.failure(RuntimeError("x"))
+        guard.success()
+
+
+def test_call_count_limit_stops_a_runaway_loop() -> None:
+    from data.gen.spend_ledger import RunawayStop, RunGuard
+
+    guard = RunGuard(max_calls=3)
+    for _ in range(3):
+        guard.before_call()
+    with pytest.raises(RunawayStop, match="limit"):
+        guard.before_call()
+
+
+def test_every_stop_condition_is_a_budget_exceeded() -> None:
+    """Generators catch BudgetExceeded; every stop must be caught by that."""
+    from data.gen.spend_ledger import CostAnomaly, RunawayStop
+
+    assert issubclass(CostAnomaly, BudgetExceeded)
+    assert issubclass(RunawayStop, BudgetExceeded)
