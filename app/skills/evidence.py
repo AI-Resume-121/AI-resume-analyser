@@ -102,9 +102,18 @@ def _strategies(quote: str) -> list[tuple[bool, bool]]:
 def find_evidence(document: str, quote: str) -> list[tuple[int, int]]:
     """Every match of ``quote`` in ``document`` under the first strategy that hits.
 
+    The quote is normalised exactly as documents are, because a model that types
+    a curly apostrophe in its evidence while the document holds a straight one
+    is not inventing anything - it is a typographic difference, and the
+    document side has already been normalised. Offsets are still returned
+    against the document, and callers store the document's own text, so no
+    normalised quote ever reaches the dataset.
+
     Returns an empty list when no strategy matches.
     """
-    quote = quote.strip()
+    from app.parsing.normalizer import normalize_text
+
+    quote = normalize_text(quote).strip()
     if not quote:
         return []
     for tolerant, ignore_case in _strategies(quote):

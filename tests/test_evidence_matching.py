@@ -126,3 +126,29 @@ def test_short_symbol_skills_are_self_anchoring() -> None:
     assert not is_short_skill("C#")
     assert evidence_occurs("Services written in c# and F#", "C#")
     assert not evidence_occurs("Collaborated on C-suite reporting", "C#")
+
+
+@pytest.mark.parametrize(
+    ("document", "quote"),
+    [
+        ("It's a plus if you have TensorFlow.", "It\u2019s a plus if you have TensorFlow."),
+        ("Test-driven development", "Test\u2011driven development"),
+        ('Uses "clean" interfaces', 'Uses \u201cclean\u201d interfaces'),
+        ("Built it - carefully", "Built it \u2014 carefully"),
+    ],
+)
+def test_typographic_variants_in_a_quote_are_grounded(document: str, quote: str) -> None:
+    """A model typing a curly apostrophe is not inventing evidence.
+
+    Documents are normalised on the way in; quotes are now normalised the same
+    way, so the two sides cannot disagree over punctuation alone.
+    """
+    assert evidence_occurs(document, quote)
+    assert _metric_says_grounded(document, quote)
+
+
+def test_stored_span_text_comes_from_the_document_not_the_quote() -> None:
+    """Normalising the quote must not put normalised text into the dataset."""
+    document = "It's a plus if you have TensorFlow."
+    start, end = locate_evidence(document, "It\u2019s a plus")
+    assert document[start:end] == "It's a plus"

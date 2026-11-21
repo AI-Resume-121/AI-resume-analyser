@@ -15,6 +15,16 @@ separately is what exposes template memorisation.
 
 from __future__ import annotations
 
+import sys as _sys
+
+# Generated documents contain characters cp1252 cannot encode (non-breaking
+# hyphens, dashes, quotes). Without this, printing a rejection reason kills
+# the script on Windows *after* the data is written - the work survives but
+# the summary is lost and the exit looks like a crash.
+if hasattr(_sys.stdout, "reconfigure"):
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 import argparse
 import random
 from pathlib import Path

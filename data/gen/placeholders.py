@@ -32,8 +32,14 @@ from typing import Final
 from app.parsing.pii_scrubber import _EMAIL_RE, _PHONE_RE
 
 #: Domains that can never be registered (RFC 2606, RFC 6761).
+#:
+#: Subdomains count: "hiring@nimbusforge.example.com" is as unregistrable as
+#: "a@example.com", because nobody but the IANA controls example.com and so
+#: nobody can create that host. An earlier version anchored example.com to the
+#: whole domain and rejected these, which threw away four otherwise good
+#: generations - the renderer was right and the rule was wrong.
 _RESERVED_EMAIL_RE: Final[re.Pattern[str]] = re.compile(
-    r"@(?:example\.(?:com|org|net)|[\w.-]*\.(?:invalid|example|test))$",
+    r"@(?:[\w.-]+\.)?(?:example\.(?:com|org|net)|[\w.-]*\.(?:invalid|example|test))$",
     re.IGNORECASE,
 )
 

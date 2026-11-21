@@ -117,3 +117,23 @@ def test_committed_generated_corpora_are_clean(path: Path) -> None:
     assert not offenders, f"{path.name} contains reachable contact details:\n" + "\n".join(
         offenders[:10]
     )
+
+
+@pytest.mark.parametrize(
+    "address",
+    ["hiring@nimbusforge.example.com", "a@mail.example.org", "x@sub.domain.invalid"],
+)
+def test_subdomains_of_reserved_domains_are_accepted(address: str) -> None:
+    """Regression: these were rejected, discarding four good generations.
+
+    Nobody but the IANA controls example.com, so no third party can create a
+    host under it - a subdomain is as unregistrable as the domain itself.
+    """
+    assert email_violations(f"Contact: {address}") == []
+
+
+@pytest.mark.parametrize(
+    "address", ["a@notexample.com", "b@example.com.attacker.net", "c@myexample.com"],
+)
+def test_lookalike_domains_are_still_rejected(address: str) -> None:
+    assert email_violations(f"Contact: {address}") == [address]
