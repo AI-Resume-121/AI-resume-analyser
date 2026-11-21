@@ -44,6 +44,15 @@ PAIRED_OUTPUT_TOKENS = 700
 TRAINING_PROMPT_TOKENS = 400
 TRAINING_OUTPUT_TOKENS = 1800
 
+#: Row (e) of the evaluation: the teacher, prompt-only, over all 60 test
+#: examples. Rows (a)-(d) run the local Qwen model and cost nothing; row (e) is
+#: a hosted API call per test document, and an earlier version of this plan
+#: omitted it entirely. The prompt carries a whole document plus the schema, so
+#: it is much larger than a generation prompt.
+ROW_E_CALLS = 60
+ROW_E_PROMPT_TOKENS = 1500
+ROW_E_OUTPUT_TOKENS = 800
+
 
 @dataclass(frozen=True, slots=True)
 class Stage:
@@ -67,6 +76,7 @@ def build_stages(training: int) -> list[Stage]:
         Stage("(a) 5-blueprint dry run", DRY_RUN_CALLS, PAIRED_PROMPT_TOKENS, PAIRED_OUTPUT_TOKENS, False),
         Stage("(b) 30 paired test renderings", PAIRED_CALLS, PAIRED_PROMPT_TOKENS, PAIRED_OUTPUT_TOKENS, False),
         Stage(f"(c) {training} training free-form", training, TRAINING_PROMPT_TOKENS, TRAINING_OUTPUT_TOKENS, True),
+        Stage("(e) row (e) teacher eval, 60 docs", ROW_E_CALLS, ROW_E_PROMPT_TOKENS, ROW_E_OUTPUT_TOKENS, False),
     ]
 
 

@@ -22,6 +22,28 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 #: See docs/decisions.md and docs/aicredits_rights_query.md.
 ALLOWLISTED_GENERATION_PROVIDERS: tuple[str, ...] = ("deepseek",)
 
+#: Models permitted to write *test* documents. A different and weaker test
+#: applies here: test documents are never trained on, only evaluated against
+#: and committed, so what is needed is permission to redistribute the output -
+#: not permission to train on it.
+#:
+#: Entries are exact model IDs, not provider prefixes, because licences vary
+#: within a provider. The same gateway serves Mistral models under the Mistral
+#: Research License (non-commercial) and the Mistral AI Non-Production License
+#: alongside Apache-2.0 ones, so a "mistralai" prefix would wave through
+#: licences we have not checked.
+#:
+#: Each entry's licence was read from its own Hugging Face model card and
+#: cross-checked against the Hub API's `license` field on 2026-11-21:
+#:   mistralai/mistral-small-24b-instruct-2501  apache-2.0
+#:   microsoft/phi-4                            mit
+#:   openai/gpt-oss-120b                        apache-2.0
+ALLOWLISTED_TEST_RENDERERS: tuple[str, ...] = (
+    "mistralai/mistral-small-24b-instruct-2501",
+    "microsoft/phi-4",
+    "openai/gpt-oss-120b",
+)
+
 
 class AppSettings(BaseSettings):
     """Runtime configuration for the analyzer itself."""
@@ -97,12 +119,25 @@ class GatewaySettings(BaseSettings):
         """The ``provider`` part of a ``provider/model`` gateway ID, or ``""``."""
         return self.model.split("/", 1)[0] if "/" in self.model else ""
 
-    def assert_generation_allowed(self) -> None:
-        """Raise unless the configured model's provider permits output training.
+    def assert_generation_allowed(self, *, purpose: str = "training") -> None:
+        """Raise unless the configured model may be used for ``purpose``.
 
-        This is a licence guard, not a quality guard. Training on outputs from a
-        provider that forbids it would make the dataset unusable regardless of
-        how good the generations are.
+        A licence guard, not a quality guard. Two purposes, two tests:
+
+        * ``"training"`` - outputs become training data, so the provider's terms
+          must permit training other models. Only
+          :data:`ALLOWLISTED_GENERATION_PROVIDERS`.
+        * ``"test_rendering"`` - outputs become committed test documents that are
+          evaluated against, never trained on. Permission to redistribute is
+          enough, so permissively licensed open-weight models in
+          :data:`ALLOWLISTED_TEST_RENDERERS` also qualify.
+
+        Args:
+            purpose: ``"training"`` or ``"test_rendering"``.
+
+        Raises:
+            RuntimeError: If unconfigured, if ``purpose`` is unknown, or if the
+                model is not allowlisted for that purpose.
         """
         if not self.is_configured:
             raise RuntimeError(
@@ -110,13 +145,38 @@ class GatewaySettings(BaseSettings):
                 "AICREDITS_API_KEY and AICREDITS_MODEL in .env "
                 "(discover model IDs with: python scripts/list_models.py)."
             )
-        if self.provider_prefix not in ALLOWLISTED_GENERATION_PROVIDERS:
-            raise RuntimeError(
-                f"Model {self.model!r} is not allowlisted for data generation. "
-                f"Allowed provider prefixes: {ALLOWLISTED_GENERATION_PROVIDERS}. "
-                "Anthropic and OpenAI models are routable through this gateway "
-                "but their terms prohibit using outputs to train other models."
+        if purpose not in {"training", "test_rendering", "probe"}:
+            raise RuntimeError(f"unknown purpose {purpose!r}")
+
+        # "probe" is an entitlement check, not content generation: it sends a
+        # fixed five-token request whose reply is discarded and never stored or
+        # redistributed. Discovering whether a key can reach a model is not a
+        # licensed use of that model's output, so the licence allowlist does not
+        # apply - but nothing may be generated for the dataset under it.
+        if purpose == "probe":
+            return
+
+        if self.provider_prefix in ALLOWLISTED_GENERATION_PROVIDERS:
+            return
+        if purpose == "test_rendering" and self.model in ALLOWLISTED_TEST_RENDERERS:
+            return
+
+        detail = (
+            f"Allowed for training data: provider prefixes "
+            f"{ALLOWLISTED_GENERATION_PROVIDERS}."
+            if purpose == "training"
+            else (
+                f"Allowed for test rendering: {ALLOWLISTED_GENERATION_PROVIDERS} "
+                f"plus the verified models {ALLOWLISTED_TEST_RENDERERS}."
             )
+        )
+        raise RuntimeError(
+            f"Model {self.model!r} is not allowlisted for {purpose}. {detail} "
+            "Anthropic and OpenAI hosted models are routable through this "
+            "gateway but their terms prohibit using outputs to train other "
+            "models. To add a model here, read its own model card's licence "
+            "first - licences vary within a provider."
+        )
 
 
 @lru_cache(maxsize=1)

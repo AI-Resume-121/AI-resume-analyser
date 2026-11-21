@@ -248,7 +248,9 @@ def generate(
                 max_prompt_tokens=ESTIMATED_PROMPT_TOKENS,
                 max_output_tokens=MAX_OUTPUT_TOKENS,
             )
-            client = GatewayClient(GatewaySettings(model=model))
+            client = GatewayClient(
+                GatewaySettings(model=model), purpose="test_rendering"
+            )
             try:
                 result = client.chat(
                     messages, temperature=temperature, max_tokens=MAX_OUTPUT_TOKENS

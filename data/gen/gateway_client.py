@@ -43,6 +43,31 @@ MAX_ATTEMPTS: Final[int] = 4
 RETRY_STATUS: Final[frozenset[int]] = frozenset({408, 409, 425, 429, 500, 502, 503, 504})
 
 
+def _safe_error_detail(response: httpx.Response, *, limit: int = 400) -> str:
+    """Extract a gateway error message without echoing credentials.
+
+    Error bodies occasionally reflect request headers back. Any token-shaped
+    string is redacted before the message is shown or logged.
+    """
+    import re
+
+    try:
+        payload = response.json()
+        if isinstance(payload, dict):
+            error = payload.get("error", payload)
+            text = (
+                error.get("message") if isinstance(error, dict) else None
+            ) or json.dumps(payload, ensure_ascii=False)
+        else:
+            text = json.dumps(payload, ensure_ascii=False)
+    except Exception:
+        text = response.text or "(empty body)"
+
+    text = re.sub(r"sk-[A-Za-z0-9_-]{8,}", "sk-<redacted>", text)
+    text = re.sub(r"Bearer\s+\S+", "Bearer <redacted>", text)
+    return text[:limit].strip()
+
+
 class GatewayError(RuntimeError):
     """Raised when the gateway cannot be reached or returns an error."""
 
@@ -84,10 +109,14 @@ class GatewayClient:
         *,
         cache_dir: Path = CACHE_DIR,
         timeout: float = DEFAULT_TIMEOUT,
+        purpose: str = "training",
     ) -> None:
         self.settings = settings or get_gateway_settings()
         self.cache_dir = cache_dir
         self.timeout = timeout
+        #: Which licence test applies - see
+        #: GatewaySettings.assert_generation_allowed.
+        self.purpose = purpose
         self.cache_dir.mkdir(parents=True, exist_ok=True)
 
     def _headers(self) -> dict[str, str]:
@@ -175,7 +204,7 @@ class GatewayClient:
             GatewayError: On persistent transport or HTTP failure.
             RuntimeError: If the configured model's provider is not allowlisted.
         """
-        self.settings.assert_generation_allowed()
+        self.settings.assert_generation_allowed(purpose=self.purpose)
 
         model = self.settings.model
         key = _cache_key(model, messages, temperature)
@@ -206,27 +235,46 @@ class GatewayClient:
                 response = httpx.post(
                     url, headers=self._headers(), json=body, timeout=self.timeout
                 )
-                if response.status_code in RETRY_STATUS:
-                    raise httpx.HTTPStatusError(
-                        f"retryable status {response.status_code}",
-                        request=response.request,
-                        response=response,
-                    )
-                response.raise_for_status()
-                payload = response.json()
-                break
-            except Exception as exc:
+            except Exception as exc:  # transport failure: worth retrying
                 last_error = exc
                 if attempt == MAX_ATTEMPTS:
-                    raise GatewayError(
-                        f"{MAX_ATTEMPTS} attempts to {url} failed: {exc}"
-                    ) from exc
-                backoff = 2.0**attempt
-                logger.warning(
-                    "gateway attempt failed, retrying",
-                    extra={"attempt": attempt, "backoff_seconds": backoff},
+                    raise GatewayError(f"{MAX_ATTEMPTS} attempts to {url} failed: {exc}") from exc
+                time.sleep(2.0**attempt)
+                continue
+
+            if response.status_code < 400:
+                try:
+                    payload = response.json()
+                except Exception as exc:
+                    raise GatewayError(f"{url} returned non-JSON: {exc}") from exc
+                break
+
+            # The response body carries the gateway's own explanation, which is
+            # the only way to tell an entitlement problem from an empty wallet
+            # or a bad model ID. Discarding it makes a 403 undiagnosable.
+            detail = _safe_error_detail(response)
+
+            if response.status_code not in RETRY_STATUS:
+                # Fail fast: retrying a 401/403/404 cannot succeed, and three
+                # pointless retries bury the real message in noise.
+                raise GatewayError(
+                    f"{url} returned {response.status_code} "
+                    f"(not retryable). Gateway said: {detail}"
                 )
-                time.sleep(backoff)
+
+            last_error = GatewayError(f"status {response.status_code}: {detail}")
+            if attempt == MAX_ATTEMPTS:
+                raise GatewayError(
+                    f"{MAX_ATTEMPTS} attempts to {url} failed, last was "
+                    f"{response.status_code}: {detail}"
+                )
+            backoff = 2.0**attempt
+            logger.warning(
+                "gateway returned a retryable status, retrying",
+                extra={"attempt": attempt, "status": response.status_code,
+                       "backoff_seconds": backoff},
+            )
+            time.sleep(backoff)
         else:  # pragma: no cover - loop always breaks or raises
             raise GatewayError(str(last_error))
 
