@@ -49,15 +49,33 @@ VAL_SIZE: Final[int] = 90
 #: templated columns in results.md each rest on ~30 examples. A strict priority
 #: order would fill all 60 slots with free-form text and leave the templated
 #: comparison column empty.
-TEST_QUOTAS: Final[dict[str, int]] = {"freeform": 30, "templated_heldout": 30}
+TEST_QUOTAS: Final[dict[str, int]] = {"freeform_paired": 30, "templated_heldout": 30}
 
-#: Fallback order if a quota pool runs short.
-_TEST_PRIORITY: Final[tuple[str, ...]] = ("freeform", "templated_heldout", "templated_train")
+#: Fallback order if a quota pool runs short. Only the two test-only pools: a
+#: short test split is reported as short, never topped up from training pools,
+#: because a test example drawn from training vocabulary or from the teacher's
+#: own training documents would quietly reintroduce the confound it replaces.
+_TEST_PRIORITY: Final[tuple[str, ...]] = ("freeform_paired", "templated_heldout")
 
-#: Subsets that must never reach the training split. Held-out templates use
-#: vocabulary withheld from training; training on any of them would leak that
-#: vocabulary and void the held-out comparison.
-NEVER_TRAIN: Final[frozenset[str]] = frozenset({"templated_heldout"})
+#: Pools that must never reach the training split. Held-out templates use
+#: vocabulary withheld from training. Paired renderings are the free-form test
+#: documents; training on either rendering would put one half of a test pair, or
+#: its twin, into the model.
+NEVER_TRAIN: Final[frozenset[str]] = frozenset({"templated_heldout", "freeform_paired"})
+
+
+def pool_key(example: InstructExample) -> str:
+    """The allocation pool an example belongs to.
+
+    Paired test renderings and teacher-written training documents both carry
+    ``subset="freeform"``, so the subset tag alone cannot separate them. An
+    earlier version keyed pools by that tag, which would have filled the
+    free-form test quota with a random mix of training documents and test
+    renderings - restoring the teacher-style confound the pairing removes, and
+    sending paired renderings into training. The ``blueprint_id`` is what
+    identifies a paired rendering, so it decides the pool.
+    """
+    return "freeform_paired" if example.tags.blueprint_id else example.tags.subset
 
 
 def _deduplicate(examples: list[InstructExample]) -> tuple[list[InstructExample], int]:
@@ -94,7 +112,7 @@ def allocate(
     rng = random.Random(seed)
     pools: dict[str, list[InstructExample]] = {}
     for example in examples:
-        pools.setdefault(example.tags.subset, []).append(example)
+        pools.setdefault(pool_key(example), []).append(example)
     for pool in pools.values():
         rng.shuffle(pool)
 
@@ -154,18 +172,19 @@ def allocate(
 
     remaining = [e for e in examples if e.id not in chosen]
     rng.shuffle(remaining)
-    protected = [e for e in remaining if e.tags.subset in NEVER_TRAIN]
+    protected = [e for e in remaining if pool_key(e) in NEVER_TRAIN]
     if len(protected) > val_size:
         raise ValueError(
-            f"{len(protected)} held-out examples are left after the test split but "
+            f"{len(protected)} test-only examples are left after the test split but "
             f"validation only holds {val_size}; the excess would leak into "
             "training. Generate fewer held-out examples or raise --val-size."
         )
-    others = [e for e in remaining if e.tags.subset not in NEVER_TRAIN]
+    others = [e for e in remaining if pool_key(e) not in NEVER_TRAIN]
     val = protected + others[: val_size - len(protected)]
     train = others[val_size - len(protected):]
 
     _assert_pairs_intact({"train": train, "val": val, "test": test})
+    _assert_no_test_only_in_train(train)
 
     for example in test:
         example.split = SplitName.TEST
@@ -175,6 +194,13 @@ def allocate(
         example.split = SplitName.TRAIN
 
     return {SplitName.TRAIN: train, SplitName.VAL: val, SplitName.TEST: test}
+
+
+def _assert_no_test_only_in_train(train: list[InstructExample]) -> None:
+    """Raise if any test-only example reached training."""
+    leaked = [e.id for e in train if pool_key(e) in NEVER_TRAIN]
+    if leaked:
+        raise ValueError(f"test-only examples in training: {leaked[:5]}")
 
 
 def _assert_pairs_intact(splits: dict[str, list[InstructExample]]) -> None:
@@ -198,6 +224,7 @@ def _describe(examples: list[InstructExample]) -> dict[str, object]:
         "count": len(examples),
         "by_task": dict(Counter(e.task.value for e in examples)),
         "by_subset": dict(Counter(e.tags.subset for e in examples)),
+        "by_pool": dict(Counter(pool_key(e) for e in examples)),
         "by_method": dict(Counter(e.provenance.method.value for e in examples)),
         "by_label_source": dict(Counter(e.provenance.label_source.value for e in examples)),
         # Which model wrote which documents is a design variable now that the

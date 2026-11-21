@@ -24,7 +24,9 @@ it - so a pricing mistake costs one call, not the whole budget.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 from typing import Final
@@ -71,6 +73,12 @@ from data.gen.spend_ledger import (
 )
 
 DEFAULT_OUT: Final[Path] = PROJECT_ROOT / "data" / "instruct" / "raw" / "paired_test.jsonl"
+
+#: Per-attempt rejection log. Committed: it holds blueprint IDs and skill names
+#: only, and is the evidence for the rejection-sampling bias in DATASET.md.
+REJECTIONS_OUT: Final[Path] = (
+    PROJECT_ROOT / "data" / "instruct" / "raw" / "paired_test_rejections.json"
+)
 
 #: Assumed tokens per rendering when estimating before any call. Output is
 #: capped by MAX_OUTPUT_TOKENS, which is what the ledger charges worst-case.
@@ -274,12 +282,23 @@ def generate(
     temperature: float,
     ledger: SpendLedger,
     price: ModelPrice,
-) -> tuple[list[InstructExample], list[str]]:
-    """Render every blueprint with every model, keeping only complete pairs.
+    target_pairs: int | None = None,
+) -> tuple[list[InstructExample], list[str], list[dict[str, object]], int]:
+    """Render blueprints with every model, keeping only complete pairs.
+
+    With ``target_pairs`` set, stops as soon as that many complete pairs exist,
+    so over-generation costs only what the observed yield requires. Blueprints
+    are prefix-stable for a fixed seed, so stopping early never changes the
+    blueprints that were rendered.
 
     The ledger is consulted before every call and written after every call, so
     an interruption leaves an accurate cumulative total rather than an
     understated one.
+
+    Returns:
+        ``(examples, notes, rejections, blueprints_rendered)``. ``rejections``
+        holds one record per failed *attempt*, including attempts later fixed
+        by a retry, so the rejection-sampling bias can be quantified.
     """
     pool = build_skill_pool(load_taxonomy(), load_alias_map())
     train_surfaces = pool.train_surface_forms
@@ -287,103 +306,150 @@ def generate(
 
     accepted: dict[str, list[InstructExample]] = {}
     notes: list[str] = []
+    rejections: list[dict[str, object]] = []
+    rendered = 0
 
-    for blueprint in blueprints:
-        messages = render_prompt(blueprint)
-        per_blueprint: list[InstructExample] = []
-
-        for model in models:
-            client = GatewayClient(
-                GatewaySettings(model=model), purpose="test_rendering"
-            )
-            attempt_messages = messages
-            document = ""
-            extraction = None
-            failure = ""
-
-            # Two attempts: the second names the omitted skills, which works far
-            # better than repeating the original instruction verbatim.
-            for attempt in range(1, RENDER_ATTEMPTS + 1):
-                # Raises BudgetExceeded, which propagates: a partial pair is
-                # better than a breached cap, and the caller keeps what completed.
-                ledger.assert_room_for(
-                    price,
-                    max_prompt_tokens=ESTIMATED_PROMPT_TOKENS,
-                    max_output_tokens=MAX_OUTPUT_TOKENS,
-                )
-                try:
-                    result = client.chat(
-                        attempt_messages,
-                        temperature=temperature,
-                        max_tokens=MAX_OUTPUT_TOKENS,
-                    )
-                except Exception as exc:
-                    failure = f"call failed: {exc}"
-                    break
-                # Cached replies cost nothing, so they are not charged.
-                if not result.cached:
-                    ledger.record(
-                        script="generate_paired",
-                        model=result.served_model,
-                        price=price,
-                        prompt_tokens=result.prompt_tokens,
-                        completion_tokens=result.completion_tokens,
-                        max_output_tokens=MAX_OUTPUT_TOKENS,
-                    )
-
-                document = normalize_text(result.text)
-                try:
-                    extraction = label_rendering(blueprint, document)
-                    break
-                except RenderRejected as exc:
-                    failure = str(exc)
-                    if attempt == RENDER_ATTEMPTS or not exc.fix_instruction:
-                        break
-                    attempt_messages = messages + [
-                        {"role": "assistant", "content": result.text},
-                        {
-                            "role": "user",
-                            "content": exc.fix_instruction
-                            + " Reply with the document text only.",
-                        },
-                    ]
-                except ValueError as exc:
-                    failure = str(exc)
-                    break
-
-            if extraction is None:
-                notes.append(f"{blueprint.blueprint_id} [{model}]: {failure}")
+    try:
+        for blueprint in blueprints:
+            if target_pairs is not None and len(accepted) >= target_pairs:
                 break
-
-            per_blueprint.append(
-                build_example(
-                    blueprint,
-                    document,
-                    extraction,
-                    served_model=result.served_model,
-                    requested_model=model,
-                    generated_date=result.generated_date,
-                    temperature=temperature,
-                    train_surfaces=train_surfaces,
-                )
+            rendered += 1
+            _render_blueprint(
+                blueprint, models, temperature=temperature, ledger=ledger,
+                price=price, train_surfaces=train_surfaces, accepted=accepted,
+                notes=notes, rejections=rejections,
             )
-
-        if len(per_blueprint) == len(models):
-            accepted[blueprint.blueprint_id] = per_blueprint
-        elif per_blueprint:
-            notes.append(
-                f"{blueprint.blueprint_id}: dropped {len(per_blueprint)} complete "
-                "rendering(s) - an unpaired document cannot enter a paired analysis"
-            )
+    except BudgetExceeded as exc:
+        # The cap did its job. Completed pairs are kept - they were paid for -
+        # and the blueprint in progress is discarded, since half a pair cannot
+        # enter a paired analysis.
+        notes.append(f"BUDGET STOP: {exc}")
 
     examples = [e for pair in accepted.values() for e in pair]
-    return examples, notes
+    return examples, notes, rejections, rendered
+
+
+def _render_blueprint(
+    blueprint: Blueprint,
+    models: list[str],
+    *,
+    temperature: float,
+    ledger: SpendLedger,
+    price: ModelPrice,
+    train_surfaces: frozenset[str],
+    accepted: dict[str, list[InstructExample]],
+    notes: list[str],
+    rejections: list[dict[str, object]],
+) -> None:
+    """Render one blueprint with every model; record a pair only if complete."""
+    messages = render_prompt(blueprint)
+    per_blueprint: list[InstructExample] = []
+
+    for model in models:
+        client = GatewayClient(
+            GatewaySettings(model=model), purpose="test_rendering"
+        )
+        attempt_messages = messages
+        document = ""
+        extraction = None
+        failure = ""
+
+        # Up to RENDER_ATTEMPTS; retries name the specific defect, which works
+        # far better than repeating the original instruction verbatim.
+        for attempt in range(1, RENDER_ATTEMPTS + 1):
+            # Raises BudgetExceeded, caught in generate(): completed pairs are
+            # kept and this blueprint, now half-rendered, is discarded.
+            ledger.assert_room_for(
+                price,
+                max_prompt_tokens=ESTIMATED_PROMPT_TOKENS,
+                max_output_tokens=MAX_OUTPUT_TOKENS,
+            )
+            try:
+                result = client.chat(
+                    attempt_messages,
+                    temperature=temperature,
+                    max_tokens=MAX_OUTPUT_TOKENS,
+                )
+            except Exception as exc:
+                failure = f"call failed: {exc}"
+                break
+            # Cached replies cost nothing, so they are not charged.
+            if not result.cached:
+                ledger.record(
+                    script="generate_paired",
+                    model=result.served_model,
+                    price=price,
+                    prompt_tokens=result.prompt_tokens,
+                    completion_tokens=result.completion_tokens,
+                    max_output_tokens=MAX_OUTPUT_TOKENS,
+                )
+
+            document = normalize_text(result.text)
+            try:
+                extraction = label_rendering(blueprint, document)
+                break
+            except RenderRejected as exc:
+                failure = str(exc)
+                rejections.append(
+                    {
+                        "blueprint_id": blueprint.blueprint_id,
+                        "task": blueprint.task,
+                        "model": model,
+                        "attempt": attempt,
+                        "kind": "omission" if exc.missing else "placeholder",
+                        "missing": list(exc.missing),
+                        "final": attempt == RENDER_ATTEMPTS or not exc.fix_instruction,
+                    }
+                )
+                if attempt == RENDER_ATTEMPTS or not exc.fix_instruction:
+                    break
+                attempt_messages = messages + [
+                    {"role": "assistant", "content": result.text},
+                    {
+                        "role": "user",
+                        "content": exc.fix_instruction
+                        + " Reply with the document text only.",
+                    },
+                ]
+            except ValueError as exc:
+                failure = str(exc)
+                break
+
+        if extraction is None:
+            notes.append(f"{blueprint.blueprint_id} [{model}]: {failure}")
+            break
+
+        per_blueprint.append(
+            build_example(
+                blueprint,
+                document,
+                extraction,
+                served_model=result.served_model,
+                requested_model=model,
+                generated_date=result.generated_date,
+                temperature=temperature,
+                train_surfaces=train_surfaces,
+            )
+        )
+
+    if len(per_blueprint) == len(models):
+        accepted[blueprint.blueprint_id] = per_blueprint
+    elif per_blueprint:
+        notes.append(
+            f"{blueprint.blueprint_id}: dropped {len(per_blueprint)} complete "
+            "rendering(s) - an unpaired document cannot enter a paired analysis"
+        )
+
 
 
 def main() -> int:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--blueprints", type=int, default=15)
+    parser.add_argument("--blueprints", type=int, default=15,
+                        help="Blueprints to build. With --target-pairs, the maximum.")
+    parser.add_argument("--target-pairs", type=int, default=None,
+                        help="Stop as soon as this many complete pairs exist.")
+    parser.add_argument("--rejections-out", type=Path, default=REJECTIONS_OUT)
     parser.add_argument("--models", default="", help="Comma-separated gateway model IDs.")
     parser.add_argument("--seed", type=int, default=20260110)
     parser.add_argument("--temperature", type=float, default=0.9)
@@ -433,18 +499,12 @@ def main() -> int:
     print(f"{ledger.summary()}")
     print()
 
-    budget_stop: str | None = None
-    try:
-        examples, notes = generate(
-            args.blueprints, models, seed=args.seed,
-            temperature=args.temperature, ledger=ledger, price=price,
-        )
-    except BudgetExceeded as exc:
-        # Not a failure: the cap did its job. Whatever completed is still on
-        # disk via the ledger, and nothing partial is written to the dataset.
-        print(f"BUDGET STOP: {exc}", file=sys.stderr)
-        print(f"{ledger.summary()}", file=sys.stderr)
-        return 1
+    calls_before = len(ledger.entries)
+    spent_before = ledger.total_inr
+    examples, notes, rejections, rendered = generate(
+        args.blueprints, models, seed=args.seed, temperature=args.temperature,
+        ledger=ledger, price=price, target_pairs=args.target_pairs,
+    )
 
     for example in examples:
         if not example.spans_are_consistent():
@@ -452,21 +512,49 @@ def main() -> int:
             return 1
 
     written = write_jsonl(examples, args.out) if examples else 0
+    args.rejections_out.parent.mkdir(parents=True, exist_ok=True)
+    args.rejections_out.write_text(
+        json.dumps({"models": models, "blueprints_rendered": rendered,
+                    "rejections": rejections}, indent=2) + "\n",
+        encoding="utf-8",
+    )
     pairs = len({e.tags.blueprint_id for e in examples})
 
     print(f"wrote {written} document(s) in {pairs} complete pair(s) -> {args.out}")
+    print(f"yield      : {pairs} complete pair(s) / {rendered} blueprint(s) rendered"
+          f" = {pairs / max(rendered, 1):.0%}")
+    print(f"calls made : {len(ledger.entries) - calls_before} "
+          f"(INR {ledger.total_inr - spent_before} this run)")
     print(f"{ledger.summary()}")
     by_model: dict[str, int] = {}
     for example in examples:
-        by_model[example.provenance.generator.requested_model] = (
-            by_model.get(example.provenance.generator.requested_model, 0) + 1
-        )
-    print(f"by model: {by_model}")
-    if notes:
+        key = example.provenance.generator.requested_model
+        by_model[key] = by_model.get(key, 0) + 1
+    print(f"by model   : {by_model}")
+
+    print()
+    print("rejected attempts by model (including attempts later fixed by a retry):")
+    for model in models:
+        mine = [r for r in rejections if r["model"] == model]
+        final = [r for r in mine if r["final"]]
+        print(f"  {model}: {len(mine)} rejected attempt(s), {len(final)} final failure(s)")
+        omitted = Counter(s for r in mine for s in r["missing"])
+        for skill, count in omitted.most_common(10):
+            print(f"      {count}x  {skill}")
+        kinds = Counter(r["kind"] for r in mine)
+        if kinds.get("placeholder"):
+            print(f"      {kinds['placeholder']}x  placeholder-rule violation")
+    print(f"rejection log: {args.rejections_out}")
+
+    budget_notes = [n for n in notes if n.startswith("BUDGET STOP")]
+    if budget_notes:
         print()
-        print(f"{len(notes)} rejection(s)/note(s):")
-        for note in notes[:15]:
-            print(f"  - {note}")
+        print(budget_notes[0])
+    if args.target_pairs is not None and pairs < args.target_pairs:
+        print()
+        print(f"TARGET NOT REACHED: {pairs} of {args.target_pairs} pairs "
+              f"after {rendered} blueprint(s).")
+        return 1
     return 0
 
 

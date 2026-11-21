@@ -222,10 +222,12 @@ def test_allocation_assigns_every_example_exactly_once(generated) -> None:
     assert len(ids) == len(set(ids)) == GENERATED_COUNT
 
 
-def test_allocation_respects_requested_sizes(generated) -> None:
-    splits = allocate(list(generated), test_size=12, val_size=10, seed=5)
+def test_allocation_respects_requested_sizes(mixed_pool) -> None:
+    # Needs a pool with enough test-only examples: the allocator no longer tops
+    # up a short test split from training templates.
+    splits = allocate(_copy(mixed_pool), test_size=12, val_size=20, seed=5)
     assert len(splits[SplitName.TEST]) == 12
-    assert len(splits[SplitName.VAL]) == 10
+    assert len(splits[SplitName.VAL]) == 20
 
 
 def test_test_split_contains_both_tasks(generated) -> None:
@@ -236,44 +238,99 @@ def test_test_split_contains_both_tasks(generated) -> None:
 
 @pytest.fixture(scope="module")
 def mixed_pool():
-    """Templated examples with a block relabelled as free-form.
+    """A stand-in for the real corpus, built from templated examples.
 
-    Free-form examples need the gateway, so the split policy is tested on a
-    stand-in: the allocation logic only reads the subset tag.
+    Contains all four kinds the allocator must tell apart:
+
+    * paired test renderings - ``subset="freeform"`` *and* a ``blueprint_id``,
+      two examples per blueprint;
+    * teacher-written training documents - ``subset="freeform"``, no blueprint;
+    * held-out templates and training templates.
+
+    The two free-form kinds deliberately share a subset tag, because the real
+    generators do. An earlier fixture relabelled the subset tag only, which is
+    exactly the shortcut that hid the bug where the allocator pooled the two
+    kinds together.
     """
     examples = generate(120, seed=31337)
-    for example in [e for e in examples if e.tags.subset == "templated_train"][:40]:
+    train_templates = [e for e in examples if e.tags.subset == "templated_train"]
+    for index, example in enumerate(train_templates[:12]):
         example.tags.subset = "freeform"
+        example.tags.blueprint_id = f"bp-{index // 2:03d}"
+    for example in train_templates[12:40]:
+        example.tags.subset = "freeform"  # training free-form: no blueprint
     return examples
 
 
-def test_test_split_balances_freeform_and_heldout(mixed_pool) -> None:
+def _copy(pool):
+    return [e.model_copy(deep=True) for e in pool]
+
+
+def test_test_split_balances_paired_and_heldout(mixed_pool) -> None:
     """Each subset column in results.md must rest on a comparable count."""
-    splits = allocate([e.model_copy(deep=True) for e in mixed_pool], test_size=20, val_size=20, seed=5)
+    from data.gen.make_splits import pool_key
+
+    splits = allocate(_copy(mixed_pool), test_size=20, val_size=20, seed=5)
     counts = {
-        subset: sum(1 for e in splits[SplitName.TEST] if e.tags.subset == subset)
-        for subset in ("freeform", "templated_heldout")
+        pool: sum(1 for e in splits[SplitName.TEST] if pool_key(e) == pool)
+        for pool in ("freeform_paired", "templated_heldout")
     }
-    heldout_available = sum(1 for e in mixed_pool if e.tags.subset == "templated_heldout")
-    assert counts["templated_heldout"] == min(10, heldout_available)
-    assert counts["freeform"] >= 10
+    assert counts["templated_heldout"] == 10
+    assert counts["freeform_paired"] == 10
+
+
+def test_free_form_test_half_is_only_paired_renderings(mixed_pool) -> None:
+    """Regression: the allocator pooled test renderings with training documents.
+
+    Both carry subset="freeform". Keyed by that tag, the free-form test quota
+    would have taken a random mix, putting teacher-written training documents
+    into the test split - the confound the pairing exists to remove.
+    """
+    splits = allocate(_copy(mixed_pool), test_size=20, val_size=20, seed=5)
+    free_form_in_test = [e for e in splits[SplitName.TEST] if e.tags.subset == "freeform"]
+    assert free_form_in_test
+    assert all(e.tags.blueprint_id for e in free_form_in_test)
+
+
+def test_paired_renderings_never_reach_training(mixed_pool) -> None:
+    splits = allocate(_copy(mixed_pool), test_size=20, val_size=20, seed=5)
+    assert not [e for e in splits[SplitName.TRAIN] if e.tags.blueprint_id]
+
+
+def test_training_free_form_documents_never_reach_test(mixed_pool) -> None:
+    """The other direction: teacher-written training text stays out of test."""
+    splits = allocate(_copy(mixed_pool), test_size=20, val_size=20, seed=5)
+    leaked = [
+        e for e in splits[SplitName.TEST]
+        if e.tags.subset == "freeform" and not e.tags.blueprint_id
+    ]
+    assert leaked == []
+
+
+def test_short_test_split_is_never_topped_up_from_training_pools() -> None:
+    """With too few test-only examples, test comes up short rather than borrowing
+    training templates - a short split is reported; a contaminated one is not
+    detectable afterwards."""
+    examples = [e for e in generate(60, seed=8) if e.tags.subset == "templated_train"]
+    splits = allocate(examples, test_size=10, val_size=5, seed=1)
+    assert splits[SplitName.TEST] == []
 
 
 def test_test_split_avoids_training_vocabulary_when_possible(mixed_pool) -> None:
     """Testing on training-vocabulary templates would measure template recall."""
-    splits = allocate([e.model_copy(deep=True) for e in mixed_pool], test_size=20, val_size=20, seed=5)
+    splits = allocate(_copy(mixed_pool), test_size=20, val_size=20, seed=5)
     assert all(e.tags.subset != "templated_train" for e in splits[SplitName.TEST])
 
 
 def test_heldout_examples_never_reach_training(mixed_pool) -> None:
     """Training on held-out vocabulary would void the held-out comparison."""
-    splits = allocate([e.model_copy(deep=True) for e in mixed_pool], test_size=10, val_size=20, seed=5)
+    splits = allocate(_copy(mixed_pool), test_size=10, val_size=20, seed=5)
     assert not [e for e in splits[SplitName.TRAIN] if e.tags.subset == "templated_heldout"]
 
 
 def test_allocation_refuses_to_leak_heldout_into_training(mixed_pool) -> None:
     with pytest.raises(ValueError, match="leak into training"):
-        allocate([e.model_copy(deep=True) for e in mixed_pool], test_size=2, val_size=1, seed=5)
+        allocate(_copy(mixed_pool), test_size=2, val_size=1, seed=5)
 
 
 def test_split_labels_are_written_onto_examples(generated) -> None:
