@@ -224,8 +224,8 @@ string the API actually returned. The table below is filled in after the run.
 
 | Role | Gateway model ID | Served as | Licence | Documents | Date |
 |---|---|---|---|---|---|
-| Teacher: training data, row (e), DeepSeek side of each pair | `deepseek/deepseek-v4.1-flash-1017` | `deepseek-ai/DeepSeek-V4.1-Flash-1017` | DeepSeek Open Platform Terms §4.2(3) permit training on outputs | _pending run_ | _pending_ |
-| Second renderer: test documents only | `mistralai/mistral-small-24b-instruct-2501` | `mistralai/Mistral-Small-24B-Instruct-2501` | **`apache-2.0`** | _pending run_ | _pending_ |
+| Teacher: training data, row (e), DeepSeek side of each pair | `deepseek/deepseek-v4.1-flash-1017` | `deepseek-ai/DeepSeek-V4.1-Flash-1017` | DeepSeek Open Platform Terms §4.2(3) permit training on outputs | 15 paired test renderings; training batch pending | 2026-11-21 |
+| Second renderer: test documents only | `mistralai/mistral-small-24b-instruct-2501` | `mistralai/Mistral-Small-24B-Instruct-2501` | **`apache-2.0`** | 15 paired test renderings | 2026-11-21 |
 
 `deepseek/deepseek-v4-pro` is permitted by the key but **deliberately unused**.
 Using it for row (e) would stop `F1(d)/F1(e)` being a *retention* ratio - the
@@ -257,14 +257,32 @@ for both training and test rendering.
 
 ### Rejection sampling biases the surviving test set
 
-A rendering is rejected unless every blueprint skill appears verbatim. Second-
-renderer failures in the 5-blueprint dry run were:
+A rendering is rejected unless every blueprint skill appears verbatim and its
+contact details are placeholders. Measured on the step-1 run (23 blueprints
+rendered to obtain 15 complete pairs; per-attempt log in
+`data/instruct/raw/paired_test_rejections.json`):
 
-| Blueprint | Omitted |
+| | Blueprints rendered | Complete pairs | Yield |
+|---|---|---|---|
+| Resumes | 12 | 11 | 92% |
+| Job descriptions | 11 | 4 | 36% |
+| **All** | **23** | **15** | **65%** |
+
+| Renderer | Rejected attempts | Final failures |
+|---|---|---|
+| DeepSeek (teacher) | 0 | 0 |
+| Mistral (second renderer) | 32 (26 omissions, 6 placeholder violations) | 8 |
+
+Skills the second renderer most often omitted, counted over every rejected
+attempt including ones later fixed by a retry:
+
+| Skill | Times omitted |
 |---|---|
-| bp-001 | `Time series analysis` |
-| bp-002 | `Teamwork` |
-| bp-004 | `C plus plus` (vocabulary bug, since fixed - see below) |
+| Time series analysis | 5 |
+| Data structures | 4 |
+| Test driven development | 4 |
+| Data warehousing | 3 |
+| Teamwork, Object oriented programming, Neo4j, System design, Internet of things, Functional programming | 2 each |
 
 **This is not a neutral filter.** Surviving test examples over-represent skills
 the second renderer mentions reliably, and under-represent skills it tends to
@@ -272,9 +290,15 @@ leave implicit - which in the dry run were the abstract and non-technical ones
 (`Teamwork`) and the broad method names (`Time series analysis`). Precisely the
 skills a real extractor finds hardest.
 
-The consequence is that the free-form test half is **easier than an unfiltered
-sample would be**, and the paired gap is measured on the subset both renderers
-could express. This is recorded as a limitation; the held-out templated half of
+Nine of the ten most-omitted skills are methods or concepts rather than named
+tools; Neo4j is the only product. The consequence is that the free-form test
+half is **easier than an unfiltered sample would be**, and the paired gap is
+measured on the subset both renderers could express.
+
+A second, separate bias: **job descriptions survive far less often** (36% vs
+92%), so the free-form test half holds 11 resume pairs and only 4 JD pairs. Any
+free-form JD-specific figure (must-have/nice-to-have accuracy in particular)
+rests on 8 documents. This is recorded as a limitation; the held-out templated half of
 the test split is not rejection-sampled and acts as the control.
 
 Mitigations, in the order applied: skill counts per blueprint are **not**
@@ -288,6 +312,23 @@ One rejection cause was our own fault, not the model's: the generator demanded
 the surface form `"C plus plus"` verbatim and the model wrote `C++`, which is
 what a resume actually says. Aliases are now split into natural spellings
 (matched and generated) and awkward ones (matched only).
+
+### Rendering fidelity beyond skills (open issue)
+
+The renderer validator checks skills and contact details, not employment dates
+or degrees. A post-hoc check of all 30 renderings found **5 Mistral renderings
+whose stated employment dates contradict the blueprint's**, so their gold
+`experience_years` is unsupported by their own text (bp-000, bp-002, bp-004,
+bp-016, bp-022), plus one ambiguous case using "Present" (bp-008). One of them
+(bp-016) also contains garbled text. The DeepSeek renderings and all skill labels
+are unaffected. The heuristic check also flagged four renderings that turned out
+consistent on reading (spelled-out numbers, "bachelor's degree", "Present"
+matching the current year).
+
+The paired comparison is scored on skills, whose gold is identical across each
+pair and verified present, so it is not invalidated. Resolution is pending a
+decision: re-render the affected documents with a fact-naming retry, or correct
+their `experience_years` to what each document states during hand verification.
 
 ### Contact details in generated documents
 
