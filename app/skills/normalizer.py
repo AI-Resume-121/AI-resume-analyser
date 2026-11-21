@@ -149,27 +149,34 @@ def load_alias_map(path: Path = ALIASES_PATH) -> AliasMap:
         raise FileNotFoundError(f"alias map not found at {path}")
 
     raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    skills = raw.get("skills", {})
 
     mapping: dict[str, str] = {}
     owners: dict[str, str] = {}
     display: dict[str, list[str]] = {}
 
-    for target, aliases in skills.items():
-        target_key = canonical_form(str(target))
-        for alias in aliases or ():
-            alias_text = str(alias).strip()
-            alias_key = canonical_form(alias_text)
-            if not alias_key or alias_key == target_key:
-                continue
-            if alias_key in owners and owners[alias_key] != target_key:
-                raise ValueError(
-                    f"alias {alias!r} is mapped to both {owners[alias_key]!r} "
-                    f"and {target_key!r}"
-                )
-            owners[alias_key] = target_key
-            mapping[alias_key] = target_key
-            display.setdefault(target_key, []).append(alias_text)
+    # "skills" entries are matched and may be generated; "matching_only" entries
+    # are matched but never written into a document.
+    sections: list[tuple[dict, bool]] = [
+        (raw.get("skills") or {}, True),
+        (raw.get("matching_only") or {}, False),
+    ]
+    for section, generatable in sections:
+      for target, aliases in section.items():
+          target_key = canonical_form(str(target))
+          for alias in aliases or ():
+              alias_text = str(alias).strip()
+              alias_key = canonical_form(alias_text)
+              if not alias_key or alias_key == target_key:
+                  continue
+              if alias_key in owners and owners[alias_key] != target_key:
+                  raise ValueError(
+                      f"alias {alias!r} is mapped to both {owners[alias_key]!r} "
+                      f"and {target_key!r}"
+                  )
+              owners[alias_key] = target_key
+              mapping[alias_key] = target_key
+              if generatable:
+                  display.setdefault(target_key, []).append(alias_text)
 
     return AliasMap(
         mapping=_flatten_chains(mapping),

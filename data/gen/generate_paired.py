@@ -75,9 +75,20 @@ ESTIMATED_PROMPT_TOKENS: Final[int] = 320
 ESTIMATED_OUTPUT_TOKENS: Final[int] = 700
 MAX_OUTPUT_TOKENS: Final[int] = 1600
 
+#: Attempts per rendering. The second names the omitted skills.
+RENDER_ATTEMPTS: Final[int] = 2
+
 
 class RenderRejected(ValueError):
-    """Raised when a rendering does not faithfully express its blueprint."""
+    """Raised when a rendering does not faithfully express its blueprint.
+
+    Carries the omitted surface forms so one retry can name them explicitly,
+    which is far more effective than repeating the original instruction.
+    """
+
+    def __init__(self, message: str, missing: tuple[str, ...] = ()) -> None:
+        super().__init__(message)
+        self.missing = missing
 
 
 def label_rendering(blueprint: Blueprint, document: str) -> ResumeExtraction | JobExtraction:
@@ -111,7 +122,9 @@ def label_rendering(blueprint: Blueprint, document: str) -> ResumeExtraction | J
         )
 
     if missing:
-        raise RenderRejected(f"rendering omitted {len(missing)} skill(s): {missing}")
+        raise RenderRejected(
+            f"rendering omitted {len(missing)} skill(s): {missing}", tuple(missing)
+        )
 
     education = EducationEntry(
         degree=blueprint.degree,
@@ -241,39 +254,72 @@ def generate(
         per_blueprint: list[InstructExample] = []
 
         for model in models:
-            # Raises BudgetExceeded, which propagates: a partial pair is better
-            # than a breached cap, and the caller keeps what completed.
-            ledger.assert_room_for(
-                price,
-                max_prompt_tokens=ESTIMATED_PROMPT_TOKENS,
-                max_output_tokens=MAX_OUTPUT_TOKENS,
-            )
             client = GatewayClient(
                 GatewaySettings(model=model), purpose="test_rendering"
             )
-            try:
-                result = client.chat(
-                    messages, temperature=temperature, max_tokens=MAX_OUTPUT_TOKENS
-                )
-            except Exception as exc:
-                notes.append(f"{blueprint.blueprint_id} [{model}]: call failed: {exc}")
-                break
-            # Cached replies cost nothing, so they are not charged.
-            if not result.cached:
-                ledger.record(
-                    script="generate_paired",
-                    model=result.served_model,
-                    price=price,
-                    prompt_tokens=result.prompt_tokens,
-                    completion_tokens=result.completion_tokens,
+            attempt_messages = messages
+            document = ""
+            extraction = None
+            failure = ""
+
+            # Two attempts: the second names the omitted skills, which works far
+            # better than repeating the original instruction verbatim.
+            for attempt in range(1, RENDER_ATTEMPTS + 1):
+                # Raises BudgetExceeded, which propagates: a partial pair is
+                # better than a breached cap, and the caller keeps what completed.
+                ledger.assert_room_for(
+                    price,
+                    max_prompt_tokens=ESTIMATED_PROMPT_TOKENS,
                     max_output_tokens=MAX_OUTPUT_TOKENS,
                 )
+                try:
+                    result = client.chat(
+                        attempt_messages,
+                        temperature=temperature,
+                        max_tokens=MAX_OUTPUT_TOKENS,
+                    )
+                except Exception as exc:
+                    failure = f"call failed: {exc}"
+                    break
+                # Cached replies cost nothing, so they are not charged.
+                if not result.cached:
+                    ledger.record(
+                        script="generate_paired",
+                        model=result.served_model,
+                        price=price,
+                        prompt_tokens=result.prompt_tokens,
+                        completion_tokens=result.completion_tokens,
+                        max_output_tokens=MAX_OUTPUT_TOKENS,
+                    )
 
-            document = normalize_text(result.text)
-            try:
-                extraction = label_rendering(blueprint, document)
-            except (RenderRejected, ValueError) as exc:
-                notes.append(f"{blueprint.blueprint_id} [{model}]: {exc}")
+                document = normalize_text(result.text)
+                try:
+                    extraction = label_rendering(blueprint, document)
+                    break
+                except RenderRejected as exc:
+                    failure = str(exc)
+                    if attempt == RENDER_ATTEMPTS or not exc.missing:
+                        break
+                    attempt_messages = messages + [
+                        {"role": "assistant", "content": result.text},
+                        {
+                            "role": "user",
+                            "content": (
+                                "That draft left out these required skills: "
+                                + ", ".join(exc.missing)
+                                + ". Rewrite the whole document so each one "
+                                "appears verbatim, spelled exactly as listed. "
+                                "Keep everything else. Reply with the document "
+                                "text only."
+                            ),
+                        },
+                    ]
+                except ValueError as exc:
+                    failure = str(exc)
+                    break
+
+            if extraction is None:
+                notes.append(f"{blueprint.blueprint_id} [{model}]: {failure}")
                 break
 
             per_blueprint.append(

@@ -17,19 +17,27 @@
 #   - Only list spellings people actually write. Inventions like "np numpy" or
 #     "pytest testing" inflate the alias count while adding no real recall, and
 #     they leak into generated documents as text no human would produce.
+#
+# Two sections, because matching and generating need different vocabularies:
+#   skills:        natural spellings. Used for matching AND as document text.
+#   matching_only: spellings people type but would not put in a resume. Matched,
+#                  never generated. "C plus plus" lived in the first section and
+#                  the generator duly demanded it verbatim; the model wrote
+#                  "C++" instead and the rendering was rejected - the model was
+#                  right and the vocabulary was wrong.
 
 skills:
-  javascript: [JS, ECMAScript, ES6, ES2015, Java Script]
+  javascript: [JS, ECMAScript, ES6, ES2015]
   typescript: [TS]
   python: [Python3, CPython]
   java: [Core Java, Java SE]
-  c++: [CPP, C plus plus]
-  c#: [CSharp, C Sharp]
-  golang: [Go lang, Go programming language]
+  c++: []
+  c#: []
+  golang: []
   ruby on rails: [Rails, RoR]
   php: [PHP7, PHP8]
 
-  kubernetes: [K8s, K8, Kube]
+  kubernetes: [K8s, Kube]
   docker: [Dockerised, Dockerized, Containerisation, Containerization]
   amazon web services: [AWS]
   microsoft azure: [Azure, MS Azure]
@@ -40,11 +48,11 @@ skills:
   github actions: [GH Actions]
 
   postgresql: [Postgres, psql, pgsql]
-  mysql: [My SQL]
+  mysql: []
   microsoft sql server: [MSSQL, SQL Server, T-SQL, TSQL]
   mongodb: [Mongo]
-  elasticsearch: [Elastic Search]
-  sqlite: [SQL Lite]
+  elasticsearch: []
+  sqlite: []
   structured query language: [SQL]
 
   react: [ReactJS, React.js]
@@ -61,20 +69,20 @@ skills:
   deep learning: [DL]
   natural language processing: [NLP]
   artificial intelligence: [AI]
-  tensorflow: [TF, Tensor Flow]
+  tensorflow: [TF]
   pytorch: [Torch, PyTorch]
   scikit-learn: [sklearn, scikit learn]
   large language models: [LLM, LLMs]
   retrieval augmented generation: [RAG]
 
   representational state transfer: [REST, RESTful, REST API, RESTful API]
-  graphql: [Graph QL]
+  graphql: []
   grpc: [gRPC]
   apache kafka: [Kafka]
-  rabbitmq: [Rabbit MQ]
-  microservices: [Micro services, Microservice architecture]
+  rabbitmq: []
+  microservices: [Microservice architecture]
 
-  version control: [VCS]
+  version control: []
   linux: [GNU/Linux]
   bash: [Shell scripting, Bash scripting]
   agile methodology: [Agile]
@@ -92,3 +100,19 @@ skills:
   user interface design: [UI design]
   user experience design: [UX design]
   search engine optimisation: [SEO, Search engine optimization]
+
+# Matched but never written into generated documents. See the note above.
+matching_only:
+  c++: [CPP, C plus plus]
+  c#: [CSharp, C Sharp]
+  javascript: [Java Script]
+  golang: [Go lang, Go programming language]
+  mysql: [My SQL]
+  sqlite: [SQL Lite]
+  tensorflow: [Tensor Flow]
+  elasticsearch: [Elastic Search]
+  graphql: [Graph QL]
+  rabbitmq: [Rabbit MQ]
+  microservices: [Micro services]
+  kubernetes: [K8]
+  version control: [VCS]
