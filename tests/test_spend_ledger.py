@@ -331,3 +331,17 @@ def test_every_stop_condition_is_a_budget_exceeded() -> None:
 
     assert issubclass(CostAnomaly, BudgetExceeded)
     assert issubclass(RunawayStop, BudgetExceeded)
+
+
+def test_validation_rejections_do_not_count_toward_the_outage_streak() -> None:
+    """A run must not abort because three documents in a row failed validation.
+
+    The guard exists to catch outages and retry loops. Ordinary rejections are
+    an expected outcome of generation, so they reset the streak instead.
+    """
+    from data.gen.spend_ledger import RunGuard
+
+    guard = RunGuard(max_consecutive_failures=3)
+    for _ in range(50):
+        guard.before_call()
+        guard.success()  # how a validation rejection is now reported

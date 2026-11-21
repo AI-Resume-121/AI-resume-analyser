@@ -51,7 +51,7 @@ from app.skills.normalizer import canonical_form, load_alias_map
 from app.skills.resolver import build_concept_index
 from app.skills.taxonomy import load_taxonomy
 from data.gen.fact_checks import experience_years_supported
-from data.gen.gateway_client import GatewayClient, extract_json_block
+from data.gen.gateway_client import GatewayClient, GatewayError, extract_json_block
 from data.gen.placeholders import PROMPT_RULES, describe_violations, violations
 from data.gen.generate_templated import JOB_INSTRUCTION, RESUME_INSTRUCTION
 from data.gen.instruct_schema import (
@@ -361,9 +361,18 @@ def generate(
             # A spend stop must never be recorded as a mere rejection and
             # looped past: that would keep spending after the guard fired.
             raise
-        except Exception as exc:
+        except GatewayError as exc:
+            # A transport or API failure is evidence of an outage, so it counts
+            # toward the consecutive-failure limit.
             rejections.append(f"{index}: {type(exc).__name__}: {exc}")
             guard.failure(exc)
+            continue
+        except Exception as exc:
+            # A document that fails validation is an ordinary, expected outcome,
+            # not an outage. Counting it toward the failure streak would abort a
+            # healthy run after three unlucky documents in a row.
+            rejections.append(f"{index}: {type(exc).__name__}: {exc}")
+            guard.success()
             continue
 
         unseen = sum(

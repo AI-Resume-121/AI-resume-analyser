@@ -283,6 +283,17 @@ class GatewayClient:
         except (KeyError, IndexError, TypeError) as exc:
             raise GatewayError(f"unexpected response shape from {url}: {exc}") from exc
 
+        # content is legitimately null when a response is filtered, refused or
+        # truncated before any text. Returning it would push a None into every
+        # downstream string operation; a response with no content is a failed
+        # call, so it is reported as one.
+        if text is None:
+            finish = (payload["choices"][0] or {}).get("finish_reason", "unknown")
+            raise GatewayError(
+                f"{url} returned a response with no content "
+                f"(finish_reason={finish!r})"
+            )
+
         usage = payload.get("usage") or {}
         result = ChatResult(
             text=text,
@@ -340,6 +351,8 @@ def extract_json_block(text: str) -> Any:
     Raises:
         ValueError: If no parseable JSON is found.
     """
+    if not text:
+        raise ValueError("no text to parse")
     cleaned = text.strip()
     if cleaned.startswith("```"):
         lines = [line for line in cleaned.splitlines() if not line.strip().startswith("```")]
