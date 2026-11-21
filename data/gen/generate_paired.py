@@ -62,6 +62,8 @@ from data.gen.spans import SpanNotFound, locate_span
 from data.gen.spend_ledger import (
     DEFAULT_CAP_INR,
     DEFAULT_PER_CALL_OVERHEAD_INR,
+    CALIBRATED_COMPLETION_INR_PER_MTOK,
+    CALIBRATED_PROMPT_INR_PER_MTOK,
     DEFAULT_USD_TO_INR,
     BudgetExceeded,
     ModelPrice,
@@ -241,7 +243,12 @@ def build_price(args: argparse.Namespace) -> ModelPrice:
             args.prompt_usd_per_mtok, args.completion_usd_per_mtok,
             usd_to_inr=args.usd_to_inr,
         )
-    return ModelPrice.pessimistic()
+    # Calibrated against the dashboard, not the pessimistic placeholder: the
+    # placeholder is ~7x the measured rate, so the stop rule would halt a run
+    # at a seventh of real capacity. Calibrated prices still overestimate.
+    return ModelPrice.from_inr_per_mtok(
+        CALIBRATED_PROMPT_INR_PER_MTOK, CALIBRATED_COMPLETION_INR_PER_MTOK
+    )
 
 
 def estimate_inr(renderings: int, price: ModelPrice, overhead: Decimal) -> str:

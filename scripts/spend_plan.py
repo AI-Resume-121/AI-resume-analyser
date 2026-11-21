@@ -70,11 +70,27 @@ class Stage:
         )
 
 
-def build_stages(training: int) -> list[Stage]:
-    """The three stages, in the order they would run."""
-    return [
-        Stage("(a) 5-blueprint dry run", DRY_RUN_CALLS, PAIRED_PROMPT_TOKENS, PAIRED_OUTPUT_TOKENS, False),
-        Stage("(b) 30 paired test renderings", PAIRED_CALLS, PAIRED_PROMPT_TOKENS, PAIRED_OUTPUT_TOKENS, False),
+def build_stages(
+    training: int, *, paired_blueprints: int = 15, attempt_factor: float = 1.0,
+    include_dry_run: bool = True,
+) -> list[Stage]:
+    """The remaining stages, in the order they would run.
+
+    ``paired_blueprints`` covers over-generation: at a pair yield below 100%,
+    more blueprints than the 15 needed must be rendered. ``attempt_factor`` is
+    the mean calls per rendering, which exceeds 1 because a rejected rendering
+    is retried. The dry run is omitted once it has run, since the ledger
+    already holds its real cost.
+    """
+    paired_calls = round(paired_blueprints * 2 * attempt_factor)
+    stages = []
+    if include_dry_run:
+        stages.append(
+            Stage("(a) 5-blueprint dry run", DRY_RUN_CALLS, PAIRED_PROMPT_TOKENS, PAIRED_OUTPUT_TOKENS, False)
+        )
+    return stages + [
+        Stage(f"(b) paired: {paired_blueprints} blueprints x2 x{attempt_factor}", paired_calls,
+              PAIRED_PROMPT_TOKENS, PAIRED_OUTPUT_TOKENS, False),
         Stage(f"(c) {training} training free-form", training, TRAINING_PROMPT_TOKENS, TRAINING_OUTPUT_TOKENS, True),
         Stage("(e) row (e) teacher eval, 60 docs", ROW_E_CALLS, ROW_E_PROMPT_TOKENS, ROW_E_OUTPUT_TOKENS, False),
     ]
@@ -136,6 +152,12 @@ def main() -> int:
     parser.add_argument("--completion-usd-per-mtok", type=Decimal, default=None,
                         help="Gateway-reported output price in USD; converted at --usd-to-inr.")
     parser.add_argument("--usd-to-inr", type=Decimal, default=DEFAULT_USD_TO_INR)
+    parser.add_argument("--paired-blueprints", type=int, default=15,
+                        help="Blueprints to render, including over-generation.")
+    parser.add_argument("--attempt-factor", type=float, default=1.0,
+                        help="Mean calls per rendering, including retries.")
+    parser.add_argument("--dry-run-done", action="store_true",
+                        help="Omit stage (a); its real cost is already on the ledger.")
     args = parser.parse_args()
 
     prices: dict[str, ModelPrice] = {"pessimistic": ModelPrice.pessimistic()}
@@ -152,12 +174,20 @@ def main() -> int:
     print(f"{ledger.summary()}\n")
 
     totals = print_plan(
-        build_stages(args.training), prices, args.overhead_inr, args.cap_inr, ledger.total_inr
+        build_stages(args.training, paired_blueprints=args.paired_blueprints, attempt_factor=args.attempt_factor, include_dry_run=not args.dry_run_done), prices, args.overhead_inr, args.cap_inr, ledger.total_inr
     )
 
-    worst = max(totals.values()) + ledger.total_inr
-    worst_basis = max(totals, key=lambda k: totals[k])
+    # Decide on the measured basis when one is given. The pessimistic column is
+    # a placeholder for when nothing is known; once the dashboard has priced
+    # real calls it is reference only, and deciding on it would reject plans
+    # that comfortably fit.
+    measured = [name for name in totals if name != "pessimistic"]
+    basis = measured[0] if measured else "pessimistic"
+    worst = totals[basis] + ledger.total_inr
+    worst_basis = basis
     print()
+    if measured:
+        print(f"verdict basis: {basis} (pessimistic shown for reference only)")
 
     if worst <= args.cap_inr:
         print(f"FITS: worst case INR {worst:.4f} <= cap INR {args.cap_inr} "
@@ -168,10 +198,10 @@ def main() -> int:
           f"(basis: {worst_basis}).")
     print(f"\nRe-costed with (c) reduced to {args.reduced_training}; (b) is never reduced:\n")
     reduced = print_plan(
-        build_stages(args.reduced_training), prices, args.overhead_inr, args.cap_inr,
+        build_stages(args.reduced_training, paired_blueprints=args.paired_blueprints, attempt_factor=args.attempt_factor, include_dry_run=not args.dry_run_done), prices, args.overhead_inr, args.cap_inr,
         ledger.total_inr,
     )
-    reduced_worst = max(reduced.values()) + ledger.total_inr
+    reduced_worst = reduced[basis] + ledger.total_inr
     print()
     if reduced_worst <= args.cap_inr:
         print(f"REDUCED PLAN FITS: INR {reduced_worst:.4f} <= cap INR {args.cap_inr}.")

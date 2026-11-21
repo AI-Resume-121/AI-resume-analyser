@@ -58,6 +58,8 @@ from data.gen.spans import SpanNotFound, locate_span
 from data.gen.spend_ledger import (
     DEFAULT_CAP_INR,
     DEFAULT_PER_CALL_OVERHEAD_INR,
+    CALIBRATED_COMPLETION_INR_PER_MTOK,
+    CALIBRATED_PROMPT_INR_PER_MTOK,
     DEFAULT_USD_TO_INR,
     BudgetExceeded,
     ModelPrice,
@@ -387,7 +389,10 @@ def main() -> None:
             usd_to_inr=args.usd_to_inr,
         )
     else:
-        price = ModelPrice.pessimistic()
+        # Calibrated against the dashboard; see spend_ledger.CALIBRATED_*.
+        price = ModelPrice.from_inr_per_mtok(
+            CALIBRATED_PROMPT_INR_PER_MTOK, CALIBRATED_COMPLETION_INR_PER_MTOK
+        )
 
     ledger = SpendLedger(cap_inr=args.cap_inr, per_call_overhead_inr=args.overhead_inr)
     print(f"price  : {price.describe()}")

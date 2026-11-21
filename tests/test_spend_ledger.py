@@ -28,7 +28,11 @@ def ledger_path(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def ledger(ledger_path: Path) -> SpendLedger:
-    return SpendLedger(path=ledger_path, cap_inr=Decimal("50"))
+    # Overhead pinned explicitly: the arithmetic below must not move when the
+    # production default is recalibrated from dashboard measurements.
+    return SpendLedger(
+        path=ledger_path, cap_inr=Decimal("50"), per_call_overhead_inr=Decimal("0.02")
+    )
 
 
 def _price(inr_per_mtok: str = "200") -> ModelPrice:
@@ -227,3 +231,21 @@ def test_cheaper_price_allows_more_calls(ledger_path: Path) -> None:
             count += 1
 
     assert calls_possible("15") > calls_possible("200")
+
+
+def test_calibrated_prices_overestimate_the_measured_bill() -> None:
+    """The planning price must sit above what the dashboard actually charged.
+
+    Measured 2026-11-21: 4,583 prompt + 5,268 completion tokens cost INR 0.28.
+    A planning price that predicted less than that would let the cap overspend.
+    """
+    from data.gen.spend_ledger import (
+        CALIBRATED_COMPLETION_INR_PER_MTOK,
+        CALIBRATED_PROMPT_INR_PER_MTOK,
+    )
+
+    price = ModelPrice.from_inr_per_mtok(
+        CALIBRATED_PROMPT_INR_PER_MTOK, CALIBRATED_COMPLETION_INR_PER_MTOK
+    )
+    predicted = price.cost_inr(4583, 5268, overhead_inr=Decimal("0"))
+    assert predicted > Decimal("0.28")

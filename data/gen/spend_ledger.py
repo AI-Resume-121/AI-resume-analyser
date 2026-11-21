@@ -50,7 +50,21 @@ DEFAULT_USD_TO_INR: Final[Decimal] = Decimal("100")
 #: Charged per call on top of token costs, covering any gateway minimum or
 #: markup not visible to us. Non-zero on purpose: assuming zero markup is the
 #: assumption that could breach the cap.
-DEFAULT_PER_CALL_OVERHEAD_INR: Final[Decimal] = Decimal("0.02")
+#:
+#: Calibrated on 2026-11-21 from the dashboard: 58 calls (36 of them 403
+#: refusals) cost INR 0.28 in total, which matches token-only pricing - no
+#: per-call charge was detectable. The earlier default of INR 0.02 made the
+#: ledger overstate spend 11x (INR 3.13 recorded vs INR 0.28 billed), enough to
+#: halt generation at a ninth of real capacity. A token value is kept purely as
+#: a hedge against an undocumented minimum: 1,000 calls add INR 1.
+DEFAULT_PER_CALL_OVERHEAD_INR: Final[Decimal] = Decimal("0.001")
+
+#: Measured-basis planning prices, INR per million tokens. From DeepSeek's
+#: published flash rates at the conservative 100 INR/USD. Checked against the
+#: dashboard: they predict INR 0.385 for the 9,851 tokens actually billed at
+#: INR 0.28, so they overestimate by ~37% - the safe direction.
+CALIBRATED_PROMPT_INR_PER_MTOK: Final[Decimal] = Decimal("15")
+CALIBRATED_COMPLETION_INR_PER_MTOK: Final[Decimal] = Decimal("60")
 
 #: Used when the gateway reports no price at all. Deliberately far above any
 #: plausible real rate: a cap computed from a too-low price does not cap.

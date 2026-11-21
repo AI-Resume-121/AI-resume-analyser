@@ -214,3 +214,28 @@ renderings instead would damage the evaluation itself: 15 pairs is already the
 minimum for a paired comparison, and below that the teacher-style gap could not
 be estimated at all. A weaker model that is measured correctly is worth more
 than a stronger model measured badly.
+
+## D18. Prices are calibrated against the dashboard, not assumed
+
+The pessimistic INR 200/Mtok placeholder was right while nothing was known, and
+wrong once something was. After 58 calls the dashboard balance fell from INR
+132.85 to INR 132.57: INR 0.28 for 4,583 prompt and 5,268 completion tokens, a
+blended INR 28.4/Mtok. The ledger had recorded INR 3.13 for the same calls -
+an 11x overstatement, enough to halt generation at a ninth of real capacity.
+
+Planning now uses INR 15 in / 60 out per Mtok: DeepSeek's published flash
+rates at the conservative 100 INR/USD. Checked against the bill, these predict
+INR 0.385 where INR 0.28 was charged, so they still overestimate by ~37% - the
+safe direction, but no longer by an order of magnitude. A test asserts the
+calibrated price predicts more than the measured bill.
+
+The 36 entitlement refusals appear unbilled: the total matches token-only
+pricing. One observation cannot prove it, so a token per-call overhead of
+INR 0.001 is kept as a hedge (1,000 calls add INR 1).
+
+The INR 3.13 already on the ledger is left as recorded rather than rewritten -
+an append-only spend record that edits its own history is not a record. It now
+acts as a fixed INR 2.85 conservative buffer.
+
+`spend_plan.py` decides on the measured basis when one is supplied and shows
+the pessimistic column for reference only.
