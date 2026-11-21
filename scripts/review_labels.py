@@ -54,6 +54,7 @@ from data.gen.instruct_schema import (  # noqa: E402
     read_jsonl,
     write_jsonl,
 )
+from app.skills.evidence import is_short_skill  # noqa: E402
 from data.gen.spans import SpanNotFound, locate_span  # noqa: E402
 
 DEFAULT_LABELS = PROJECT_ROOT / "data" / "instruct" / "splits" / "test.jsonl"
@@ -76,14 +77,23 @@ def to_editable(example: InstructExample) -> dict[str, Any]:
         for skill in output.pop("skills", [])
     ]
     output.pop("schema_version", None)
-    return {
+
+    # Skills under three alphanumeric characters are matched case-sensitively
+    # and can still hit an unrelated letter ("R" in "R&D", "Go" in "go to
+    # market"), so their spans need a human eye. Flagged per example rather
+    # than left for the reviewer to notice.
+    short = sorted({s["name"] for s in skills if is_short_skill(s["name"])})
+    editable = {
         "id": example.id,
         "task": example.task.value,
         "reviewed": example.provenance.human_verified,
         "drop": False,
         "notes": "",
-        "label": {"skills": skills, **output},
     }
+    if short:
+        editable["CHECK_SHORT_SKILL_SPANS"] = short
+    editable["label"] = {"skills": skills, **output}
+    return editable
 
 
 def from_editable(
@@ -135,6 +145,17 @@ def export(labels: Path, review_dir: Path, *, overwrite: bool) -> None:
         )
         written += 1
     print(f"exported {written}, kept {skipped} existing review file(s) -> {review_dir}")
+    flagged = sorted(
+        path.stem for path in review_dir.glob("*.json")
+        if "CHECK_SHORT_SKILL_SPANS" in path.read_text(encoding="utf-8")
+    )
+    if flagged:
+        print()
+        print(f"{len(flagged)} example(s) contain a short, case-sensitively matched "
+              "skill (C, R, Go, ...).")
+        print("Check those spans point at the skill and not an unrelated letter:")
+        for name in flagged:
+            print(f"  {name}")
 
 
 def status(labels: Path, review_dir: Path) -> None:

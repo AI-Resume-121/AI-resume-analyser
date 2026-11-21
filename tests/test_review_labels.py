@@ -178,3 +178,37 @@ def test_short_quotes_stay_case_sensitive() -> None:
     with pytest.raises(SpanNotFound):
         locate_span("an r-value and a c-string", "R")
     assert locate_span("statistics in R and Python", "R") == (14, 15)
+
+
+def test_export_flags_short_skill_spans(tmp_path: Path) -> None:
+    """C, R and Go are matched case-sensitively, so their spans need a human eye."""
+    from app.llm.schema import EvidenceSpan, ExtractedSkill, ResumeExtraction
+    from data.gen.instruct_schema import dump_output
+    from scripts.review_labels import to_editable
+
+    document = "Languages: R, Python, C++"
+    example = generate(1, seed=1)[0]
+    example.input = document
+    example.output = dump_output(
+        ResumeExtraction(
+            skills=[
+                ExtractedSkill(name="R", evidence_span=EvidenceSpan(start=11, end=12, text="R")),
+                ExtractedSkill(name="Python", evidence_span=EvidenceSpan(start=14, end=20, text="Python")),
+                ExtractedSkill(name="C++", evidence_span=EvidenceSpan(start=22, end=25, text="C++")),
+            ]
+        )
+    )
+    editable = to_editable(example)
+    # R only: Python is long enough, C++ is anchored by its symbols.
+    assert editable["CHECK_SHORT_SKILL_SPANS"] == ["R"]
+
+
+def test_export_omits_the_flag_when_no_short_skills(review_setup) -> None:
+    labels, review_dir = review_setup
+    import json
+
+    for path in review_dir.glob("*.json"):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        names = [s["name"] for s in data["label"]["skills"]]
+        if not any(len(n) < 3 and n.isalnum() for n in names):
+            assert "CHECK_SHORT_SKILL_SPANS" not in data

@@ -168,15 +168,19 @@ def ungrounded_skills(
 ) -> list[ExtractedSkill]:
     """Return skills whose evidence text does not occur in ``document``.
 
-    The basis of the hallucinated-skill metric. Comparison is case-insensitive
-    and whitespace-collapsed, so a model that reflows a quote is not penalised
-    for formatting - only for inventing content.
+    The basis of the hallucinated-skill metric. Grounding is decided by
+    :func:`app.skills.evidence.evidence_occurs`, the same rule the dataset
+    locator uses, so a span the dataset accepted can never be scored as a
+    hallucination here. An earlier version used a whitespace-collapsed
+    substring test instead, which was both laxer (no word bounds, so evidence
+    quoting ``C`` matched inside ``Collaborated``) and inconsistent with the
+    locator - the metric would partly have measured a disagreement between two
+    of our own functions.
     """
-    from app.parsing.normalizer import collapse_for_matching
+    from app.skills.evidence import evidence_occurs
 
-    haystack = collapse_for_matching(document)
     return [
         skill
         for skill in extraction.skills
-        if collapse_for_matching(skill.evidence_span.text) not in haystack
+        if not evidence_occurs(document, skill.evidence_span.text)
     ]

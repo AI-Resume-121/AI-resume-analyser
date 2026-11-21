@@ -200,7 +200,7 @@ difficulty.
 | Blueprints | 15 (8 resumes, 7 job descriptions) |
 | Renderings | 30 (each blueprint × 2 models) |
 | Held-out templated | 30 |
-| **Test total** | **60**, all hand-verified |
+| **Test total** | **60** — pending hand verification |
 
 ### Guarantees enforced in code
 
@@ -255,65 +255,73 @@ Licences were checked **per model, not per family**: the same gateway serves
 Licence or the Mistral AI Non-Production Licence, and those are refused in code
 for both training and test rendering.
 
-### Rejection sampling biases the surviving test set
+### Rejection sampling and its measured effect
 
-A rendering is rejected unless every blueprint skill appears verbatim and its
-contact details are placeholders. Measured on the step-1 run (23 blueprints
-rendered to obtain 15 complete pairs; per-attempt log in
-`data/instruct/raw/paired_test_rejections.json`):
+A rendering is rejected unless every blueprint skill appears, its employment
+facts match the blueprint, and its contact details are placeholders. Measured
+on the final run (16 blueprints rendered to obtain 15 complete pairs;
+per-attempt log in `data/instruct/raw/paired_test_rejections.json`):
 
 | | Blueprints rendered | Complete pairs | Yield |
 |---|---|---|---|
-| Resumes | 12 | 11 | 92% |
-| Job descriptions | 11 | 4 | 36% |
-| **All** | **23** | **15** | **65%** |
+| Resumes | 9 | 8 | 89% |
+| Job descriptions | 7 | 7 | 100% |
+| **All** | **16** | **15** | **94%** |
 
 | Renderer | Rejected attempts | Final failures |
 |---|---|---|
 | DeepSeek (teacher) | 0 | 0 |
-| Mistral (second renderer) | 32 (26 omissions, 6 placeholder violations) | 8 |
+| Mistral (second renderer) | 13 (4 omissions, 7 fact, 3 placeholder) | 1 |
 
-Skills the second renderer most often omitted, counted over every rejected
-attempt including ones later fixed by a retry:
+### Correction: the earlier "implicit skill" bias was our bug
+
+An earlier version of this document reported that the second renderer
+systematically omitted abstract and conceptual skills - "time series
+analysis", "teamwork", "data structures" - and concluded that surviving test
+examples under-represent exactly the skills a real extractor finds hardest.
+
+**That conclusion was wrong, and the cause was our own code.** The span locator
+matched case-sensitively, so a skill written mid-sentence in lowercase
+("experience with time series analysis") was recorded as an omission. Of 24
+recorded first-attempt omissions, **22 were the skill present in a different
+case** and 1 differed only in hyphenation; just 2 were genuine absences. The
+apparent pattern was an artefact: named tools such as `MongoDB` and `Keras`
+keep their capitals in running prose, while concepts do not.
+
+It also explains the task gap. Job descriptions mention skills mid-sentence,
+resumes list them in a skills block with original casing, which is why JD yield
+was 36% against 92% - not because job descriptions are harder to render.
+
+After fixing the locator (`app/skills/evidence.py`: case-insensitive for quotes
+of three or more characters, hyphen-tolerant, word-bounded), the same
+blueprints yield **94%** overall and **100%** on job descriptions, and the
+remaining omissions across the whole run are **4**:
 
 | Skill | Times omitted |
 |---|---|
-| Time series analysis | 5 |
-| Data structures | 4 |
-| Test driven development | 4 |
-| Data warehousing | 3 |
-| Teamwork, Object oriented programming, Neo4j, System design, Internet of things, Functional programming | 2 each |
+| Natural language processing | 1 |
+| GCP | 1 |
+| Debugging | 1 |
+| Query optimisation | 1 |
 
-**This is not a neutral filter.** Surviving test examples over-represent skills
-the second renderer mentions reliably, and under-represent skills it tends to
-leave implicit - which in the dry run were the abstract and non-technical ones
-(`Teamwork`) and the broad method names (`Time series analysis`). Precisely the
-skills a real extractor finds hardest.
+Four omissions over 32 renderings show no pattern worth claiming, and no
+conclusion is drawn from them.
 
-Nine of the ten most-omitted skills are methods or concepts rather than named
-tools; Neo4j is the only product. The consequence is that the free-form test
-half is **easier than an unfiltered sample would be**, and the paired gap is
-measured on the subset both renderers could express.
+**Rejection sampling still biases the surviving set**, but by a smaller and
+differently-shaped amount than previously claimed. A rendering is accepted only
+if the second renderer could express every blueprint skill, so the free-form
+test half remains marginally easier than an unfiltered sample. With 4 omissions
+in 32 renderings that effect is now small, and the per-attempt log is kept so it
+can be re-measured rather than assumed.
 
-A second, separate bias: **job descriptions survive far less often** (36% vs
-92%), so the free-form test half holds 11 resume pairs and only 4 JD pairs. Any
-free-form JD-specific figure (must-have/nice-to-have accuracy in particular)
-rests on 8 documents. This is recorded as a limitation; the held-out templated half of
-the test split is not rejection-sampled and acts as the control.
+The held-out templated half of the test split is not rejection-sampled at all
+and acts as the control.
 
-Mitigations, in the order applied: skill counts per blueprint are **not**
-reduced (shorter lists would make the test easier still and would
-under-represent exactly these implicit skills); failed renderings get up to two
-further attempts naming the specific omissions; and blueprints are
-over-generated so 15 pairs survive. The per-blueprint rejection log is kept so
-the bias can be quantified rather than merely acknowledged.
+Skill counts per blueprint were deliberately **not** reduced. Shortening them
+would have made the test easier and would have hidden the locator bug behind a
+plausible-sounding explanation.
 
-One rejection cause was our own fault, not the model's: the generator demanded
-the surface form `"C plus plus"` verbatim and the model wrote `C++`, which is
-what a resume actually says. Aliases are now split into natural spellings
-(matched and generated) and awkward ones (matched only).
-
-### Rendering fidelity beyond skills (open issue)
+### Rendering fidelity beyond skills (resolved)
 
 The renderer validator checks skills and contact details, not employment dates
 or degrees. A post-hoc check of all 30 renderings found **5 Mistral renderings
@@ -325,10 +333,33 @@ are unaffected. The heuristic check also flagged four renderings that turned out
 consistent on reading (spelled-out numbers, "bachelor's degree", "Present"
 matching the current year).
 
-The paired comparison is scored on skills, whose gold is identical across each
-pair and verified present, so it is not invalidated. Resolution is pending a
-decision: re-render the affected documents with a fact-naming retry, or correct
-their `experience_years` to what each document states during hand verification.
+**Resolved.** `data/gen/fact_checks.py` now checks, for every rendering, that
+each blueprint role appears with its exact start and end years, that no role is
+open-ended, that no extra employment range appears, and that a job description
+states its required years. Validated against the 30 earlier renderings it
+flagged 8 documents, two of which a hand review had passed (one merged two
+roles while keeping every year visible; one used "Present"). On the re-rendered
+corpus there are **zero fact violations**, and every resume's gold
+`experience_years` equals its blueprint's summed employment ranges.
+
+### Limitation: no generated resume has open-ended employment dates
+
+The fact check rejects "Present", "Current" and similar, because an open-ended
+range makes the gold `experience_years` depend on the date the label is read
+rather than on the document. The cost is a real loss of realism: a large share
+of genuine resumes describe a current role as ongoing, and this corpus contains
+none.
+
+An extractor trained and evaluated only on closed ranges may therefore handle
+"2023 - Present" worse than these numbers suggest, and the gap will not show up
+anywhere in the current evaluation.
+
+**Proposed future work:** a small open-ended subset carrying a fixed as-of date
+in the dataset - e.g. `as_of: 2026-11-22` per example, with `experience_years`
+computed against it. The as-of date keeps the label stable and auditable while
+keeping the surface form realistic. Such a subset would be reported as its own
+column rather than pooled, since its labels rest on a convention the other
+examples do not need.
 
 ### Contact details in generated documents
 
@@ -343,7 +374,8 @@ contact details is also fine.
 Enforced in three places, because a prompt is a request and not a guarantee:
 the renderer is told the rules, a rendering that breaks them is rejected and
 retried, and `tests/test_placeholders.py` scans every committed corpus so a
-violation fails the build. That test immediately caught a dry-run document
+violation fails the build. The same rules apply to the free-written training
+generator. That test immediately caught a dry-run document
 containing `555-105-0928`, which also exposed a gap in the PII scrubber: it did
 not match NANP `3-3-4` numbers at all.
 
@@ -452,6 +484,26 @@ documents, against 60 for synthetic.
 
 Labelling files live in `data/external/djinni/labeling/` (gitignored): labels
 quote real CV text, so they are not committed either.
+
+### One matching rule, shared by the dataset and the metric
+
+Whether an evidence quote occurs in a document is decided in exactly one place,
+`app/skills/evidence.py`, by the dataset locator and by the hallucinated-skill
+metric alike: case-insensitive for quotes of three or more characters or any
+quote containing a symbol, tolerant of whitespace and hyphen differences, and
+bounded by non-alphanumerics so `C` cannot match inside `Collaborated`.
+
+They must agree. A stricter metric would score a span the dataset had accepted
+as a hallucination, so the hallucinated-skill rate would partly measure a
+disagreement between two of our own functions; a laxer one would let fabricated
+evidence pass. `tests/test_evidence_matching.py` runs the same case table
+through both.
+
+Short, purely alphanumeric skills (`C`, `R`, `Go`) remain case-sensitive, since
+case-insensitive `r` would match almost anything. The residual risk is that the
+right single letter in an unrelated word still matches, which no rule fixes
+without context, so the review export flags every test example containing such
+a skill (`CHECK_SHORT_SKILL_SPANS`) for human checking.
 
 ### Gold skill IDs are re-resolved, not stored as truth
 
