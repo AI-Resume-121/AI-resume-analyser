@@ -451,21 +451,3 @@ def test_split_integrity_check_catches_a_broken_pair(blueprint) -> None:
                                _render(blueprint, style="prose"))
     with pytest.raises(ValueError, match="split across"):
         _assert_pairs_intact({"train": [first], "test": [second]})
-
-
-def test_spend_tracker_stops_before_exceeding_cap() -> None:
-    from data.gen.generate_paired import BudgetExceeded, SpendTracker
-
-    tracker = SpendTracker(max_usd=0.01, price_per_mtok=2.00)
-    tracker.record(2000, 3000)          # 5k tokens = $0.01
-    with pytest.raises(BudgetExceeded, match="stopping"):
-        tracker.check_room_for_another()
-
-
-def test_spend_tracker_allows_calls_within_cap() -> None:
-    from data.gen.generate_paired import SpendTracker
-
-    tracker = SpendTracker(max_usd=1.00, price_per_mtok=2.00)
-    tracker.record(300, 700)
-    tracker.check_room_for_another()
-    assert tracker.spent_usd == pytest.approx(0.002)

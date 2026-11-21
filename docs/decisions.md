@@ -167,3 +167,50 @@ every call and stops as soon as one more average call would breach
 which overestimates - the safe direction for a cap. The default price is
 deliberately pessimistic, because a cap computed from a too-low price does not
 cap. A pricing mistake therefore costs one call, not the budget.
+
+## D16. Spend is capped on a cumulative ledger, in INR
+
+The API balance is a small prepaid amount (INR 132.85), with a self-imposed
+ceiling of INR 50 for the whole project. A per-run cap would not enforce that:
+re-running a script after a crash, or running it twice with different
+arguments, would each start counting from zero.
+
+So every call is appended to `data/private/spend_ledger.json` (gitignored) and
+the limit is checked against the running total. Five choices, all biased toward
+underspending:
+
+- **Decimal, rounded up.** Costs are never floats and always round up, so the
+  ledger can only overstate what was spent.
+- **Worst case before, actual after.** The stop rule prices the next call at
+  its maximum possible size (prompt plus the entire output budget), because the
+  real size is unknown until the response arrives. An average-sized projection
+  can be beaten by one verbose response on the final call.
+- **A deliberately high exchange rate.** USD prices convert at 100 INR/USD.
+  A *higher* assumed rate yields a *lower* USD allowance, so a rate error
+  cannot overspend. The real market rate is lower.
+- **Unknown overheads are charged anyway.** INR 0.02 per call covers any
+  gateway minimum or markup we cannot see. Defaulting to zero would be the one
+  assumption capable of breaching the cap.
+- **Corruption raises, never resets.** An unreadable ledger aborts the run.
+  Treating it as empty would restart the cumulative count.
+
+Missing usage data is charged at the full output budget: a gateway that reports
+no token counts is not assumed to be free. Cached responses are not charged,
+because they cost nothing.
+
+`scripts/spend_plan.py` costs the whole plan before any call, under both the
+pessimistic default and any gateway-reported price, and proposes a reduced
+training count if the plan does not fit.
+
+## D17. If the budget binds, training examples shrink and the paired test set does not
+
+At the pessimistic price the full plan (10 dry-run + 30 paired + 150 training
+calls) costs ~INR 78, above the INR 50 cap. The reduction comes entirely from
+the training examples: 80 instead of 150 brings it to ~INR 46.
+
+Training data degrades a fine-tune *gradually* - fewer examples means a weaker
+adapter, which is a measurable result and an honest one. Cutting the paired test
+renderings instead would damage the evaluation itself: 15 pairs is already the
+minimum for a paired comparison, and below that the teacher-style gap could not
+be estimated at all. A weaker model that is measured correctly is worth more
+than a stronger model measured badly.

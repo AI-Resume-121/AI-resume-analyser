@@ -1,0 +1,229 @@
+"""Tests for the cumulative INR spend cap.
+
+The cap guards real money against a limited prepaid balance, so these tests
+cover the ways a cap usually fails: resetting on restart, rounding down,
+treating missing data as free, and being beaten by the last call.
+"""
+
+from __future__ import annotations
+
+import json
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+
+from data.gen.spend_ledger import (
+    PESSIMISTIC_INR_PER_MTOK,
+    BudgetExceeded,
+    ModelPrice,
+    SpendLedger,
+)
+
+
+@pytest.fixture
+def ledger_path(tmp_path: Path) -> Path:
+    return tmp_path / "spend_ledger.json"
+
+
+@pytest.fixture
+def ledger(ledger_path: Path) -> SpendLedger:
+    return SpendLedger(path=ledger_path, cap_inr=Decimal("50"))
+
+
+def _price(inr_per_mtok: str = "200") -> ModelPrice:
+    return ModelPrice.from_inr_per_mtok(Decimal(inr_per_mtok), Decimal(inr_per_mtok))
+
+
+# --- Pricing ---------------------------------------------------------------
+
+
+def test_usd_converts_at_the_conservative_rate() -> None:
+    price = ModelPrice.from_usd_per_mtok(Decimal("0.15"), Decimal("0.60"))
+    assert price.prompt_inr_per_mtok == Decimal("15.00")
+    assert price.completion_inr_per_mtok == Decimal("60.00")
+    assert price.basis == "gateway_usd"
+
+
+def test_higher_assumed_rate_gives_a_smaller_usd_allowance() -> None:
+    """A high INR/USD rate must make the effective USD budget smaller, not
+    larger - that is what makes an exchange-rate error safe."""
+    cheap = ModelPrice.from_usd_per_mtok(
+        Decimal("1"), Decimal("1"), usd_to_inr=Decimal("80")
+    )
+    conservative = ModelPrice.from_usd_per_mtok(
+        Decimal("1"), Decimal("1"), usd_to_inr=Decimal("100")
+    )
+    assert conservative.cost_inr(1000, 1000) > cheap.cost_inr(1000, 1000)
+
+
+def test_pessimistic_default_is_used_when_no_price_is_known() -> None:
+    price = ModelPrice.pessimistic()
+    assert price.basis == "pessimistic_default"
+    assert price.prompt_inr_per_mtok == PESSIMISTIC_INR_PER_MTOK
+
+
+def test_inr_prices_are_not_converted() -> None:
+    price = ModelPrice.from_inr_per_mtok(Decimal("15"), Decimal("60"))
+    assert price.basis == "gateway_inr"
+    assert price.usd_to_inr is None
+
+
+def test_cost_is_rounded_up() -> None:
+    # 1 token at 200 INR/Mtok = 0.0002 INR, below the 0.0001 quantum boundary
+    # only if rounded down. Rounding up keeps the ledger from understating.
+    price = _price()
+    assert price.cost_inr(1, 0, overhead_inr=Decimal("0")) == Decimal("0.0002")
+    assert price.cost_inr(0, 1, overhead_inr=Decimal("0")) == Decimal("0.0002")
+
+
+def test_per_call_overhead_is_charged() -> None:
+    price = _price()
+    with_overhead = price.cost_inr(100, 100, overhead_inr=Decimal("0.02"))
+    without = price.cost_inr(100, 100, overhead_inr=Decimal("0"))
+    assert with_overhead - without == Decimal("0.02")
+
+
+def test_price_describe_names_unit_and_basis() -> None:
+    assert "gateway_usd" in ModelPrice.from_usd_per_mtok(
+        Decimal("1"), Decimal("2")
+    ).describe()
+    assert "100 INR/USD" in ModelPrice.from_usd_per_mtok(
+        Decimal("1"), Decimal("2")
+    ).describe()
+
+
+# --- Cumulative accounting -------------------------------------------------
+
+
+def test_spend_accumulates_across_calls(ledger: SpendLedger) -> None:
+    price = _price()
+    for _ in range(3):
+        ledger.record(
+            script="t", model="m", price=price,
+            prompt_tokens=1000, completion_tokens=1000, max_output_tokens=2048,
+        )
+    assert len(ledger.entries) == 3
+    # Per call: 2000 tokens at 200 INR/Mtok = 0.40, plus 0.02 overhead = 0.42.
+    assert Decimal(ledger.entries[0]["cost_inr"]) == Decimal("0.4200")
+    assert ledger.total_inr == Decimal("1.2600")
+
+
+def test_total_survives_a_restart(ledger_path: Path) -> None:
+    """The cap is cumulative: a fresh process must not restart the count."""
+    first = SpendLedger(path=ledger_path, cap_inr=Decimal("50"))
+    first.record(
+        script="t", model="m", price=_price(),
+        prompt_tokens=100_000, completion_tokens=100_000, max_output_tokens=2048,
+    )
+    spent = first.total_inr
+    assert spent > 0
+
+    second = SpendLedger(path=ledger_path, cap_inr=Decimal("50"))
+    assert second.total_inr == spent
+    assert len(second.entries) == 1
+
+
+def test_remaining_never_goes_negative(ledger_path: Path) -> None:
+    small = SpendLedger(path=ledger_path, cap_inr=Decimal("0.01"))
+    small.record(
+        script="t", model="m", price=_price(),
+        prompt_tokens=1_000_000, completion_tokens=0, max_output_tokens=2048,
+    )
+    assert small.remaining_inr == Decimal(0)
+
+
+def test_ledger_is_written_immediately(ledger: SpendLedger, ledger_path: Path) -> None:
+    # An interrupted run must leave an accurate total, not an understated one.
+    ledger.record(
+        script="t", model="m", price=_price(),
+        prompt_tokens=10, completion_tokens=10, max_output_tokens=2048,
+    )
+    payload = json.loads(ledger_path.read_text(encoding="utf-8"))
+    assert payload["currency"] == "INR"
+    assert Decimal(payload["total_inr"]) == ledger.total_inr
+
+
+def test_corrupt_ledger_raises_rather_than_resetting(ledger_path: Path) -> None:
+    """Resetting to zero is the one failure mode that could overspend."""
+    ledger_path.write_text("{not json", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="unreadable"):
+        SpendLedger(path=ledger_path)
+
+
+def test_missing_usage_is_charged_at_the_full_output_budget(ledger: SpendLedger) -> None:
+    """A gateway that reports no usage must not be assumed free."""
+    ledger.record(
+        script="t", model="m", price=_price(),
+        prompt_tokens=None, completion_tokens=None, max_output_tokens=2048,
+    )
+    charged = Decimal(ledger.entries[0]["completion_tokens"])
+    assert charged == 2048
+    assert ledger.entries[0]["usage_reported"] is False
+
+
+# --- The stop rule ---------------------------------------------------------
+
+
+def test_call_is_blocked_before_the_cap_is_breached(ledger_path: Path) -> None:
+    ledger = SpendLedger(path=ledger_path, cap_inr=Decimal("1"))
+    price = _price()
+    with pytest.raises(BudgetExceeded, match="stopping before this call"):
+        # 320 + 1600 tokens at 200 INR/Mtok = 0.384 + overhead, which fits once
+        # but not after the ledger is nearly full.
+        for _ in range(100):
+            ledger.assert_room_for(price, max_prompt_tokens=320, max_output_tokens=1600)
+            ledger.record(
+                script="t", model="m", price=price,
+                prompt_tokens=320, completion_tokens=1600, max_output_tokens=1600,
+            )
+    assert ledger.total_inr <= Decimal("1")
+
+
+def test_stop_rule_uses_worst_case_not_average(ledger_path: Path) -> None:
+    """An average-sized projection can be beaten by one verbose response."""
+    ledger = SpendLedger(path=ledger_path, cap_inr=Decimal("0.5"))
+    price = _price()
+    # Several cheap calls, then a projection at the full output budget.
+    for _ in range(3):
+        ledger.record(
+            script="t", model="m", price=price,
+            prompt_tokens=10, completion_tokens=10, max_output_tokens=1600,
+        )
+    assert ledger.total_inr < Decimal("0.1")
+    # Average so far is tiny, but the worst case is 0.384 + 0.02; three of those
+    # would breach 0.5, so the fourth must be refused.
+    ledger.assert_room_for(price, max_prompt_tokens=320, max_output_tokens=1600)
+    for _ in range(2):
+        ledger.record(
+            script="t", model="m", price=price,
+            prompt_tokens=320, completion_tokens=1600, max_output_tokens=1600,
+        )
+    with pytest.raises(BudgetExceeded):
+        ledger.assert_room_for(price, max_prompt_tokens=320, max_output_tokens=1600)
+
+
+def test_an_exhausted_ledger_blocks_every_further_call(ledger_path: Path) -> None:
+    ledger = SpendLedger(path=ledger_path, cap_inr=Decimal("0.001"))
+    with pytest.raises(BudgetExceeded):
+        ledger.assert_room_for(_price(), max_prompt_tokens=320, max_output_tokens=1600)
+
+
+def test_cheaper_price_allows_more_calls(ledger_path: Path) -> None:
+    def calls_possible(inr_per_mtok: str) -> int:
+        path = ledger_path.with_name(f"l{inr_per_mtok}.json")
+        ledger = SpendLedger(path=path, cap_inr=Decimal("10"))
+        price = _price(inr_per_mtok)
+        count = 0
+        while True:
+            try:
+                ledger.assert_room_for(price, max_prompt_tokens=320, max_output_tokens=1600)
+            except BudgetExceeded:
+                return count
+            ledger.record(
+                script="t", model="m", price=price,
+                prompt_tokens=320, completion_tokens=1600, max_output_tokens=1600,
+            )
+            count += 1
+
+    assert calls_possible("15") > calls_possible("200")

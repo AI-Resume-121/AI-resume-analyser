@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Final
 
@@ -54,8 +55,22 @@ from data.gen.instruct_schema import (
 )
 from data.gen.skill_pool import build_skill_pool
 from data.gen.spans import SpanNotFound, locate_span
+from data.gen.spend_ledger import (
+    DEFAULT_CAP_INR,
+    DEFAULT_PER_CALL_OVERHEAD_INR,
+    DEFAULT_USD_TO_INR,
+    BudgetExceeded,
+    ModelPrice,
+    SpendLedger,
+)
 
 DEFAULT_OUT: Final[Path] = PROJECT_ROOT / "data" / "instruct" / "raw" / "freeform.jsonl"
+
+#: Output budget per call. The ledger charges the full budget as the worst
+#: case before each call, so this bounds the per-call cost.
+MAX_OUTPUT_TOKENS: Final[int] = 2048
+ESTIMATED_PROMPT_TOKENS: Final[int] = 400
+ESTIMATED_OUTPUT_TOKENS: Final[int] = 1800
 
 SYSTEM_PROMPT: Final[str] = (
     "You write realistic synthetic recruitment documents for an academic dataset. "
@@ -232,7 +247,8 @@ def build_prompt(rng: random.Random, *, is_job: bool, alias_examples: str) -> li
 
 
 def generate(
-    count: int, *, seed: int = 20260102, temperature: float = 0.95
+    count: int, *, seed: int = 20260102, temperature: float = 0.95,
+    ledger: SpendLedger, price: ModelPrice,
 ) -> tuple[list[InstructExample], list[str]]:
     """Generate ``count`` free-written examples.
 
@@ -255,8 +271,24 @@ def generate(
         alias_examples = ", ".join(rng.sample(alias_samples, k=min(4, len(alias_samples))))
         messages = build_prompt(rng, is_job=is_job, alias_examples=alias_examples)
 
+        ledger.assert_room_for(
+            price,
+            max_prompt_tokens=ESTIMATED_PROMPT_TOKENS,
+            max_output_tokens=MAX_OUTPUT_TOKENS,
+        )
         try:
-            result = client.chat(messages, temperature=temperature)
+            result = client.chat(
+                messages, temperature=temperature, max_tokens=MAX_OUTPUT_TOKENS
+            )
+            if not result.cached:
+                ledger.record(
+                    script="generate_freeform",
+                    model=result.served_model,
+                    price=price,
+                    prompt_tokens=result.prompt_tokens,
+                    completion_tokens=result.completion_tokens,
+                    max_output_tokens=MAX_OUTPUT_TOKENS,
+                )
             payload = extract_json_block(result.text)
             if not isinstance(payload, dict):
                 raise RejectedExample("response JSON is not an object")
@@ -322,6 +354,14 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=20260102)
     parser.add_argument("--temperature", type=float, default=0.95)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--cap-inr", type=Decimal, default=DEFAULT_CAP_INR,
+                        help="Cumulative cap across ALL runs, not per run.")
+    parser.add_argument("--overhead-inr", type=Decimal, default=DEFAULT_PER_CALL_OVERHEAD_INR)
+    parser.add_argument("--prompt-inr-per-mtok", type=Decimal, default=None)
+    parser.add_argument("--completion-inr-per-mtok", type=Decimal, default=None)
+    parser.add_argument("--prompt-usd-per-mtok", type=Decimal, default=None)
+    parser.add_argument("--completion-usd-per-mtok", type=Decimal, default=None)
+    parser.add_argument("--usd-to-inr", type=Decimal, default=DEFAULT_USD_TO_INR)
     parser.add_argument(
         "--dry-run",
         action="store_true",
@@ -337,9 +377,32 @@ def main() -> None:
             print(json.dumps(messages, indent=2)[:4000])
         return
 
-    examples, rejections = generate(
-        args.count, seed=args.seed, temperature=args.temperature
-    )
+    if args.prompt_inr_per_mtok is not None and args.completion_inr_per_mtok is not None:
+        price = ModelPrice.from_inr_per_mtok(
+            args.prompt_inr_per_mtok, args.completion_inr_per_mtok
+        )
+    elif args.prompt_usd_per_mtok is not None and args.completion_usd_per_mtok is not None:
+        price = ModelPrice.from_usd_per_mtok(
+            args.prompt_usd_per_mtok, args.completion_usd_per_mtok,
+            usd_to_inr=args.usd_to_inr,
+        )
+    else:
+        price = ModelPrice.pessimistic()
+
+    ledger = SpendLedger(cap_inr=args.cap_inr, per_call_overhead_inr=args.overhead_inr)
+    print(f"price  : {price.describe()}")
+    print(f"{ledger.summary()}")
+    print()
+
+    try:
+        examples, rejections = generate(
+            args.count, seed=args.seed, temperature=args.temperature,
+            ledger=ledger, price=price,
+        )
+    except BudgetExceeded as exc:
+        print(f"BUDGET STOP: {exc}")
+        print(f"{ledger.summary()}")
+        raise SystemExit(1) from exc
 
     for example in examples:
         if not example.spans_are_consistent():
@@ -347,6 +410,7 @@ def main() -> None:
 
     written = write_jsonl(examples, args.out)
     print(f"wrote {written} examples to {args.out}")
+    print(f"{ledger.summary()}")
     print(f"rejected {len(rejections)} of {args.count} "
           f"({len(rejections) / max(args.count, 1):.0%} rejection rate)")
     for reason in rejections[:10]:

@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
 from typing import Final
 
@@ -58,66 +58,22 @@ from data.gen.instruct_schema import (
 )
 from data.gen.skill_pool import build_skill_pool
 from data.gen.spans import SpanNotFound, locate_span
+from data.gen.spend_ledger import (
+    DEFAULT_CAP_INR,
+    DEFAULT_PER_CALL_OVERHEAD_INR,
+    DEFAULT_USD_TO_INR,
+    BudgetExceeded,
+    ModelPrice,
+    SpendLedger,
+)
 
 DEFAULT_OUT: Final[Path] = PROJECT_ROOT / "data" / "instruct" / "raw" / "paired_test.jsonl"
 
-#: Fallback price per million tokens when the gateway reports none, USD.
-#: Deliberately pessimistic: a cap computed from a too-low price would not cap.
-#: Verify against your dashboard; --price-per-mtok overrides it.
-FALLBACK_PRICE_PER_MTOK: Final[float] = 2.00
-
-#: Assumed tokens per rendering when estimating before any call.
+#: Assumed tokens per rendering when estimating before any call. Output is
+#: capped by MAX_OUTPUT_TOKENS, which is what the ledger charges worst-case.
 ESTIMATED_PROMPT_TOKENS: Final[int] = 320
 ESTIMATED_OUTPUT_TOKENS: Final[int] = 700
-
-
-class BudgetExceeded(RuntimeError):
-    """Raised when continuing would exceed the spend cap."""
-
-
-@dataclass
-class SpendTracker:
-    """Tracks token usage against a hard USD cap."""
-
-    max_usd: float
-    price_per_mtok: float
-    prompt_tokens: int = 0
-    completion_tokens: int = 0
-    calls: int = 0
-
-    @property
-    def total_tokens(self) -> int:
-        return self.prompt_tokens + self.completion_tokens
-
-    @property
-    def spent_usd(self) -> float:
-        """Cost so far. Input and output are billed differently in reality;
-        this applies one rate to both, which overestimates - the safe direction
-        for a cap."""
-        return self.total_tokens / 1_000_000 * self.price_per_mtok
-
-    def record(self, prompt: int | None, completion: int | None) -> None:
-        self.calls += 1
-        self.prompt_tokens += prompt or 0
-        self.completion_tokens += completion or 0
-
-    def check_room_for_another(self) -> None:
-        """Raise if one more average-sized call could breach the cap."""
-        if self.calls == 0:
-            return
-        projected = self.spent_usd + (self.total_tokens / self.calls) / 1_000_000 * self.price_per_mtok
-        if projected > self.max_usd:
-            raise BudgetExceeded(
-                f"stopping: spent ${self.spent_usd:.4f} of ${self.max_usd:.2f} cap "
-                f"after {self.calls} call(s); one more would project ${projected:.4f}"
-            )
-
-    def summary(self) -> str:
-        return (
-            f"{self.calls} call(s), {self.prompt_tokens:,} prompt + "
-            f"{self.completion_tokens:,} completion tokens, "
-            f"~${self.spent_usd:.4f} of ${self.max_usd:.2f} cap"
-        )
+MAX_OUTPUT_TOKENS: Final[int] = 1600
 
 
 class RenderRejected(ValueError):
@@ -225,13 +181,36 @@ def build_example(
     )
 
 
-def estimate_cost(renderings: int, price_per_mtok: float) -> str:
-    """Pre-run cost estimate from assumed token counts."""
-    tokens = renderings * (ESTIMATED_PROMPT_TOKENS + ESTIMATED_OUTPUT_TOKENS)
-    usd = tokens / 1_000_000 * price_per_mtok
+def build_price(args: argparse.Namespace) -> ModelPrice:
+    """Resolve the price to charge, preferring gateway-reported figures.
+
+    Falls back to the pessimistic default rather than to zero: an unknown price
+    must not be treated as free, or the cap stops capping.
+    """
+    if args.prompt_inr_per_mtok is not None and args.completion_inr_per_mtok is not None:
+        return ModelPrice.from_inr_per_mtok(
+            args.prompt_inr_per_mtok, args.completion_inr_per_mtok
+        )
+    if args.prompt_usd_per_mtok is not None and args.completion_usd_per_mtok is not None:
+        return ModelPrice.from_usd_per_mtok(
+            args.prompt_usd_per_mtok, args.completion_usd_per_mtok,
+            usd_to_inr=args.usd_to_inr,
+        )
+    return ModelPrice.pessimistic()
+
+
+def estimate_inr(renderings: int, price: ModelPrice, overhead: Decimal) -> str:
+    """Pre-run cost estimate from assumed token counts, in INR."""
+    per_call = price.cost_inr(
+        ESTIMATED_PROMPT_TOKENS, ESTIMATED_OUTPUT_TOKENS, overhead_inr=overhead
+    )
+    worst = price.cost_inr(
+        ESTIMATED_PROMPT_TOKENS, MAX_OUTPUT_TOKENS, overhead_inr=overhead
+    )
     return (
-        f"{renderings} rendering(s) x ~{ESTIMATED_PROMPT_TOKENS + ESTIMATED_OUTPUT_TOKENS} "
-        f"tokens = ~{tokens:,} tokens -> ~${usd:.4f} at ${price_per_mtok:.2f}/Mtok"
+        f"{renderings} rendering(s): expected INR {per_call * renderings:.4f}, "
+        f"worst case INR {worst * renderings:.4f} "
+        f"(expected {ESTIMATED_OUTPUT_TOKENS} output tokens, cap {MAX_OUTPUT_TOKENS})"
     )
 
 
@@ -241,9 +220,15 @@ def generate(
     *,
     seed: int,
     temperature: float,
-    tracker: SpendTracker,
+    ledger: SpendLedger,
+    price: ModelPrice,
 ) -> tuple[list[InstructExample], list[str]]:
-    """Render every blueprint with every model, keeping only complete pairs."""
+    """Render every blueprint with every model, keeping only complete pairs.
+
+    The ledger is consulted before every call and written after every call, so
+    an interruption leaves an accurate cumulative total rather than an
+    understated one.
+    """
     pool = build_skill_pool(load_taxonomy(), load_alias_map())
     train_surfaces = pool.train_surface_forms
     blueprints = build_blueprints(blueprint_count, pool, seed=seed)
@@ -256,14 +241,31 @@ def generate(
         per_blueprint: list[InstructExample] = []
 
         for model in models:
-            tracker.check_room_for_another()
+            # Raises BudgetExceeded, which propagates: a partial pair is better
+            # than a breached cap, and the caller keeps what completed.
+            ledger.assert_room_for(
+                price,
+                max_prompt_tokens=ESTIMATED_PROMPT_TOKENS,
+                max_output_tokens=MAX_OUTPUT_TOKENS,
+            )
             client = GatewayClient(GatewaySettings(model=model))
             try:
-                result = client.chat(messages, temperature=temperature, max_tokens=1600)
+                result = client.chat(
+                    messages, temperature=temperature, max_tokens=MAX_OUTPUT_TOKENS
+                )
             except Exception as exc:
                 notes.append(f"{blueprint.blueprint_id} [{model}]: call failed: {exc}")
                 break
-            tracker.record(result.prompt_tokens, result.completion_tokens)
+            # Cached replies cost nothing, so they are not charged.
+            if not result.cached:
+                ledger.record(
+                    script="generate_paired",
+                    model=result.served_model,
+                    price=price,
+                    prompt_tokens=result.prompt_tokens,
+                    completion_tokens=result.completion_tokens,
+                    max_output_tokens=MAX_OUTPUT_TOKENS,
+                )
 
             document = normalize_text(result.text)
             try:
@@ -304,25 +306,35 @@ def main() -> int:
     parser.add_argument("--models", default="", help="Comma-separated gateway model IDs.")
     parser.add_argument("--seed", type=int, default=20260110)
     parser.add_argument("--temperature", type=float, default=0.9)
-    parser.add_argument("--max-spend-usd", type=float, default=0.50)
-    parser.add_argument("--price-per-mtok", type=float, default=FALLBACK_PRICE_PER_MTOK)
+    parser.add_argument("--cap-inr", type=Decimal, default=DEFAULT_CAP_INR,
+                        help="Cumulative cap across ALL runs, not per run.")
+    parser.add_argument("--overhead-inr", type=Decimal, default=DEFAULT_PER_CALL_OVERHEAD_INR)
+    parser.add_argument("--prompt-inr-per-mtok", type=Decimal, default=None)
+    parser.add_argument("--completion-inr-per-mtok", type=Decimal, default=None)
+    parser.add_argument("--prompt-usd-per-mtok", type=Decimal, default=None)
+    parser.add_argument("--completion-usd-per-mtok", type=Decimal, default=None)
+    parser.add_argument("--usd-to-inr", type=Decimal, default=DEFAULT_USD_TO_INR)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    parser.add_argument("--dry-run", action="store_true", help="Estimate and show prompts; no API call.")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="Show prompts and the estimate; makes no API call.")
     args = parser.parse_args()
 
     models = [m.strip() for m in args.models.split(",") if m.strip()]
+    price = build_price(args)
+    ledger = SpendLedger(cap_inr=args.cap_inr, per_call_overhead_inr=args.overhead_inr)
 
     if args.dry_run:
         pool = build_skill_pool(load_taxonomy(), load_alias_map())
         blueprints = build_blueprints(args.blueprints, pool, seed=args.seed)
         renderings = args.blueprints * max(len(models), 2)
-        print(f"blueprints      : {len(blueprints)} "
+        print(f"blueprints   : {len(blueprints)} "
               f"({sum(1 for b in blueprints if not b.is_job)} resumes, "
               f"{sum(1 for b in blueprints if b.is_job)} jobs)")
-        print(f"models          : {models or '(none given; assuming 2)'}")
-        print(f"renderings       : {renderings}")
-        print(f"cost estimate    : {estimate_cost(renderings, args.price_per_mtok)}")
-        print(f"spend cap        : ${args.max_spend_usd:.2f}")
+        print(f"models       : {models or '(none given; assuming 2)'}")
+        print(f"renderings   : {renderings}")
+        print(f"price        : {price.describe()}")
+        print(f"estimate     : {estimate_inr(renderings, price, args.overhead_inr)}")
+        print(f"{ledger.summary()}")
         print()
         print("=" * 72)
         print(render_prompt(blueprints[0])[1]["content"])
@@ -335,18 +347,22 @@ def main() -> int:
               "(discover them with: python scripts/list_models.py)", file=sys.stderr)
         return 2
 
-    print(f"pre-run estimate: {estimate_cost(args.blueprints * len(models), args.price_per_mtok)}")
-    print(f"spend cap       : ${args.max_spend_usd:.2f}")
+    print(f"price    : {price.describe()}")
+    print(f"estimate : {estimate_inr(args.blueprints * len(models), price, args.overhead_inr)}")
+    print(f"{ledger.summary()}")
     print()
 
-    tracker = SpendTracker(max_usd=args.max_spend_usd, price_per_mtok=args.price_per_mtok)
+    budget_stop: str | None = None
     try:
         examples, notes = generate(
             args.blueprints, models, seed=args.seed,
-            temperature=args.temperature, tracker=tracker,
+            temperature=args.temperature, ledger=ledger, price=price,
         )
     except BudgetExceeded as exc:
-        print(f"BUDGET: {exc}", file=sys.stderr)
+        # Not a failure: the cap did its job. Whatever completed is still on
+        # disk via the ledger, and nothing partial is written to the dataset.
+        print(f"BUDGET STOP: {exc}", file=sys.stderr)
+        print(f"{ledger.summary()}", file=sys.stderr)
         return 1
 
     for example in examples:
@@ -358,14 +374,16 @@ def main() -> int:
     pairs = len({e.tags.blueprint_id for e in examples})
 
     print(f"wrote {written} document(s) in {pairs} complete pair(s) -> {args.out}")
-    print(f"spend: {tracker.summary()}")
+    print(f"{ledger.summary()}")
     by_model: dict[str, int] = {}
     for example in examples:
-        key = example.provenance.generator.requested_model
-        by_model[key] = by_model.get(key, 0) + 1
+        by_model[example.provenance.generator.requested_model] = (
+            by_model.get(example.provenance.generator.requested_model, 0) + 1
+        )
     print(f"by model: {by_model}")
     if notes:
-        print(f"\n{len(notes)} rejection(s)/note(s):")
+        print()
+        print(f"{len(notes)} rejection(s)/note(s):")
         for note in notes[:15]:
             print(f"  - {note}")
     return 0
