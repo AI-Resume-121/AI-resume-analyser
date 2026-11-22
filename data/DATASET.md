@@ -393,6 +393,53 @@ non-LLM-authored text in the evaluation and are the check on this.
 
 ---
 
+## 4b. Free-written training batch (160 examples)
+
+| | |
+|---|---|
+| Examples | 160 — 80 resumes, 80 job descriptions |
+| Teacher | `deepseek/deepseek-v4.1-flash-1017`, served as `deepseek-ai/DeepSeek-V4.1-Flash-1017`, 2026-11-21 |
+| Label source | `model_prefilled` — the teacher labels its own documents |
+| Skill mentions | 2,259; median 13 per document, range 5–33 |
+| Document length | median 1,567 characters, range 969–3,012 |
+| `experience_years` | 16 of 160 set to `None` because the document did not support the model's figure |
+| `canonical_id` unresolved | 14% of mentions, against the 176-concept development seed rather than ESCO |
+| Cost | INR 10.83 over three runs |
+
+Reached in three runs. The first produced 118; the second recovered 28 more at
+**zero cost** by re-validating cached responses after two bug fixes, which is
+what caching raw responses is for; a third extended the index range to clear
+150. 4 of 164 attempts were rejected outright (two bad model quotes, one
+lookalike domain, one null API response).
+
+### Measured quality, good and bad
+
+**Documents are genuinely distinct.** Mean pairwise 10-word shingle overlap
+across the 160 is **0.000**, with no pair above 3%. The corpus is not 160
+paraphrases of each other. (The templated corpus, being slot-filled, averages
+0.017 with a maximum of 29% — expected, and still no near-duplicates.)
+
+**Fictional names are heavily reused.** Only 25 distinct names across 80
+resumes, and one name accounts for 33 of them. This is cosmetic rather than
+harmful: names are never labels, the PII scrubber removes them before any
+document reaches the scorer or the embedder, and the similarity measurement
+above shows the documents themselves are diverse. It is recorded because it
+looks like a generation defect on first reading and is worth being able to
+answer.
+
+**About 1% of skill labels conflate two skills.** 4.2% of names contain a
+slash, comma or parenthesis, but most of those are single concepts that are
+genuinely written that way (`CI/CD` 33×, `GNU/Linux` 11×, `A/B testing`).
+The genuinely conflated ones are few — `JavaScript/TypeScript`,
+`Prometheus/Grafana`, `Dart/Flutter`, `Git/GitHub`, `Python (pandas)`, and one
+`AWS (EC2, S3, Lambda, EKS)`. Training on these teaches the student to emit
+compound names occasionally. Left as-is because these labels are
+`model_prefilled` training data, not ground truth: the test split is
+hand-verified separately, so the metric is unaffected. Worth splitting if a
+later error analysis shows the student reproducing the pattern.
+
+---
+
 ## 5. Djinni real-data corpora
 
 ```
