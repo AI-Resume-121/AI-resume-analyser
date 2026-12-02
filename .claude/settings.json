@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./data/private/**)",
+      "Read(./data/external/**)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}

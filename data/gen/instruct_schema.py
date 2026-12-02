@@ -96,6 +96,13 @@ class Provenance(BaseModel):
     #: ``app.llm.guards.assert_no_local_only`` enforces - a note in a document
     #: would not have stopped it.
     local_only: bool = False
+    #: Set by a person who has READ this document and judged it free of
+    #: identifying content. Only then may a local_only document be sent to a
+    #: hosted model. No automated step sets this: surrogate substitution
+    #: removed 88% of detectable identifiers on a 20-document sample and still
+    #: left at least one residual in every document, so a machine pass is not
+    #: evidence that a document is safe to send.
+    human_cleared: bool = False
 
 
 class ExampleTags(BaseModel):

@@ -270,3 +270,37 @@ corpus is treated as containing real personal information:
 
 It is reported as its own evaluation column and never merged into the frozen
 60-example test split.
+
+
+## D20. Surrogate substitution, with skills and durations protected
+
+`[REDACTED]` placeholders destroy a resume's shape, so the real corpus is
+de-identified by substitution instead: identifiers become consistent invented
+values (`app/parsing/surrogate.py`).
+
+The protections exist because the obvious implementation broke things. spaCy
+NER tags `Java`, `Spark`, `Jira` and `Django` as PERSON and `Oracle` as NORP,
+so substituting whatever NER returns destroys the skill vocabulary the project
+measures. It also returned `Engineer, Adobe` as one span and `B.Tech` as an
+ORG, so degrees, role words and section headings are protected as well - and an
+NER span overlapping protected text is trimmed rather than skipped, since
+skipping left the employer name in place.
+
+Dates shift by one whole-year offset per document, never individually:
+that is what keeps every interval, and therefore `experience_years`, exactly
+unchanged. Surrogates are consistent inside a document and deliberately
+inconsistent across documents, because a shared surrogate would relink the two
+people it was meant to separate.
+
+Faker was considered and not added. spaCy was already a dependency and
+provides the NER; consistent surrogates need a deterministic mapping from a
+seed rather than a library RNG, so the dependency would have bought variety at
+the cost of reproducibility.
+
+Measured on 20 documents: 88% of detectable identifiers removed, **and at least
+one residual in every document**. The figure is an upper bound, because the
+second pass uses the same detector families as the first. So substitution does
+not change the data's status: it stays `local_only`, and
+`provenance.human_cleared` - set only by a person who has read the document -
+is what the send guard requires. A test asserts that substitution alone does
+not make a document sendable.

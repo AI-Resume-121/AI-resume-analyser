@@ -617,6 +617,92 @@ halves, so the split is explicit at the call site.
 `data/external/` is gitignored and dockerignored; `git ls-files data/external`
 returns nothing.
 
+### Surrogate substitution (local-only step)
+
+Scrubbing to `[REDACTED]` destroys the shape of a resume, and a document full
+of placeholders no longer parses, segments or reads like what the extractor
+meets in production. Surrogate substitution keeps the shape and removes the
+person: `app/parsing/surrogate.py` replaces identifiers with consistent
+invented values.
+
+```
+python scripts/surrogate_c0ldsmi1e.py --count 20
+```
+
+Four properties, each the result of a defect found while building it:
+
+1. **Skills survive.** spaCy NER tags `Java`, `Spark`, `Jira` and `Django` as
+   PERSON and `Oracle` as NORP. Every taxonomy, alias and seed-skill surface is
+   computed first and never substituted.
+2. **Structural vocabulary survives.** NER returned `Engineer, Adobe` as one
+   ORG span and `B.Tech` as an organisation. Degrees, role words and section
+   headings are extraction signal, not identifiers, so they are protected too -
+   and an NER span straddling protected text is **trimmed**, not skipped, or
+   the employer name in `Engineer, Adobe` would have survived.
+3. **Durations are exact.** Every date in a document shifts by the same whole
+   number of years, so every interval - and therefore `experience_years` - is
+   unchanged. Randomising dates individually would corrupt the only numeric
+   label the dataset carries.
+4. **Consistency, within a document only.** One real value maps to one fake
+   value, and a sweep replaces *every* remaining occurrence: NER tagged a name
+   in a header and missed the same name in a later reference line, and one
+   surviving occurrence defeats the whole substitution. Surrogates are
+   deliberately **not** shared across documents, since a shared surrogate would
+   relink the two people it was meant to separate.
+
+Two bugs worth recording. A trailing guard of `(?![\d,.])` on the year pattern
+rejected `2019.` at the end of a sentence, so real dates went unshifted; it now
+blocks a digit, or a comma or period followed by a digit. And choosing
+surrogates by hash alone collided, silently merging two employers into one
+name; the hash now picks a starting point and steps to the first free entry.
+
+### Measured: 88% removed, a residual in every document
+
+20 documents, second independent pass (regex + NER) over the substituted text,
+counting any identifier-shaped span that is not a known surrogate:
+
+| Signal | Before | After | Removed |
+|---|---|---|---|
+| `ner:ORG` | 565 | 77 | 86% |
+| `ner:PERSON` | 118 | 11 | 91% |
+| `ner:GPE` | 90 | 7 | 92% |
+| `ner:NORP` | 21 | 2 | 90% |
+| `ner:FAC` | 10 | 0 | 100% |
+| `ner:LOC` | 4 | 1 | 75% |
+| **TOTAL** | **808** | **98** | **88%** |
+
+Substitutions applied: 595 organisations, 310 sweep replacements, 154 date
+shifts, 116 persons, 103 places.
+
+**Documents with at least one residual: 20 of 20.**
+
+Three caveats on those figures, all of which make them weaker than they look:
+
+- The input was already PII-scrubbed by the sampling step, so the regex
+  detectors found nothing to remove here. This measures names, places and
+  organisations only.
+- The residual count is an **upper bound on removal**: the second pass uses the
+  same detector families as the first, so an identifier neither pass can see
+  counts as removed when it is not. True recall is lower than 88%.
+- Free text identifies people without naming them - an unusual job history, a
+  rare qualification. No substitution reaches that.
+
+### Sending requires a person to have read the document
+
+`provenance.human_cleared` is set only by a person who has read a document and
+judged it free of identifying content. `app.llm.guards.is_sendable` allows a
+hosted-model call only for a document that is either not local-only or
+local-only **and** cleared.
+
+No automated step sets that flag, and a test asserts that running surrogate
+substitution does not make a document sendable. 88% removal with a residual in
+every document is not evidence that a document is safe to send to a third
+party.
+
+`.claude/settings.json` additionally denies Claude Code read access to
+`data/private/**`, `data/external/**` and `.env*`, so the agent cannot open
+these documents while working on the code that processes them.
+
 ### How it is used
 
 1. **Parser robustness.** Real resume text, including the `html` column, as
