@@ -1,7 +1,7 @@
 {
   "id": "jd-tmpl-00130",
   "task": "job_extraction",
-  "reviewed": false,
+  "reviewed": true,
   "drop": false,
   "notes": "",
   "label": {

@@ -90,6 +90,12 @@ class Provenance(BaseModel):
     template_id: str | None = None
     #: Free-text note, e.g. a licence attribution for real data.
     note: str | None = None
+    #: True when this example's text must never leave the machine. Set on
+    #: corpora measured to contain real personal information. The evaluation
+    #: path that calls a hosted model (row (e)) must refuse these, which
+    #: ``app.llm.guards.assert_no_local_only`` enforces - a note in a document
+    #: would not have stopped it.
+    local_only: bool = False
 
 
 class ExampleTags(BaseModel):

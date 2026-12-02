@@ -533,6 +533,110 @@ on, it should be the reviewer's - so `REVIEW_CHECKLIST.md` asks for it instead.
 
 ---
 
+## 4c. C0ldSmi1e/resume-dataset - instructor-authorised, LOCAL ONLY
+
+```
+python scripts/download_c0ldsmi1e.py
+python scripts/pii_scan_c0ldsmi1e.py --sample 600
+python scripts/sample_c0ldsmi1e_for_labeling.py --count 25
+```
+
+| | |
+|---|---|
+| Source | `C0ldSmi1e/resume-dataset` (Hugging Face), downloaded 2026-12-02 |
+| Licence tag | `apache-2.0` - **uploader-declared** |
+| Origin / collection method | **not stated on the card** |
+| Anonymisation | **not stated on the card** |
+| Size | 2,257 train rows, 200 eval rows |
+| Columns | `id`, `category`, `skills`, `education`, `experience`, `text`, `html` |
+| Authorisation | **TO BE FILLED IN** - authorised by the project owner's instructor on `<date>`, scope: `<exact wording to be supplied by the project owner>` |
+| Status | **LOCAL ONLY.** Never committed, never sent to any API. |
+
+### Why this was accepted when a similar dataset was rejected
+
+Phase 0 rejected `ahmedheakl/resume-atlas` for exactly this shape: a permissive
+licence tag over unstated provenance, with real resumes inside. This corpus is
+accepted only because the project owner's instructor authorised it for the
+coursework.
+
+That authorisation is recorded as what it is. It settles whether the data may
+be **used for this project**. It does not establish that the uploader held the
+rights the `apache-2.0` tag asserts, and it cannot stand in for the consent of
+the people whose resumes are in the file. Both limits are stated here rather
+than left for a reader to infer.
+
+### PII scan: the corpus is NOT de-identified
+
+600 documents sampled (seed 13), scanned with the corrected detectors:
+
+| Signal | Documents | Rate |
+|---|---|---|
+| gendered term (pronoun / honorific) | 149 | 24.83% |
+| url | 26 | 4.33% |
+| **phone** | **21** | **3.50%** |
+| protected attribute | 21 | 3.50% |
+| postal code | 17 | 2.83% |
+| street address | 13 | 2.17% |
+| age | 12 | 2.00% |
+| date of birth | 9 | 1.50% |
+| **email** | **6** | **1.00%** |
+| person name (structural floor) | 11 | 1.83% |
+
+Set against the Djinni corpus, which the platform anonymised before release,
+this is a different kind of data:
+
+| | Djinni | This corpus |
+|---|---|---|
+| email | 0.00% | **1.00%** |
+| phone | 0.05% | **3.50%** (70x) |
+| date of birth | 0.00% | **1.50%** |
+
+Extrapolated over 2,257 rows that is roughly 23 email addresses and 79 phone
+numbers belonging to real people. **The person-name figure is a floor, not a
+measurement**: it counts a structural pattern (a short capitalised opening
+line) because no regex finds arbitrary names, and a resume essentially always
+carries one - so names should be assumed pervasive.
+
+Scrubbing is almost free in content terms: **0.00% of a document removed on
+average, 3.08% worst case**, so mitigation costs nothing worth weighing
+against it.
+
+### Treatment: local only, enforced in code
+
+Every example sampled from this corpus is marked `provenance.local_only`, and
+`app.llm.guards.assert_no_local_only` raises on any attempt to send one to a
+hosted model. That guard exists because row (e) of the evaluation sends test
+documents to the teacher model over an API: a warning in this document would
+not have stopped that, and a comment in the code would not either.
+
+The guard **raises rather than filtering**. Silently dropping the local-only
+examples would change the denominator of a reported metric without saying so.
+`partition_sendable` is provided for a caller that legitimately evaluates both
+halves, so the split is explicit at the call site.
+
+`data/external/` is gitignored and dockerignored; `git ls-files data/external`
+returns nothing.
+
+### How it is used
+
+1. **Parser robustness.** Real resume text, including the `html` column, as
+   input to the PDF/DOCX/TXT and segmentation paths. No labels needed.
+2. **A separate "real resumes" column**, 25 documents hand-labelled by the
+   project owner via `scripts/review_labels.py`. Sampled across 12 occupation
+   categories so no single one dominates; skill lists start **empty**, because
+   pre-filling from the corpus's own `skills` column would anchor the labeller
+   toward the very labels whose agreement is being measured. The corpus skills
+   are kept separately in `labeling/corpus_skills.jsonl` for that comparison.
+3. **Agreement with the corpus `skills` column**, measured against the hand
+   labels before those skills are treated as weak labels for anything.
+
+**It is never merged into the frozen 60-example test split**, and the splits
+were not modified to accommodate it. It is reported as its own column, with its
+n and this provenance caveat attached - including that its labels come from a
+single annotator and that its documents are not de-identified.
+
+---
+
 ## 5. Djinni real-data corpora
 
 ```

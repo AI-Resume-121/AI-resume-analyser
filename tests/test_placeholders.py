@@ -137,3 +137,59 @@ def test_subdomains_of_reserved_domains_are_accepted(address: str) -> None:
 )
 def test_lookalike_domains_are_still_rejected(address: str) -> None:
     assert email_violations(f"Contact: {address}") == [address]
+
+
+# --- local-only send guard --------------------------------------------------
+
+
+def test_local_only_examples_are_refused_by_the_guard() -> None:
+    """A note in a document would not have stopped a send; this does."""
+    from app.llm.guards import LocalOnlyViolation, assert_no_local_only
+    from data.gen.generate_templated import generate
+
+    example = generate(1, seed=3)[0]
+    example.provenance.local_only = True
+    with pytest.raises(LocalOnlyViolation, match="local_only"):
+        assert_no_local_only([example])
+
+
+def test_ordinary_examples_pass_the_guard() -> None:
+    from app.llm.guards import assert_no_local_only
+    from data.gen.generate_templated import generate
+
+    assert_no_local_only(generate(3, seed=3))
+
+
+def test_guard_raises_rather_than_filtering() -> None:
+    """Silently dropping local-only examples would change a metric's
+    denominator without saying so."""
+    from app.llm.guards import LocalOnlyViolation, assert_no_local_only
+    from data.gen.generate_templated import generate
+
+    examples = generate(3, seed=4)
+    examples[1].provenance.local_only = True
+    with pytest.raises(LocalOnlyViolation):
+        assert_no_local_only(examples)
+
+
+def test_partition_separates_sendable_from_local_only() -> None:
+    from app.llm.guards import partition_sendable
+    from data.gen.generate_templated import generate
+
+    examples = generate(4, seed=5)
+    examples[0].provenance.local_only = True
+    examples[2].provenance.local_only = True
+    sendable, local = partition_sendable(examples)
+    assert len(sendable) == 2 and len(local) == 2
+
+
+def test_frozen_test_split_is_sendable() -> None:
+    """Row (e) evaluates the frozen split on a hosted model, so it must pass."""
+    from app.core.config import PROJECT_ROOT
+    from app.llm.guards import assert_no_local_only
+    from data.gen.instruct_schema import read_jsonl
+
+    path = PROJECT_ROOT / "data" / "instruct" / "splits" / "test.jsonl"
+    if not path.exists():
+        pytest.skip("splits not frozen")
+    assert_no_local_only(read_jsonl(path))

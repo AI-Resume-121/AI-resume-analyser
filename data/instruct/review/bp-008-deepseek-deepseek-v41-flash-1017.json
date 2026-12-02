@@ -1,7 +1,7 @@
 {
   "id": "bp-008-deepseek-deepseek-v41-flash-1017",
   "task": "resume_extraction",
-  "reviewed": false,
+  "reviewed": true,
   "drop": false,
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [

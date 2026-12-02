@@ -239,3 +239,34 @@ acts as a fixed INR 2.85 conservative buffer.
 
 `spend_plan.py` decides on the measured basis when one is supplied and shows
 the pessimistic column for reference only.
+
+
+## D19. C0ldSmi1e/resume-dataset is used local-only, on instructor authorisation
+
+Phase 0 rejected `ahmedheakl/resume-atlas` for a permissive licence tag over
+unstated provenance containing real resumes. `C0ldSmi1e/resume-dataset` has the
+same shape - `apache-2.0` declared, origin and anonymisation unstated - and is
+accepted only because the project owner's instructor authorised it.
+
+Authorisation details are to be recorded verbatim in `data/DATASET.md` once the
+project owner supplies the wording; the entry is a placeholder until then,
+because words should not be attributed to a third party on inference.
+
+What the authorisation does and does not settle is stated explicitly: it
+permits use for the coursework; it does not establish the uploader's right to
+grant the licence, and it is not consent from the people in the data.
+
+A 600-document scan measured 1.00% emails, 3.50% phone numbers, 2.17% street
+addresses and 1.50% dates of birth - roughly 70x the Djinni phone rate. So the
+corpus is treated as containing real personal information:
+
+- it stays under `data/external/` (gitignored, dockerignored), never committed;
+- every sampled example carries `provenance.local_only`;
+- `app.llm.guards.assert_no_local_only` raises on any attempt to send one to a
+  hosted model, because row (e) sends test documents over an API and a
+  documented rule would not have stopped it;
+- the guard raises instead of filtering, since dropping examples silently would
+  move a reported metric's denominator without saying so.
+
+It is reported as its own evaluation column and never merged into the frozen
+60-example test split.
