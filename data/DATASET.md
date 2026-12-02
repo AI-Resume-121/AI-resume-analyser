@@ -427,16 +427,69 @@ above shows the documents themselves are diverse. It is recorded because it
 looks like a generation defect on first reading and is worth being able to
 answer.
 
-**About 1% of skill labels conflate two skills.** 4.2% of names contain a
-slash, comma or parenthesis, but most of those are single concepts that are
-genuinely written that way (`CI/CD` 33×, `GNU/Linux` 11×, `A/B testing`).
-The genuinely conflated ones are few — `JavaScript/TypeScript`,
-`Prometheus/Grafana`, `Dart/Flutter`, `Git/GitHub`, `Python (pandas)`, and one
-`AWS (EC2, S3, Lambda, EKS)`. Training on these teaches the student to emit
-compound names occasionally. Left as-is because these labels are
-`model_prefilled` training data, not ground truth: the test split is
-hand-verified separately, so the metric is unaffected. Worth splitting if a
-later error analysis shows the student reproducing the pattern.
+### Diversity: collapse is confined to the name slot
+
+Measured across the 160 free-written examples:
+
+| Slot | Distinct | Occurrences | Most reused |
+|---|---|---|---|
+| Candidate names (resume line 1) | **25** | 80 | **one name = 41%** |
+| Employers (resumes) | 175 | 204 | top value = 1% |
+| Institutions (gold labels) | 67 | 88 | top value = 10% |
+| Skill-set combinations | **160** | 160 | **no two documents share one** |
+| Distinct skill names | 274 | 2,284 | `Python` 137× |
+
+Name reuse looked like generator mode collapse, so the other slots were
+checked before concluding anything. They are diverse: 175 employers across 80
+resumes with no value above 1%, and every one of the 160 documents has a unique
+skill set. Combined with a mean pairwise document overlap of 0.000, the collapse
+is **confined to the fictional-name slot** and is cosmetic: names are never
+labels, and the PII scrubber removes them before a document reaches the scorer,
+the embedder or any prompt. Regenerating the corpus for name variety was
+considered and rejected as paying for a cosmetic fix.
+
+Employer and title figures come from a line-pattern heuristic over the document
+text, so they are approximate; the institution, skill and combination figures
+come from the gold labels and are exact.
+
+### Conflated labels were split
+
+Of 2,259 original mentions, 4.2% of names contained a slash, comma or
+parenthesis. Most were single concepts written that way (`CI/CD` 33×,
+`GNU/Linux` 11×, `A/B testing`). The genuinely conflated ones were split by
+`data/gen/label_splitter.py`, an explicit allowlist rather than a rule:
+
+| | |
+|---|---|
+| Mentions before / after | 2,259 → **2,284** (+25) |
+| Distinct names before / after | 298 → **274** |
+| Compound mentions remaining | **0** |
+| `canonical_id` resolved | 86% → **87%** |
+
+Three cases, distinguished because they need opposite treatment:
+
+1. **Two skills → split.** `JavaScript/TypeScript`, `Prometheus/Grafana`,
+   `AWS (EC2, S3, Lambda, EKS)`. Each part's span is located inside the
+   original span, so it still quotes the document exactly; a part not found in
+   the span text is dropped rather than given a guessed offset.
+2. **An alias in brackets → narrow to one.** `Python (CPython)` and
+   `JavaScript (ES2015)` were initially in the split list, which was a mistake:
+   `CPython` and `ES2015` are alias entries for `python` and `javascript`, so
+   splitting would have produced two mentions of one concept - the
+   duplicate-concept error the templated corpus is tested against. A test now
+   checks the whole allowlist for parts sharing a canonical id.
+3. **Disjunctions → leave whole.** `a cloud platform (AWS, GCP, or Azure)` is
+   one requirement satisfiable three ways. Splitting it would assert the job
+   demands all three, replacing one vague label with three false must-haves.
+
+The allowlist is kept honest by `compound_candidates`, which reports any
+compound-looking name in neither list; it found 28 spellings beyond the first
+six noticed by eye, and a test fails if the corpus contains an unclassified
+one.
+
+**The test split was deliberately not machine-split.** Which of the three cases
+a label falls into is a judgement, and on the split the reported numbers rest
+on, it should be the reviewer's - so `REVIEW_CHECKLIST.md` asks for it instead.
 
 ---
 

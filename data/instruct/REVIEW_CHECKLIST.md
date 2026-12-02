@@ -57,6 +57,28 @@ evaluation harness refuses unverified test labels.
       twice, with different spans and different `section` values.
 - [ ] **One concept, one entry.** `k8s` and `Kubernetes` in the same list are
       one concept, not two.
+- [ ] **Split any label that joins two skills.** A gold label naming two
+      separate skills must become two entries, each with its own
+      `evidence_text` quoting just its own part:
+
+      | Found | Should be |
+      |---|---|
+      | `JavaScript/TypeScript` | `JavaScript` + `TypeScript` |
+      | `Prometheus/Grafana` | `Prometheus` + `Grafana` |
+      | `AWS (EC2, S3, Lambda, EKS)` | `AWS` + `EC2` + `S3` + `Lambda` + `EKS` |
+
+      Three things that are **not** this case and must be left alone:
+      *single concepts written with a slash* (`CI/CD`, `GNU/Linux`,
+      `A/B testing`); *an alias in brackets* (`Python (CPython)` is one skill -
+      `CPython` is another name for Python, so make it just `Python`, not two
+      entries); and *disjunctions* (`a cloud platform (AWS, GCP, or Azure)` is
+      one requirement satisfiable three ways - splitting it would claim the job
+      demands all three).
+
+      The train/val corpus was machine-split for the known cases
+      (`data/gen/label_splitter.py`). The test split was deliberately left
+      untouched, because which of the three cases a label falls into is a
+      judgement, and on the split your numbers rest on it should be yours.
 - [ ] **Section attribution.** Does `section` match where the mention actually
       sits?
 
