@@ -751,5 +751,8 @@
   "notes": [
     "Test split is filled from freeform and held-out-template examples first, so it is not a template-recall test.",
     "Labels in train/val are model-authored or by-construction. Only the test split is hand-verified, and only after REVIEW_CHECKLIST.md is completed. Until then human_verified is 0 and no metric may be reported from this data."
-  ]
+  ],
+  "dropped_in_review": {
+    "test": []
+  }
 }
