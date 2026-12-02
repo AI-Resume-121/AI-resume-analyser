@@ -1,0 +1,92 @@
+{
+  "id": "jd-tmpl-00130",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "Network security",
+        "evidence_text": "Network security",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 200
+      },
+      {
+        "name": "Object oriented programming",
+        "evidence_text": "Object oriented programming",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 218
+      },
+      {
+        "name": "Ansible",
+        "evidence_text": "Ansible",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 247
+      },
+      {
+        "name": "Mentoring",
+        "evidence_text": "Mentoring",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 256
+      },
+      {
+        "name": "UI design",
+        "evidence_text": "UI design",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 267
+      },
+      {
+        "name": "Model evaluation",
+        "evidence_text": "Model evaluation",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 278
+      },
+      {
+        "name": "Responsive design",
+        "evidence_text": "Responsive design",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 422
+      },
+      {
+        "name": "spaCy",
+        "evidence_text": "spaCy",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 441
+      },
+      {
+        "name": "Android development",
+        "evidence_text": "Android development",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 448
+      }
+    ],
+    "experience_years_required": 1.0,
+    "education_required": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

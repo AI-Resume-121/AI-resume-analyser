@@ -1,0 +1,68 @@
+{
+  "id": "jd-tmpl-00380",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "Perl",
+        "evidence_text": "Perl",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 189
+      },
+      {
+        "name": "Leadership",
+        "evidence_text": "Leadership",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 195
+      },
+      {
+        "name": "Oracle Database",
+        "evidence_text": "Oracle Database",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 207
+      },
+      {
+        "name": "Keras",
+        "evidence_text": "Keras",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 224
+      },
+      {
+        "name": "SQL",
+        "evidence_text": "SQL",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 357
+      },
+      {
+        "name": "Distributed systems",
+        "evidence_text": "Distributed systems",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 362
+      }
+    ],
+    "experience_years_required": 3.0,
+    "education_required": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

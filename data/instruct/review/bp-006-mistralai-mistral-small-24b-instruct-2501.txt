@@ -1,0 +1,30 @@
+**Aanya Kapur**
+aanya.kapur@example.com | Cloud Engineer | Data Enthusiast | Mentor
+
+My expertise lies in Cloud Engineering and Data Visualization, with a strong background in mentoring, DataViz, Data Science, R and Git. With a commitment to secure and efficient development, I adhear to OWASP guidelines for all my projects involving Node, Vue.js and Adobe XD.
+
+I have a demonstrated track record in Infrastructure as Code, utilising HashiCorp Terraform script, and Kubernetes (Kube) cluster management.
+
+**Work Experience**
+
+**Cloud Engineer, Quillon Research, 2022 - 2024**
+
+Collaborated with cross-functional teams to design and implement scalable cloud solutions using HashiCorp Terraform. Automated deployment processes with Git, reducing manual effort by 45%.
+Conceived and constructed data visualization dashboards using R and Node, enabling stakeholders to derive actionable insights from complex datasets.
+Enhanced cloud security by conducting regular audits based on OWASP best practices, ensuring compliance and minimizing vulnerabilities.
+Mentored junior team members and conducted regular training sessions, facilitating a 30% improvement in team's technical skills.
+Spearheaded the development of user-friendly interfaces for internal tools using Adobe XD and Vue.js, improving user satisfaction and efficiency.
+Streamlined monitoring and logging processes in Kube clusters.**
+
+**Cloud Engineer, Sablefish Networks, 2021 - 2022**
+
+Transferred a system for dynamically deploying software to public cloud infrastructure, utilizing HashiCorp Terraform. The solution enabled seamless rollouts and rollbacks, enhancing reliability and efficiency.
+Championed best practices in cloud security in-workplace, ensuring threat detection and response as per OWASP.
+Led data visualization initiatives, utilizing R and Node, providing key stakeholders with clear insights into online performance metrics.
+
+**Cloud Engineer, Sablefish Networks, 2019 - 2021**
+
+Orchestrated the migration of legacy systems to a multi-cloud environment utilizing HashiCorp Terraform, achieving a 99.9% uptime.
+Spearheaded a project to enhance the security of cloud-based applications, implementing OWASP guidelines, and conducting regular security audits.
+Developed and maintained Kubernetes (Kube) clusters, optimizing resource utilization and ensuring high availability.
+Guided junior engineers, providing mentorship and technical support, resulting in accelerated project timelines.

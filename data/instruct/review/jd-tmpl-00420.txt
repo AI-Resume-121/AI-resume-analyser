@@ -1,0 +1,11 @@
+Join Mirepoix Logistics as a Staff Applied NLP Engineer.
+
+What you will do
+Design, build and maintain production systems alongside a team of engineers.
+
+Qualifications
+Non-negotiable: Apache Cassandra, CPP, Ansible, TDD
+At least 3 years of professional experience.
+B.C.A in Computer Applications or equivalent practical experience.
+
+We would also welcome OWASP, Time series analysis

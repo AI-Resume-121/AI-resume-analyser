@@ -1,0 +1,37 @@
+**Sahil Mehta**
+sahil.mehta@example.com
+
+**Frontend Developer**
+
+*Currently at*: Sablefish Networks,
+*June 2023 - June 2026*
+
+Collaborated with the team and **implemented React Native** applications..........
+that led to a **25%** increase in user engagement.
+
+Developed and maintained unit tests. **Unit testing** reduced bugs by 30% in production.
+
+Conducted comprehensive **model evaluation** and fine-tuned models using **Hugging Face Transformers**, integrated **FastAPI** endpoints. Achieved an accuracy increase of 15%. For evaluation of models.
+
+and * lessened machine latency by 20%* during peak hours.
+
+Designed and implemented responsive User interfaces using **CSS3**, ensuring cross-browser compatibility.
+
+Conducted thorough **Debugging** to identify and resolve issues. And client issues were identified and resolved within (24hrs).
+
+**Education**
+
+*Jun 2022*: B.E. in Information Technology
+
+Bhadrachalam University of Technology
+
+**Skills**
+
+Frontend Development
+Unit Testing
+CSS3 Frameworks
+Debugging & Issue Resolution
+Model Evaluation
+Experience with Hugging Face Transformers
+
+React Native, FastAPI for Backend Services.

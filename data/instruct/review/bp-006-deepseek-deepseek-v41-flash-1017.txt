@@ -1,0 +1,32 @@
+Ananya Krishnan - ananya.krishnan@example.com
+
+M.Tech in Data Science, Pallava Institute of Engineering - graduated 2019
+Based in Hyderabad; open to hybrid work.
+
+A cloud engineer with seven years of hands-on experience, most of it spent making infrastructure predictable and boring - which is exactly how I like it. I move fluidly between platform work and the application side, and I've learned that the most durable systems come from teams that share context openly.
+
+Experience
+
+Cloud Engineer, Quillon Research - 2022 to 2024
+Owned the platform layer for a research data group running experiments around the clock.
+Rebuilt the provisioning stack on HashiCorp Terraform, cutting environment spin-up from roughly three days of manual work to under 40 minutes.
+Ran Kube clusters across three regions and introduced resource quotas that trimmed cloud spend by 22% in the first two quarters.
+Mentoring was a formal part of my role; I coached two junior engineers through their first on-call rotations and reviewed their pull requests weekly.
+Paired with analysts to build a DataViz dashboard in R that tracked pipeline health, which reduced silent job failures and made weekly reviews far less painful.
+
+Cloud Engineer, Sablefish Networks - 2021 to 2022
+Moved into a delivery-focused role on the network services team.
+Hardened service-to-service auth against the OWASP Top Ten findings raised in an external audit, closing all critical items within one cycle.
+Standardized Git branching and release conventions across four squads, which cut merge conflicts noticeably over a few months.
+Prototyped a Vue.js internal console for operators to check service status without filing tickets.
+
+Cloud Engineer, Sablefish Networks - 2019 to 2021
+First role after my M.Tech; started on migrations and gradually took on more ownership.
+Migrated legacy workloads to containerized deployments on Kube, reducing patch windows from weekly to continuous.
+Wrote Node utilities for log aggregation that saved the ops team several hours a week.
+Used Adobe XD to sketch operator-facing interfaces before handing them to the product team, which shortened design review cycles.
+
+Skills
+Mentoring · HashiCorp Terraform · Kube · Git · OWASP · Node · Vue.js · R · DataViz · Adobe XD
+
+Outside work I help run a local meetup on infrastructure reliability and occasionally write short internal guides on onboarding new engineers.

@@ -1,0 +1,19 @@
+Aarav Iyer
+aarav.iyer@example.com | +91 03929 54524
+Staff Applied NLP Engineer
+
+Areas of Expertise
+Languages: gRPC, Stakeholder management, spaCy
+Tools: Core Java, JUnit, Laravel, Bash scripting
+
+Employment History
+Applied NLP Engineer, Mirepoix Logistics (2022 - 2025)
+Standardised on Bash scripting across three reporting jobs, saving 6% compute.
+Applied NLP Engineer, Tandem Ironworks (2019 - 2022)
+Brought spaCy into the release process, surfacing 4 defects pre-release.
+
+Selected Projects
+Sieve Notes (spaCy) - it was adopted by two student societies.
+
+Academic Qualifications
+B.C.A in Computer Applications, Bhadrachalam University of Technology, 2018

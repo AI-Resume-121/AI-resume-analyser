@@ -1,0 +1,29 @@
+Senior Data Engineer - Northwind Analytics (fictional)
+
+We are looking for a senior data engineer to own the pipelines and storage layers behind our client reporting products. You will work alongside analysts and product engineers, shaping how data moves from source systems into the models our customers depend on.
+
+What you will be doing
+
+Design, build and maintain batch and streaming pipelines that feed our reporting and analytics layers.
+Take responsibility for the health of our Data warehousing estate, including schema evolution, partitioning and query performance.
+Operate and troubleshoot jobs on Linux servers, writing the scripts and automation that keep deployments boring.
+Work with our document-store collections in Mongo, including the indexing and aggregation patterns our services rely on.
+Help stand up ingestion from Internet of things devices across several client deployments, handling the volume and late-arriving data that come with it.
+Contribute to an internal assistant feature built on LLM tooling, preparing the retrieval and context pipelines that keep its answers grounded.
+
+What you must have
+
+8 years of experience in data engineering or a closely related discipline.
+A B.C.A in Computer Applications (or an equivalent qualification we can verify).
+Demonstrated depth in Data warehousing - you have owned a warehouse's design, not just queried it.
+Comfort on Linux as a daily working environment.
+Hands-on experience with Mongo at production scale.
+Exposure to Internet of things data streams and the quirks of device-generated telemetry.
+Practical familiarity with LLM integration in a data platform context.
+
+It helps if you have
+
+Scala or Kotlin experience, particularly for pipeline components and service glue.
+Functional programming habits - immutability, composition, pure functions - that you actually apply in your day-to-day code.
+
+We interview on a rolling basis. Tell us about a pipeline you are proud of and one you would rebuild differently.

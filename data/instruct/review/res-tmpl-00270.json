@@ -1,0 +1,116 @@
+{
+  "id": "res-tmpl-00270",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "Grafana",
+        "evidence_text": "Grafana",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 105
+      },
+      {
+        "name": "Blockchain",
+        "evidence_text": "Blockchain",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 114
+      },
+      {
+        "name": "JSON Web Tokens",
+        "evidence_text": "JSON Web Tokens",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 126
+      },
+      {
+        "name": "Neo4j",
+        "evidence_text": "Neo4j",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 143
+      },
+      {
+        "name": "Jira",
+        "evidence_text": "Jira",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 150
+      },
+      {
+        "name": "Mentoring",
+        "evidence_text": "Mentoring",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 156
+      },
+      {
+        "name": "Project management",
+        "evidence_text": "Project management",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 167
+      },
+      {
+        "name": "API design",
+        "evidence_text": "API design",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 187
+      },
+      {
+        "name": "API design",
+        "evidence_text": "API design",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 296
+      },
+      {
+        "name": "Project management",
+        "evidence_text": "Project management",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 428
+      },
+      {
+        "name": "Neo4j",
+        "evidence_text": "Neo4j",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 577
+      },
+      {
+        "name": "Mentoring",
+        "evidence_text": "Mentoring",
+        "section": "projects",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 675
+      }
+    ],
+    "experience_years": 7.0,
+    "education": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": "Konark Institute of Applied Sciences",
+        "year": 2018
+      }
+    ]
+  }
+}

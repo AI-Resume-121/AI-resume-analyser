@@ -1,0 +1,23 @@
+Aarav Chawla
+aarav.chawla@example.com | +91 05571 53669
+Staff Applied NLP Engineer
+
+Tech Stack
+Languages: Unit tests, Apache Cassandra, Vue
+Tools: GitHub Actions, Data analysis, Ansible, JS
+
+Employment History
+Applied NLP Engineer, Tandem Ironworks (2025 - 2026)
+Brought Apache Cassandra into the release process, surfacing 2 defects pre-release.
+Applied NLP Engineer, Quillon Research (2021 - 2024)
+Standardised on JS across three reporting jobs, saving 25% compute.
+Applied NLP Engineer, Mirepoix Logistics (2019 - 2021)
+Standardised on Ansible across three reporting jobs, saving 30% compute.
+Applied NLP Engineer, Tandem Ironworks (2016 - 2018)
+Brought Data analysis into the release process, surfacing 4 defects pre-release.
+
+Selected Projects
+Sieve Notes (Vue) - it was adopted by two student societies.
+
+Academic Qualifications
+M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, 2016

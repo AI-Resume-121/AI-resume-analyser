@@ -1,0 +1,106 @@
+{
+  "id": "bp-005-mistralai-mistral-small-24b-instruct-2501",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Agile",
+      "where": "title",
+      "quote": "ibute to and grow with a structured yet agile data science team. /  / Let's solve a few m",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Communication",
+      "where": "education",
+      "quote": "erience. / We'll be looking for excellent communication skills, seamlessly moving from technica",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Git",
+        "evidence_text": "Git",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1514
+      },
+      {
+        "name": "Object oriented programming",
+        "evidence_text": "object oriented programming",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1180
+      },
+      {
+        "name": "Neo4j",
+        "evidence_text": "Neo4j",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1548
+      },
+      {
+        "name": "Project management",
+        "evidence_text": "project\nmanagement",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 827
+      },
+      {
+        "name": "Node",
+        "evidence_text": "Node",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1519
+      },
+      {
+        "name": "Time series analysis",
+        "evidence_text": "time series analysis",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 650
+      },
+      {
+        "name": "Selenium",
+        "evidence_text": "Selenium",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1583
+      },
+      {
+        "name": "Power BI",
+        "evidence_text": "Power BI",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1642
+      },
+      {
+        "name": "Dart",
+        "evidence_text": "Dart",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1680
+      }
+    ],
+    "experience_years_required": 6.0,
+    "education_required": [
+      {
+        "degree": "B.E.",
+        "field": "Information Technology",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

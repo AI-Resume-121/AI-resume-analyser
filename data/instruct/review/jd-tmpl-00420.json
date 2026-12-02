@@ -1,0 +1,76 @@
+{
+  "id": "jd-tmpl-00420",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "NLP",
+      "where": "header",
+      "quote": "n Mirepoix Logistics as a Staff Applied NLP Engineer. /  / What you will do / Design, bui",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Apache Cassandra",
+        "evidence_text": "Apache Cassandra",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 184
+      },
+      {
+        "name": "CPP",
+        "evidence_text": "CPP",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 202
+      },
+      {
+        "name": "Ansible",
+        "evidence_text": "Ansible",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 207
+      },
+      {
+        "name": "TDD",
+        "evidence_text": "TDD",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 216
+      },
+      {
+        "name": "OWASP",
+        "evidence_text": "OWASP",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 355
+      },
+      {
+        "name": "Time series analysis",
+        "evidence_text": "Time series analysis",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 362
+      }
+    ],
+    "experience_years_required": 3.0,
+    "education_required": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

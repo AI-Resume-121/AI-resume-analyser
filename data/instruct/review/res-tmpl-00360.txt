@@ -1,0 +1,18 @@
+Sana Iyer
+sana.iyer@example.com | +91 02293 52014
+Lead Applied NLP Engineer
+
+Tech Stack
+Debugging, Google Cloud Platform, Agile, C++, Blockchain
+
+Career History
+Applied NLP Engineer, Quillon Research (2021 - 2024)
+Standardised on Agile across three reporting jobs, saving 3% compute.
+Applied NLP Engineer, Sablefish Networks (2019 - 2021)
+Standardised on Debugging across three reporting jobs, saving 30% compute.
+
+Selected Projects
+Harbour Watch (Debugging) - it was adopted by two student societies.
+
+Academic Qualifications
+B.C.A in Computer Applications, Konark Institute of Applied Sciences, 2019

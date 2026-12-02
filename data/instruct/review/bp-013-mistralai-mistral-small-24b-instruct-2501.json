@@ -1,0 +1,104 @@
+{
+  "id": "bp-013-mistralai-mistral-small-24b-instruct-2501",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Python",
+      "where": "body",
+      "quote": "required but will be a bonus. / Work with Python is core. / Computer Vision : At least one",
+      "add_to_gold": false
+    },
+    {
+      "skill": "NLP",
+      "where": "header",
+      "quote": "**Mid-Level NLP Engineer (Job ID: MTXNLPE30)** /  / Thistle",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Communication",
+      "where": "education",
+      "quote": "ised, have excellent written and spoken communication skills, and a Master of Technology in D",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "RAG",
+        "evidence_text": "RAG",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1770
+      },
+      {
+        "name": "Svelte",
+        "evidence_text": "Svelte",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1762
+      },
+      {
+        "name": "NumPy",
+        "evidence_text": "NumPy",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1622
+      },
+      {
+        "name": "Computer vision",
+        "evidence_text": "Computer Vision",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1707
+      },
+      {
+        "name": "Debugging",
+        "evidence_text": "Debugging",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1510
+      },
+      {
+        "name": "HTML",
+        "evidence_text": "HTML",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1639
+      },
+      {
+        "name": "System design",
+        "evidence_text": "System design",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1813
+      },
+      {
+        "name": "Matplotlib",
+        "evidence_text": "Matplotlib",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1778
+      }
+    ],
+    "experience_years_required": 4.0,
+    "education_required": [
+      {
+        "degree": "M.Tech",
+        "field": "Data Science",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

@@ -202,3 +202,117 @@ def test_corpus_compound_candidates_are_all_classified() -> None:
         pytest.skip("free-written corpus not generated")
     names = [s["name"] for e in read_jsonl(path) for s in e.output["skills"]]
     assert compound_candidates(names) == []
+
+
+# --- Unlabelled-mention finder ---------------------------------------------
+
+
+def test_finds_a_skill_the_gold_label_omits(taxonomy, alias_map) -> None:
+    from app.skills.unlabelled import build_vocabulary, find_unlabelled
+
+    vocab = build_vocabulary(taxonomy, alias_map)
+    document = "SKILLS\nPython, Docker\n\nEXPERIENCE\nBuilt pipelines with Kubernetes."
+    gold = [
+        {
+            "name": "Python",
+            "canonical_id": "seed:python",
+            "evidence_span": {"start": 7, "end": 13, "text": "Python"},
+        }
+    ]
+    found = {extra.surface for extra in find_unlabelled(document, gold, vocab)}
+    assert "Kubernetes" in found
+    assert "Python" not in found  # already in gold
+
+
+def test_a_concept_already_in_gold_is_never_reported(taxonomy, alias_map) -> None:
+    """Gold holds the alias; the document also spells it out. Not an extra."""
+    from app.skills.unlabelled import build_vocabulary, find_unlabelled
+
+    vocab = build_vocabulary(taxonomy, alias_map)
+    document = "Ran k8s clusters. Deep Kubernetes experience."
+    gold = [
+        {
+            "name": "k8s",
+            "canonical_id": "seed:kubernetes",
+            "evidence_span": {"start": 4, "end": 7, "text": "k8s"},
+        }
+    ]
+    assert not [e for e in find_unlabelled(document, gold, vocab)
+                if e.canonical_id == "seed:kubernetes"]
+
+
+def test_a_match_inside_a_gold_span_is_not_an_extra(taxonomy, alias_map) -> None:
+    from app.skills.unlabelled import build_vocabulary, find_unlabelled
+
+    vocab = build_vocabulary(taxonomy, alias_map)
+    document = "Databases: PostgreSQL only"
+    gold = [
+        {
+            "name": "PostgreSQL",
+            "canonical_id": "seed:postgresql",
+            "evidence_span": {"start": 11, "end": 21, "text": "PostgreSQL"},
+        }
+    ]
+    # "SQL" lives inside "PostgreSQL" and is not a separate finding.
+    assert "SQL" not in {e.surface for e in find_unlabelled(document, gold, vocab)}
+
+
+def test_degree_field_is_marked_not_body(taxonomy, alias_map) -> None:
+    """Regression: 13 of 48 raw hits on the frozen test split were this.
+
+    'M.Sc in Artificial Intelligence' names a field of study, not a skill.
+    """
+    from app.skills.unlabelled import build_vocabulary, find_unlabelled
+
+    vocab = build_vocabulary(taxonomy, alias_map)
+    document = (
+        "Backend Developer\n\nEXPERIENCE\nBuilt services.\n\n"
+        "EDUCATION\nM.Sc in Artificial Intelligence, Konark Institute, 2022"
+    )
+    extras = {e.surface: e for e in find_unlabelled(document, [], vocab)}
+    assert extras["Artificial intelligence"].context_kind == "education"
+    assert not extras["Artificial intelligence"].likely_real
+
+
+def test_job_title_mention_is_marked_not_body(taxonomy, alias_map) -> None:
+    """11 of 48 were a skill word inside a role name ('NLP Engineer')."""
+    from app.skills.unlabelled import build_vocabulary, find_unlabelled
+
+    vocab = build_vocabulary(taxonomy, alias_map)
+    document = (
+        "Acme Corp\nRemote\n\nAbout the role\n"
+        "We are hiring a Senior NLP Engineer to join us.\n"
+        "You will build services."
+    )
+    extras = {e.surface: e for e in find_unlabelled(document, [], vocab)}
+    if "NLP" in extras:
+        assert extras["NLP"].context_kind in {"title", "header"}
+        assert not extras["NLP"].likely_real
+
+
+def test_body_mention_is_marked_likely_real(taxonomy, alias_map) -> None:
+    from app.skills.unlabelled import build_vocabulary, find_unlabelled
+
+    vocab = build_vocabulary(taxonomy, alias_map)
+    document = (
+        "Jane Doe\nEngineer\n\nREQUIREMENTS\n"
+        "Work with Python is core to this role.\nWe value code review."
+    )
+    extras = {e.surface: e for e in find_unlabelled(document, [], vocab)}
+    assert extras["Python"].context_kind == "body"
+    assert extras["Python"].likely_real
+
+
+def test_short_vocabulary_entries_are_skipped(taxonomy, alias_map) -> None:
+    """One- and two-character names match too much to suggest."""
+    from app.skills.unlabelled import build_vocabulary
+
+    vocab = build_vocabulary(taxonomy, alias_map)
+    assert all(len(surface) >= 3 for surface, _, _ in vocab)
+
+
+def test_longer_skills_are_searched_first(taxonomy, alias_map) -> None:
+    from app.skills.unlabelled import build_vocabulary
+
+    lengths = [len(s) for s, _, _ in build_vocabulary(taxonomy, alias_map)]
+    assert lengths == sorted(lengths, reverse=True)

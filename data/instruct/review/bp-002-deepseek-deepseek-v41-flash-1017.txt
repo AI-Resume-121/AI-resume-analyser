@@ -1,0 +1,29 @@
+**Priya R. Vaidyanathan** - priya.vaidyanathan@example.com
+
+---
+
+DevOps Engineer with six years of hands-on experience across research and analytics organisations. Comfortable owning pipelines end to end, from build configuration to production traffic routing, and equally comfortable explaining trade-offs to a non-technical audience.
+
+**Experience**
+
+*DevOps Engineer, Halberd Analytics - 2022 to 2024*
+Rebuilt the release pipeline around GitHub Actions, cutting average lead time from merge to production from 3 days to under 40 minutes across 11 services.
+Introduced Continuous deployment for internal tooling, with automated rollback gates that reduced failed releases by roughly 60%.
+Managed Nginx configuration for edge routing and TLS termination, including rate-limiting rules that absorbed a 4x traffic spike during a client onboarding without downtime.
+Ran quarterly capacity reviews for a growing fleet of Distributed systems, producing runbooks that cut on-call escalation time in half.
+Facilitated Stakeholder management across product, security and data teams; chaired a fortnightly change advisory forum that resolved pipeline ownership disputes.
+Mentored two junior engineers on Data structures and configuration hygiene, and consistently relied on Teamwork to coordinate cross-team incident response.
+
+*DevOps Engineer, Quillon Research - 2018 to 2021*
+Maintained CI infrastructure for a 40-person engineering group, migrating legacy build scripts to reproducible containerised jobs.
+Built internal dashboards in Matplotlib to visualise deployment frequency and failure rates, which became the team's standard weekly reporting artefact.
+Supported a small mobile research client by reviewing Dart build tooling and release signing, despite it sitting outside my core remit.
+Documented Distributed systems topology and failover procedures; the resulting wiki was adopted as onboarding material for new hires.
+
+**Education**
+
+B.E. in Information Technology, Konark Institute of Applied Sciences, 2018.
+
+**Skills**
+
+Matplotlib · Teamwork · Distributed systems · Stakeholder management · GitHub Actions · Data structures · Dart · Continuous deployment · Nginx

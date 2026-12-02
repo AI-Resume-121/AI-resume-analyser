@@ -1,0 +1,76 @@
+{
+  "id": "bp-014-deepseek-deepseek-v41-flash-1017",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "GraphQL",
+        "evidence_text": "GraphQL",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 701
+      },
+      {
+        "name": "Problem solving",
+        "evidence_text": "Problem solving",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1208
+      },
+      {
+        "name": "Dockerized",
+        "evidence_text": "Dockerized",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1001
+      },
+      {
+        "name": "Query optimisation",
+        "evidence_text": "Query optimisation",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 805
+      },
+      {
+        "name": "ASP.NET",
+        "evidence_text": "ASP.NET",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1759
+      },
+      {
+        "name": "Rust",
+        "evidence_text": "Rust",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1893
+      },
+      {
+        "name": "React Native",
+        "evidence_text": "React Native",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1628
+      }
+    ],
+    "experience_years": 4.0,
+    "education": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": "Bhadrachalam University of Technology",
+        "year": 2021
+      }
+    ]
+  }
+}

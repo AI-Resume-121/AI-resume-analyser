@@ -1,0 +1,20 @@
+Kabir Rao
+kabir.rao@example.com | +91 04330 81655
+Lead Platform Reliability Engineer
+
+Areas of Expertise
+Grafana, Blockchain, JSON Web Tokens, Neo4j, Jira, Mentoring, Project management, API design
+
+Employment History
+Platform Reliability Engineer, Quillon Research (2024 - 2026)
+Standardised on API design across three reporting jobs, saving 18% compute.
+Platform Reliability Engineer, Mirepoix Logistics (2021 - 2024)
+Brought Project management into the release process, surfacing 60 defects pre-release.
+Platform Reliability Engineer, Quillon Research (2019 - 2021)
+Brought Neo4j into the release process, surfacing 30 defects pre-release.
+
+Selected Projects
+Sieve Notes (Mentoring) - it was adopted by two student societies.
+
+Academic Qualifications
+B.C.A in Computer Applications, Konark Institute of Applied Sciences, 2018

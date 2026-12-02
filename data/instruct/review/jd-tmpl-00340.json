@@ -1,0 +1,92 @@
+{
+  "id": "jd-tmpl-00340",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "NLP",
+      "where": "header",
+      "quote": "oin Tandem Ironworks as a Staff Applied NLP Engineer. /  / Responsibilities / Design, bui",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Critical thinking",
+        "evidence_text": "Critical thinking",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 180
+      },
+      {
+        "name": "Statistics",
+        "evidence_text": "Statistics",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 199
+      },
+      {
+        "name": "Cybersecurity",
+        "evidence_text": "Cybersecurity",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 211
+      },
+      {
+        "name": "Oracle Database",
+        "evidence_text": "Oracle Database",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 226
+      },
+      {
+        "name": "Retrieval augmented generation",
+        "evidence_text": "Retrieval augmented generation",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 243
+      },
+      {
+        "name": "Matplotlib",
+        "evidence_text": "Matplotlib",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 409
+      },
+      {
+        "name": "Operating systems",
+        "evidence_text": "Operating systems",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 421
+      },
+      {
+        "name": "PHP",
+        "evidence_text": "PHP",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 440
+      }
+    ],
+    "experience_years_required": 5.0,
+    "education_required": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

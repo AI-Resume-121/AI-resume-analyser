@@ -1,0 +1,68 @@
+{
+  "id": "jd-tmpl-00090",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Artificial intelligence",
+      "where": "education",
+      "quote": "ars of professional experience. / M.Sc in Artificial Intelligence or equivalent practical experience. /  / We",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Kanban",
+        "evidence_text": "Kanban",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 198
+      },
+      {
+        "name": "CSS",
+        "evidence_text": "CSS",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 206
+      },
+      {
+        "name": "Prompt engineering",
+        "evidence_text": "Prompt engineering",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 211
+      },
+      {
+        "name": "Data analysis",
+        "evidence_text": "Data analysis",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 366
+      },
+      {
+        "name": "Tailwind CSS",
+        "evidence_text": "Tailwind CSS",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 381
+      }
+    ],
+    "experience_years_required": 0.0,
+    "education_required": [
+      {
+        "degree": "M.Sc",
+        "field": "Artificial Intelligence",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

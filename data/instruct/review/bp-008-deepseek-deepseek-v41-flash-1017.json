@@ -1,0 +1,90 @@
+{
+  "id": "bp-008-deepseek-deepseek-v41-flash-1017",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Algorithms",
+      "where": "body",
+      "quote": "detection on sensor logs; coursework in algorithms, distributed systems, and databases. Co",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Distributed systems",
+      "where": "body",
+      "quote": " sensor logs; coursework in algorithms, distributed systems, and databases. Comfortable reading unf",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Time series analysis",
+        "evidence_text": "Time series analysis",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 942
+      },
+      {
+        "name": "Artificial intelligence",
+        "evidence_text": "Artificial intelligence",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1071
+      },
+      {
+        "name": "Critical thinking",
+        "evidence_text": "Critical thinking",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1185
+      },
+      {
+        "name": ".NET",
+        "evidence_text": ".NET",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 801
+      },
+      {
+        "name": "Express.js",
+        "evidence_text": "Express.js",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 705
+      },
+      {
+        "name": "Blockchain",
+        "evidence_text": "Blockchain",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1401
+      },
+      {
+        "name": "Data structures",
+        "evidence_text": "Data structures",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 533
+      }
+    ],
+    "experience_years": 1.0,
+    "education": [
+      {
+        "degree": "B.Tech",
+        "field": "Computer Science and Engineering",
+        "institution": "Bhadrachalam University of Technology",
+        "year": 2023
+      }
+    ]
+  }
+}

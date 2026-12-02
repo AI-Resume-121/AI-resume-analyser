@@ -1,0 +1,19 @@
+Rohan Chawla
+rohan.chawla@example.com | +91 08087 44250
+Lead Applied NLP Engineer
+
+Areas of Expertise
+Languages: SciPy, Problem solving, Kanban
+Tools: C Sharp, Neural networks, Time series analysis
+
+Career History
+Applied NLP Engineer, Mirepoix Logistics (2025 - 2026)
+Brought SciPy into the release process, surfacing 6 defects pre-release.
+Applied NLP Engineer, Quillon Research (2023 - 2025)
+Standardised on Problem solving across three reporting jobs, saving 12% compute.
+
+Selected Projects
+Harbour Watch (Problem solving) - it cut report preparation from a day to an hour.
+
+Academic Qualifications
+M.Sc in Artificial Intelligence, Bhadrachalam University of Technology, 2023

@@ -1,0 +1,92 @@
+{
+  "id": "bp-001-mistralai-mistral-small-24b-instruct-2501",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Unit testing",
+      "where": "body",
+      "quote": "on if you also have:** /  / Experience with unit testing and QA frameworks like JUnit. / Familiari",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Time series analysis",
+        "evidence_text": "time series analysis",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 294
+      },
+      {
+        "name": "gRPC",
+        "evidence_text": "gRPC",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 403
+      },
+      {
+        "name": "Linear algebra",
+        "evidence_text": "linear algebra",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 344
+      },
+      {
+        "name": "Matplotlib",
+        "evidence_text": "Matplotlib",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 475
+      },
+      {
+        "name": "React Native",
+        "evidence_text": "React Native",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 560
+      },
+      {
+        "name": "JUnit",
+        "evidence_text": "JUnit",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 820
+      },
+      {
+        "name": "GCP",
+        "evidence_text": "GCP",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 449
+      },
+      {
+        "name": "Jenkins",
+        "evidence_text": "Jenkins",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 882
+      }
+    ],
+    "experience_years_required": 8.0,
+    "education_required": [
+      {
+        "degree": "B.E.",
+        "field": "Information Technology",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

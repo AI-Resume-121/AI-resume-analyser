@@ -1,0 +1,37 @@
+**Nikhil Varma** · nikhil.varma@example.com
+
+---
+
+**Profile**
+
+Frontend developer with roughly four years of experience across two successive roles at the same company, focused on building and maintaining web interfaces for supply-chain and tracking systems. Comfortable owning features end to end, from talking through requirements with operations staff to shipping and monitoring releases.
+
+---
+
+**Experience**
+
+**Frontend Developer - Mirepoix Logistics** · 2023 to 2026
+Led the rebuild of the internal shipment-tracking dashboard, cutting median page load time by 41% and reducing support tickets about slow screens by roughly a third.
+Worked closely with backend engineers to consume data through GraphQL, shaping fragments and caching strategies so the UI fetched only what each view needed.
+Applied Query optimisation techniques to trim over-fetching on the large reporting tables, which cut average response payload size by about 28%.
+Helped move frontend build and preview environments into a Dockerized pipeline, so new hires could get a working local setup in under an hour instead of a full day.
+Took part in cross-team reviews and mentored one junior developer; consistently relied on structured Problem solving when tracing intermittent UI bugs reported by warehouse staff.
+
+**Frontend Developer - Mirepoix Logistics** · 2022 to 2023
+Joined as a junior-level contributor supporting the customer-facing portal and internal admin tools.
+Implemented form validation and reusable UI components that were later adopted across three other internal products.
+Contributed small fixes to the mobile companion app built with React Native, mainly around navigation and list rendering.
+Coordinated with a small tools team that maintained services written in ASP.NET, aligning on API contracts and error-handling conventions.
+Volunteered on an experimental internal tooling project written in Rust to explore faster client-side data processing; the prototype informed later performance work.
+
+---
+
+**Education**
+
+B.C.A in Computer Applications - Bhadrachalam University of Technology, graduated 2021
+
+---
+
+**Skills**
+
+GraphQL · Query optimisation · React Native · Problem solving · Dockerized workflows · ASP.NET (integration-level familiarity) · Rust (basic/experimental)

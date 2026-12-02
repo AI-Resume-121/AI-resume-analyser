@@ -1,0 +1,124 @@
+{
+  "id": "res-tmpl-00030",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Artificial intelligence",
+      "where": "education",
+      "quote": " hour. /  / Academic Qualifications / M.Sc in Artificial Intelligence, Bhadrachalam University of Technology,",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Java",
+        "evidence_text": "Java",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 121
+      },
+      {
+        "name": "Keras",
+        "evidence_text": "Keras",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 127
+      },
+      {
+        "name": "Amazon Web Services",
+        "evidence_text": "Amazon Web Services",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 134
+      },
+      {
+        "name": "Query optimisation",
+        "evidence_text": "Query optimisation",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 155
+      },
+      {
+        "name": "TDD",
+        "evidence_text": "TDD",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 181
+      },
+      {
+        "name": "Linear algebra",
+        "evidence_text": "Linear algebra",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 186
+      },
+      {
+        "name": "Time series analysis",
+        "evidence_text": "Time series analysis",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 202
+      },
+      {
+        "name": "Android development",
+        "evidence_text": "Android development",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 224
+      },
+      {
+        "name": "Leadership",
+        "evidence_text": "Leadership",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 245
+      },
+      {
+        "name": "TDD",
+        "evidence_text": "TDD",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 356
+      },
+      {
+        "name": "Leadership",
+        "evidence_text": "Leadership",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 479
+      },
+      {
+        "name": "Keras",
+        "evidence_text": "Keras",
+        "section": "projects",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 584
+      }
+    ],
+    "experience_years": 6.0,
+    "education": [
+      {
+        "degree": "M.Sc",
+        "field": "Artificial Intelligence",
+        "institution": "Bhadrachalam University of Technology",
+        "year": 2019
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+**Arjun Mehta** - arjun.mehta@example.com
+
+B.Tech in Computer Science and Engineering, Bhadrachalam University of Technology - graduated 2023
+
+---
+
+**Experience**
+
+*Backend Developer, Mirepoix Logistics - 2024 to 2025*
+
+Joined a small platform team supporting shipment tracking for regional carriers. Over the year I rebuilt the reporting service, cutting average report generation time from 9 seconds to under 2 seconds for the 40 most-used queries by redesigning how records were indexed and fetched. This work leaned heavily on **Data structures** - choosing the right ones for lookup-heavy paths was where most of the gain came from. I also maintained and extended internal APIs, including a set of **Express.js** services that handled route and status endpoints, and I rewrote part of a legacy **.NET** reporting module that had drifted out of sync with the newer tooling. Toward the end of the year I contributed to a pilot that used **Time series analysis** to flag unusual shipment delays from timestamped scan events, and sat in on early discussions about how **Artificial intelligence** components might be layered onto that same pipeline. A recurring part of the role was **Critical thinking** under incomplete information - reconciling contradictory carrier feeds and deciding which source to trust before shipping a fix. I also spent time on a small internal proof-of-concept exploring **Blockchain** for tamper-evident audit logs of status changes.
+
+---
+
+**Selected coursework and projects (university, 2019-2023)**
+
+Final-year project involved forecasting-based anomaly detection on sensor logs; coursework in algorithms, distributed systems, and databases. Comfortable reading unfamiliar codebases and asking the right questions before changing them.
+
+---
+
+**Skills**
+
+Time series analysis · Artificial intelligence · Critical thinking · .NET · Express.js · Blockchain · Data structures

@@ -1,0 +1,106 @@
+{
+  "id": "res-tmpl-00120",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "NLP",
+      "where": "header",
+      "quote": "mple.com | +91 08087 44250 / Lead Applied NLP Engineer /  / Areas of Expertise / Languages:",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Artificial intelligence",
+      "where": "education",
+      "quote": " hour. /  / Academic Qualifications / M.Sc in Artificial Intelligence, Bhadrachalam University of Technology,",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "SciPy",
+        "evidence_text": "SciPy",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 113
+      },
+      {
+        "name": "Problem solving",
+        "evidence_text": "Problem solving",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 120
+      },
+      {
+        "name": "Kanban",
+        "evidence_text": "Kanban",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 137
+      },
+      {
+        "name": "C Sharp",
+        "evidence_text": "C Sharp",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 151
+      },
+      {
+        "name": "Neural networks",
+        "evidence_text": "Neural networks",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 160
+      },
+      {
+        "name": "Time series analysis",
+        "evidence_text": "Time series analysis",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 177
+      },
+      {
+        "name": "SciPy",
+        "evidence_text": "SciPy",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 277
+      },
+      {
+        "name": "Problem solving",
+        "evidence_text": "Problem solving",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 411
+      },
+      {
+        "name": "Problem solving",
+        "evidence_text": "Problem solving",
+        "section": "projects",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 510
+      }
+    ],
+    "experience_years": 3.0,
+    "education": [
+      {
+        "degree": "M.Sc",
+        "field": "Artificial Intelligence",
+        "institution": "Bhadrachalam University of Technology",
+        "year": 2023
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+Nikhil Nair
+nikhil.nair@example.com | +91 03097 37627
+Staff Platform Reliability Engineer
+
+Areas of Expertise
+Languages: Probability, Operating systems, Data warehousing, AWS Lambda
+Tools: Tailwind, Agile, GitLab CI, Unit tests
+
+Career History
+Platform Reliability Engineer, Quillon Research (2025 - 2026)
+Standardised on GitLab CI across three reporting jobs, saving 3% compute.
+Platform Reliability Engineer, Sablefish Networks (2022 - 2025)
+Brought Agile into the release process, surfacing 25 defects pre-release.
+Platform Reliability Engineer, Quillon Research (2020 - 2022)
+Brought Data warehousing into the release process, surfacing 2 defects pre-release.
+Platform Reliability Engineer, Tandem Ironworks (2019 - 2020)
+Brought AWS Lambda into the release process, surfacing 12 defects pre-release.
+
+Selected Projects
+Harbour Watch (Agile) - it cut report preparation from a day to an hour.
+
+Academic Qualifications
+M.Sc in Artificial Intelligence, Bhadrachalam University of Technology, 2018

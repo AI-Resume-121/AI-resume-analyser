@@ -1,0 +1,33 @@
+**Harini Srivastava**
+
+---
+
+harini.srivastava@example.com
+
+*Senior Frontend Developer*
+
+---
+
+*Mirepoix Logistics | Frontend Developer | 2023 - 2026*
+
+Optimised application performance by implementing **Query optimisation**, reducing page load times by 80%
+
+Enhanced application performance and reliability utilizing **Dockerized** FrontEnd projects.
+
+Fixed fully functional application built with React Native performance issues that caused abnormally long user authentication times.
+
+Developed new features and tools using **GraphQL**
+
+Provided solutions and ideas for existing problems using **Problem solving** in ASP.NET.
+
+*Mirepoix Logistics | Frontend Developer | 2022 - 2023*
+
+Enhanced application performance and reliability utilizing **Dockerized** Rust FrontEnd projects.
+
+**Problem solving** whilst resolving user-related issues and rectifying cross-browser compatibility issues with ASP.NET
+
+*Education:*
+
+B.C.A in Computer Applications (Bhadrachalam University of Technology)
+
+[started 2017, graduated 2021.]

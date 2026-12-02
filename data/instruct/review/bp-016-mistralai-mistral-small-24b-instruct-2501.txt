@@ -1,0 +1,27 @@
+**Alexandra Hartley**
+
+**Contact**
+
+alexandra.hartley@example.com
+
+**Education**
+
+B.C.A. in Computer Applications, Konark Institute of Applied Sciences, 2022
+
+**Experience**
+
+**QA Automation Engineer**
+
+Mirepoix Logistics, Jan 2024 - Dec 2025
+
+75% of QA testing for applications implemented entirely automated via debugging and time series analysis.
+Implemented test-driven development and containerization
+Ensured enhancements of data analytics led to a 50% decrease in issue resolution time, and were critical to achieving milestones
+
+**QA Automation Engineer**
+
+*Sablefish Networks, Jan 2022 - Dec 2024*
+
+Built, operated, and maintained fast, reliable, and maintainable automated tests on MongoDB.
+With a focus on debugging, QA efficiency was improved by 40%.
+Conducted time series analysis to properly track and resolve issues and develop better test scenarios, which improved accuracy and reliability.

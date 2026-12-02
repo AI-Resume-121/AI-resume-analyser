@@ -1,0 +1,84 @@
+{
+  "id": "bp-009-deepseek-deepseek-v41-flash-1017",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "Data warehousing",
+        "evidence_text": "Data warehousing",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 486
+      },
+      {
+        "name": "Linux",
+        "evidence_text": "Linux",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 608
+      },
+      {
+        "name": "Mongo",
+        "evidence_text": "Mongo",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 732
+      },
+      {
+        "name": "Internet of things",
+        "evidence_text": "Internet of things",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 838
+      },
+      {
+        "name": "LLM",
+        "evidence_text": "LLM",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1015
+      },
+      {
+        "name": "Scala",
+        "evidence_text": "Scala",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1667
+      },
+      {
+        "name": "Kotlin",
+        "evidence_text": "Kotlin",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1676
+      },
+      {
+        "name": "Functional programming",
+        "evidence_text": "Functional programming",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1750
+      }
+    ],
+    "experience_years_required": 8.0,
+    "education_required": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

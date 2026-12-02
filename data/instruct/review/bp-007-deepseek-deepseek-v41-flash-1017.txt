@@ -1,0 +1,29 @@
+**Data Analyst (Mid-Level) - Insight & Modelling Team**
+*Northgate Analytics Group · Hybrid, 3 days on-site*
+
+We're a small analytics group embedded within a larger operations business, and we're looking for a mid-level analyst who can move between dashboards, models, and lightweight production tooling without needing a hand held. You'll own analysis end to end for two internal product lines and work directly with stakeholders who actually read your output.
+
+**What you'll be doing**
+
+You'll spend roughly half your week on applied modelling and the other half turning messy operational data into something decision-makers can act on. That includes building and maintaining machine learning pipelines, supporting an internal knowledge assistant built on Retrieval augmented generation, and contributing to a small Computer vision component used for document intake. Some of our internal tooling is written in Swift, and you'll be expected to read, modify, and extend it when analysis needs a front end. You'll also be the person who keeps our scikit-learn model suite healthy - retraining, validating, and documenting it as data drifts.
+
+**Essentials - you must have all of these**
+
+7 years of experience in a data analyst or applied modelling role
+A B.E. in Information Technology (or an equivalent qualification we can verify)
+Hands-on experience with Retrieval augmented generation in a production or near-production setting
+Practical Computer vision experience - preprocessing, model selection, evaluation
+Working proficiency in Swift for building or maintaining internal tools
+Strong command of scikit-learn for model development and evaluation
+
+**Bonus points - nice to have, not required**
+
+Experience designing and maintaining ETL workflows
+Familiarity with FastAPI for exposing models and data services
+Exposure to System design work on small-to-medium internal platforms
+
+**What we offer**
+
+A salary band of 18-24 LPA depending on experience, a learning budget you can actually use, and a team that reviews its own work honestly. We interview in three stages and give feedback either way.
+
+*Northgate Analytics Group is an equal opportunity employer. All names and details in this posting are illustrative.*

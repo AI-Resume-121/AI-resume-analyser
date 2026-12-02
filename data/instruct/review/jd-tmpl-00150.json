@@ -1,0 +1,76 @@
+{
+  "id": "jd-tmpl-00150",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "Schema design",
+        "evidence_text": "Schema design",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 199
+      },
+      {
+        "name": "Laravel",
+        "evidence_text": "Laravel",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 214
+      },
+      {
+        "name": "Jest",
+        "evidence_text": "Jest",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 223
+      },
+      {
+        "name": "Django REST Framework",
+        "evidence_text": "Django REST Framework",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 229
+      },
+      {
+        "name": "Containerization",
+        "evidence_text": "Containerization",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 386
+      },
+      {
+        "name": "Go lang",
+        "evidence_text": "Go lang",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 404
+      },
+      {
+        "name": "CICD",
+        "evidence_text": "CICD",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 413
+      }
+    ],
+    "experience_years_required": 2.0,
+    "education_required": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

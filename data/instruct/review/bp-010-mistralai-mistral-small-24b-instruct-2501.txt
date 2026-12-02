@@ -1,0 +1,61 @@
+**Aadya Patel**
+
+Email: aadya.patel@example.com
+
+Career Objective:
+
+To leverage my strong technical background and passion for UX design to excel as a Junior Frontend Developer and contribute effectively to innovative projects.
+
+Contact Information:
+Evergreen Apartments 17758
+Harborside Lane
+Old Country Town, NY 10557
+
+Education:
+
+**B.E. in Information Technology**
+
+Konark Institute of Applied Sciences
+Graduated: 2024
+
+High Honors, GPA 3.7 Out of 4.0.
+
+**Skills:**
+
+Bash scripting
+C#
+Compiler design
+Laravel
+Python3
+-System design
+-Tableau
+-UX design
+
+Professional Experience:
+
+**Frontend Developer, Quillon Research**
+
+2025 to 2026
+
+-Assisted in designing and implementing a front-end UI for a web application
+
+-Created and refined UX design
+-Collaborated with cross-functional teams to define, design, and ship new features
+
+**Frontend Developer, Tandem Ironworks**
+
+2024 to 2025
+
+-Developed
+-Entrenched the Laravel framework within our Web App.
+
+--Dramatically improved load times by 80% through optomization of Bash scripting and Python3 scripts.
+
+Created Tableau visualizations from competitor databases which resulted in 50% more accurate reports.
+
+Project Work:
+
+**Compiler Design**, 2024:
+-Programming Language Implementation in C,
+
+Passed automated test suite with highest marks among peers.

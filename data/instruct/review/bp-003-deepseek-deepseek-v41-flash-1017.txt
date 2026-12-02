@@ -1,0 +1,29 @@
+**Backend Developer (Entry Level) - Nimbus Forge Systems**
+
+We're a mid-sized product studio building data-heavy platforms for logistics and fintech clients. Our backend team is growing, and we're looking for someone at the start of their career who wants to work across a varied stack rather than specialize too early. This is a full-time, on-site role.
+
+**What we need you to bring**
+
+**Required**
+1 years of experience in backend or full-stack development (internships and serious project work count toward this)
+B.Tech in Computer Science and Engineering
+Hands-on exposure to Apache Cassandra for storing and querying large datasets
+Comfort with Data analysis - reading metrics, spotting trends, and turning findings into code or reports
+Working knowledge of Bootstrap for building and adjusting internal dashboards
+Experience with Tableau Desktop for visualizing operational data
+Understanding of Blockchain fundamentals and where decentralized ledgers make sense
+Familiarity with Angular.js for connecting frontend components to your APIs
+
+**Preferred**
+RoR
+Spark
+Nginx
+OWASP
+
+**A bit about the day-to-day**
+
+You'll rotate between maintaining existing services and building new endpoints, with plenty of pairing and code review. Expect to spend part of each week in the data layer, part of it wiring up frontend-facing APIs, and part of it preparing dashboards and reports for internal stakeholders. We value people who ask questions early and document what they learn.
+
+**How to apply**
+
+Send your resume and a short note about a project you're proud of. We review applications on a rolling basis and aim to respond within two weeks.

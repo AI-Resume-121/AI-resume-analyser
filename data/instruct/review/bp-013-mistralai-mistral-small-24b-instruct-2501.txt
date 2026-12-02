@@ -1,0 +1,47 @@
+**Mid-Level NLP Engineer (Job ID: MTXNLPE30)**
+
+Thistlewood University, Meadowbank Campus, Portland
+
+**About**
+
+Located in the heart of Portland, Thistlewood University is a leader in higher education, with campuses and operations across four states and a connected global network.
+
+**Our Vision**
+
+Our mission is to transform the lives of our students and the communities we serve through the power of learning, research and discovery. As a mid level NLP Engineer you will be a core part of that mission.
+
+This is a unique, exciting and challenging opportunity.
+
+**The Role** is based in Portland Oregon, and offers the possibility of hybrid working.
+
+Our MTEX Academic Resource Coordinator is already doing amazing things. Their global collaboration features have been a game changer for us, meaning we can generate and share information very efficiently. When you join the team, you'll take their efforts forward, looking at current capabilities and achievements with a fresh eye.
+
+In this role, we'll be asking you to:
+Enhance the university's NLP capabilities.
+Specialize in research and departmental administration information.
+Coordinate departmentally across our Portland Maine, Portland Oregon, and Portland Texas campuses.
+
+**Must have**
+You must be a confident data scientist. You enjoy tackling complex problems and learning new things. You are organised, have excellent written and spoken communication skills, and a Master of Technology in Data Science
+At least 4 years of experience is required
+Debugging of difficult code is expected.
+
+Proficiency in the following essential tools and skills.
+Working with NumPy is a must.
+HTML is not required but will be a bonus.
+Work with Python is core.
+Computer Vision : At least one Python module.
+You need Svelte, RAG and Matplotlib will be a bonus.
+Strong System design fundamentals.
+
+You are curious and interested in learning the importance that these areas play, what they offer and what they can mean to our research agenda and journey. You will be interested in finding out where they can take us.
+
+**Think this job is for you?**
+
+**Get in touch, let's talk..**
+
+Please submit your application through our website https://www.thistlewood.edu/jobs by the 25th August 2025.
+Your own cover letter
+Your own CV
+Links to any portfolio pieces or GitHub repositories that demonstrate your skills
+Details of your availability to interview and start.

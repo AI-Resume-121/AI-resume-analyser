@@ -1,0 +1,29 @@
+**Priya Raghunathan**
+priya.raghunathan@example.com
+
+---
+
+QA Automation Engineer with four years of hands-on experience across logistics and networking platforms. Comfortable owning test suites end to end, chasing down flaky failures, and turning vague bug reports into reproducible cases.
+
+**Experience**
+
+*QA Automation Engineer - Mirepoix Logistics (2024 to 2025)*
+Rebuilt the regression suite around a **Test driven development** workflow, cutting escaped defects by 38% over two release cycles.
+Wrote a **Debugging** playbook for intermittent failures in the shipment-tracking pipeline, reducing triage time from two days to under four hours.
+Introduced **Containerization** for the test environment so every engineer ran an identical stack, eliminating the "works on my machine" class of bugs.
+Queried **MongoDB** directly to validate document states after order ingestion, catching three data-integrity issues before production.
+Supported the **Data analytics** team by automating validation of daily aggregation outputs feeding the operations dashboard.
+
+*QA Automation Engineer - Sablefish Networks (2022 to 2024)*
+Automated end-to-end checks for network telemetry ingestion, applying **Time series analysis** to flag anomalous latency trends before customers noticed.
+Maintained and extended roughly 600 automated test cases across three product lines, raising overall coverage from 54% to 81%.
+Partnered with developers on **Test driven development** adoption, reviewing unit tests early and writing acceptance criteria alongside feature specs.
+Used structured **Debugging** sessions to isolate a memory leak in the collector service, saving an estimated 20 engineering hours per month.
+
+**Education**
+
+B.C.A in Computer Applications - Konark Institute of Applied Sciences, graduated 2022
+
+**Skills**
+
+Containerization · MongoDB · Test driven development · Time series analysis · Debugging · Data analytics

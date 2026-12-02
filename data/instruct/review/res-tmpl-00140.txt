@@ -1,0 +1,22 @@
+Rohan Mehta
+rohan.mehta@example.com | +91 07477 31251
+Staff Platform Reliability Engineer
+
+Areas of Expertise
+Serverless computing, Technical documentation, Prometheus, Scala, Unit testing
+
+Employment History
+Platform Reliability Engineer, Mirepoix Logistics (2023 - 2025)
+Standardised on Technical documentation across three reporting jobs, saving 30% compute.
+Platform Reliability Engineer, Quillon Research (2019 - 2022)
+Standardised on Scala across three reporting jobs, saving 3% compute.
+Platform Reliability Engineer, Quillon Research (2018 - 2019)
+Brought Serverless computing into the release process, surfacing 60 defects pre-release.
+Platform Reliability Engineer, Quillon Research (2017 - 2018)
+Standardised on Unit testing across three reporting jobs, saving 60% compute.
+
+Selected Projects
+Harbour Watch (Technical documentation) - it cut report preparation from a day to an hour.
+
+Academic Qualifications
+M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, 2016

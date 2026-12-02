@@ -1,0 +1,92 @@
+{
+  "id": "bp-001-deepseek-deepseek-v41-flash-1017",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Continuous integration",
+      "where": "body",
+      "quote": "n GCP, and experience with Jenkins in a continuous integration setting. /  / We require at least 8 years o",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Time series analysis",
+        "evidence_text": "Time series analysis",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 416
+      },
+      {
+        "name": "gRPC",
+        "evidence_text": "gRPC",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 568
+      },
+      {
+        "name": "Linear algebra",
+        "evidence_text": "Linear algebra",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 784
+      },
+      {
+        "name": "Matplotlib",
+        "evidence_text": "Matplotlib",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 946
+      },
+      {
+        "name": "React Native",
+        "evidence_text": "React Native",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1047
+      },
+      {
+        "name": "JUnit",
+        "evidence_text": "JUnit",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1226
+      },
+      {
+        "name": "GCP",
+        "evidence_text": "GCP",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1275
+      },
+      {
+        "name": "Jenkins",
+        "evidence_text": "Jenkins",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1300
+      }
+    ],
+    "experience_years_required": 8.0,
+    "education_required": [
+      {
+        "degree": "B.E.",
+        "field": "Information Technology",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

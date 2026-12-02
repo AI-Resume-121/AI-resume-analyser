@@ -1,0 +1,76 @@
+{
+  "id": "bp-012-mistralai-mistral-small-24b-instruct-2501",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "Unit testing",
+        "evidence_text": "Unit testing",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 300
+      },
+      {
+        "name": "CSS3",
+        "evidence_text": "CSS3",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 673
+      },
+      {
+        "name": "Debugging",
+        "evidence_text": "Debugging",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 741
+      },
+      {
+        "name": "Hugging Face Transformers",
+        "evidence_text": "Hugging Face Transformers",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 426
+      },
+      {
+        "name": "Model evaluation",
+        "evidence_text": "model evaluation",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 377
+      },
+      {
+        "name": "React Native",
+        "evidence_text": "React Native",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 171
+      },
+      {
+        "name": "FastAPI",
+        "evidence_text": "FastAPI",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 468
+      }
+    ],
+    "experience_years": 3.0,
+    "education": [
+      {
+        "degree": "B.E.",
+        "field": "Information Technology",
+        "institution": "Bhadrachalam University of Technology",
+        "year": 2022
+      }
+    ]
+  }
+}

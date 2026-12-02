@@ -1,0 +1,30 @@
+**Backend Developer (Mid-Level) - Vertexa Systems**
+
+We're growing our platform engineering group and looking for a backend developer who can take ownership of services end to end. You'll work alongside a small, senior team building and maintaining data-heavy backend systems for our clients.
+
+**Required**
+
+6 years of experience in backend development
+B.E. in Information Technology
+Strong command of Git for version control and collaborative workflows
+Solid grounding in Object oriented programming
+Hands-on experience with Neo4j for graph-based data modeling
+Demonstrated Project management skills - you'll coordinate tasks, timelines and cross-team dependencies
+Proficiency with Node for server-side development
+Experience with Time series analysis and handling time-stamped data at scale
+
+**Preferred**
+
+Familiarity with Selenium for automated testing
+Experience with Power BI for reporting and dashboards
+Exposure to Dart
+
+**What you'll do**
+
+Design, build and maintain backend services; model and query graph data; work with time-stamped datasets and analytics pipelines; collaborate with product and data teams; contribute to planning and estimation.
+
+**What we offer**
+
+A collaborative environment, room to grow into technical leadership, and competitive compensation.
+
+Vertexa Systems is an equal opportunity employer.

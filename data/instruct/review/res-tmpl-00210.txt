@@ -1,0 +1,21 @@
+Ananya Bose
+ananya.bose@example.com | +91 06926 81044
+Staff Platform Reliability Engineer
+
+Tech Stack
+Languages: Recommender systems, Dart, Elastic Search, Adobe XD
+Tools: Large language models, Algorithms, Power BI, TS
+
+Employment History
+Platform Reliability Engineer, Quillon Research (2023 - 2025)
+Standardised on Dart across three reporting jobs, saving 18% compute.
+Platform Reliability Engineer, Quillon Research (2022 - 2023)
+Brought Algorithms into the release process, surfacing 8 defects pre-release.
+Platform Reliability Engineer, Mirepoix Logistics (2021 - 2022)
+Brought TS into the release process, surfacing 25 defects pre-release.
+
+Selected Projects
+Sieve Notes (Large language models) - it cut report preparation from a day to an hour.
+
+Academic Qualifications
+M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, 2021

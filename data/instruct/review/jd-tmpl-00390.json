@@ -1,0 +1,76 @@
+{
+  "id": "jd-tmpl-00390",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "API design",
+        "evidence_text": "API design",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 189
+      },
+      {
+        "name": "Object oriented programming",
+        "evidence_text": "Object oriented programming",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 201
+      },
+      {
+        "name": "Communication",
+        "evidence_text": "Communication",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 230
+      },
+      {
+        "name": "Amazon Web Services",
+        "evidence_text": "Amazon Web Services",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 245
+      },
+      {
+        "name": "Apache Airflow",
+        "evidence_text": "Apache Airflow",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 400
+      },
+      {
+        "name": "Artificial intelligence",
+        "evidence_text": "Artificial intelligence",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 416
+      },
+      {
+        "name": "Rabbit MQ",
+        "evidence_text": "Rabbit MQ",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 441
+      }
+    ],
+    "experience_years_required": 5.0,
+    "education_required": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

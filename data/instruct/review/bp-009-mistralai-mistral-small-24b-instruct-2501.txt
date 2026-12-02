@@ -1,0 +1,28 @@
+**Senior Data Engineer - GreenLeaf Innovations**
+
+**About Us**
+
+At GreenLeaf Innovations we are dedicated to harnessing the power of data for groundbreaking solutions in the realm of the **internet of things**. We strive for a future where data is the air we breathe, and our purpose is to ensure that breath is pure, secure and frictionless.
+
+**We're looking for a Senior Data Engineer**
+
+**You must have:**
+A strong background in data warehousing and robust infrastructure
+Eight years of hands-on experience in data engineering roles with at least bachelor in computer applications (BCA)
+Experience in Linux environments and Mongo databases
+Exposure to leveraging Large Language Models (LLM) for data processing and insights
+
+**Your responsibilities:**
+Designing, building, and maintaining scalable and efficient data pipelines
+Collaborating with cross-functional teams to understand data requirements and deliver tailored solutions
+Ensuring data accuracy, consistency, and security
+
+You must make sure that you're **immersed** in data.
+You must **become the catalyst** that allows data-driven decisions.
+ -You must **have accurate data at all times**.
+
+**It helps if you have:**
+Proficiency in Scala and Kotlin programming languages
+Experience with functional programming paradigms
+
+Intrigued? We'd love to hear from you. Join us and be part of a team that's shaping the future of data-driven solutions.

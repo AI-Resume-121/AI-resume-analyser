@@ -1,0 +1,133 @@
+{
+  "id": "res-tmpl-00160",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "CHECK_SHORT_SKILL_SPANS": [
+    "JS"
+  ],
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "NLP",
+      "where": "header",
+      "quote": "ple.com | +91 05571 53669 / Staff Applied NLP Engineer /  / Tech Stack / Languages: Unit te",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Artificial intelligence",
+      "where": "education",
+      "quote": "eties. /  / Academic Qualifications / M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, ",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Unit tests",
+        "evidence_text": "Unit tests",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 106
+      },
+      {
+        "name": "Apache Cassandra",
+        "evidence_text": "Apache Cassandra",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 118
+      },
+      {
+        "name": "Vue",
+        "evidence_text": "Vue",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 136
+      },
+      {
+        "name": "GitHub Actions",
+        "evidence_text": "GitHub Actions",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 147
+      },
+      {
+        "name": "Data analysis",
+        "evidence_text": "Data analysis",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 163
+      },
+      {
+        "name": "Ansible",
+        "evidence_text": "Ansible",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 178
+      },
+      {
+        "name": "JS",
+        "evidence_text": "JS",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 187
+      },
+      {
+        "name": "Apache Cassandra",
+        "evidence_text": "Apache Cassandra",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 271
+      },
+      {
+        "name": "JS",
+        "evidence_text": "JS",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 416
+      },
+      {
+        "name": "Ansible",
+        "evidence_text": "Ansible",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 539
+      },
+      {
+        "name": "Data analysis",
+        "evidence_text": "Data analysis",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 657
+      },
+      {
+        "name": "Vue",
+        "evidence_text": "Vue",
+        "section": "projects",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 762
+      }
+    ],
+    "experience_years": 8.0,
+    "education": [
+      {
+        "degree": "M.Sc",
+        "field": "Artificial Intelligence",
+        "institution": "Konark Institute of Applied Sciences",
+        "year": 2016
+      }
+    ]
+  }
+}

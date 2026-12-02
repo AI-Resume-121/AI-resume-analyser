@@ -1,0 +1,114 @@
+{
+  "id": "bp-003-mistralai-mistral-small-24b-instruct-2501",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Data visualization",
+      "where": "body",
+      "quote": "s. / Familiarity with Tableau Desktop for data visualization and creating interactive dashboards. / Kn",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Agile",
+      "where": "title",
+      "quote": "e solutions for various industries. Our agile team is growing, and we're looking for ",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Apache Cassandra",
+        "evidence_text": "Apache Cassandra",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 951
+      },
+      {
+        "name": "Data analysis",
+        "evidence_text": "Data analysis",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1030
+      },
+      {
+        "name": "Bootstrap",
+        "evidence_text": "Bootstrap",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1113
+      },
+      {
+        "name": "Tableau Desktop",
+        "evidence_text": "Tableau Desktop",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1197
+      },
+      {
+        "name": "Blockchain",
+        "evidence_text": "Blockchain",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1286
+      },
+      {
+        "name": "Angular.js",
+        "evidence_text": "Angular.js",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1387
+      },
+      {
+        "name": "RoR",
+        "evidence_text": "RoR",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1486
+      },
+      {
+        "name": "Spark",
+        "evidence_text": "Spark",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1564
+      },
+      {
+        "name": "Nginx",
+        "evidence_text": "Nginx",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1640
+      },
+      {
+        "name": "OWASP",
+        "evidence_text": "OWASP",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1713
+      }
+    ],
+    "experience_years_required": 1.0,
+    "education_required": [
+      {
+        "degree": "B.Tech",
+        "field": "Computer Science and Engineering",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

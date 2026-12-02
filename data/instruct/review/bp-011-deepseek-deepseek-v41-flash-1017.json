@@ -1,0 +1,76 @@
+{
+  "id": "bp-011-deepseek-deepseek-v41-flash-1017",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "GraphQL",
+        "evidence_text": "GraphQL",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 667
+      },
+      {
+        "name": "Git",
+        "evidence_text": "Git",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 779
+      },
+      {
+        "name": "Continuous deployment",
+        "evidence_text": "Continuous deployment",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 854
+      },
+      {
+        "name": "OAuth",
+        "evidence_text": "OAuth",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 721
+      },
+      {
+        "name": "C++",
+        "evidence_text": "C++",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1506
+      },
+      {
+        "name": "ETL",
+        "evidence_text": "ETL",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1582
+      },
+      {
+        "name": "Jira",
+        "evidence_text": "Jira",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1613
+      }
+    ],
+    "experience_years_required": 7.0,
+    "education_required": [
+      {
+        "degree": "B.Tech",
+        "field": "Computer Science and Engineering",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

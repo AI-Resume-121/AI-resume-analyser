@@ -1,0 +1,68 @@
+{
+  "id": "jd-tmpl-00230",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "RoR",
+        "evidence_text": "RoR",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 188
+      },
+      {
+        "name": "Data structures",
+        "evidence_text": "Data structures",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 193
+      },
+      {
+        "name": "Algorithms",
+        "evidence_text": "Algorithms",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 210
+      },
+      {
+        "name": "React Native",
+        "evidence_text": "React Native",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 222
+      },
+      {
+        "name": "Nginx",
+        "evidence_text": "Nginx",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 362
+      },
+      {
+        "name": "Model evaluation",
+        "evidence_text": "Model evaluation",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 369
+      }
+    ],
+    "experience_years_required": 1.0,
+    "education_required": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

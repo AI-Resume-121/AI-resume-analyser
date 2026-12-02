@@ -1,0 +1,23 @@
+Kabir Rao
+kabir.rao@example.com | +91 02071 39629
+Staff Platform Reliability Engineer
+
+Areas of Expertise
+Languages: Query optimization, Core Java, Continuous deployment
+Tools: Microsoft SQL Server, Selenium, CSS
+
+Career History
+Platform Reliability Engineer, Mirepoix Logistics (2021 - 2024)
+Standardised on Core Java across three reporting jobs, saving 35% compute.
+Platform Reliability Engineer, Tandem Ironworks (2018 - 2021)
+Brought Selenium into the release process, surfacing 18 defects pre-release.
+Platform Reliability Engineer, Tandem Ironworks (2015 - 2017)
+Brought CSS into the release process, surfacing 8 defects pre-release.
+Platform Reliability Engineer, Quillon Research (2014 - 2015)
+Brought Microsoft SQL Server into the release process, surfacing 60 defects pre-release.
+
+Selected Projects
+Harbour Watch (Continuous deployment) - it was adopted by two student societies.
+
+Academic Qualifications
+M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, 2013

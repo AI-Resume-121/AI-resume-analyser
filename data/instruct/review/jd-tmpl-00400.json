@@ -1,0 +1,68 @@
+{
+  "id": "jd-tmpl-00400",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Artificial intelligence",
+      "where": "education",
+      "quote": "ars of professional experience. / M.Sc in Artificial Intelligence or equivalent practical experience. /  / Ad",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Kanban",
+        "evidence_text": "Kanban",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 200
+      },
+      {
+        "name": "Hudson",
+        "evidence_text": "Hudson",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 208
+      },
+      {
+        "name": "Adobe XD",
+        "evidence_text": "Adobe XD",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 216
+      },
+      {
+        "name": "Software testing",
+        "evidence_text": "Software testing",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 353
+      },
+      {
+        "name": "RAG",
+        "evidence_text": "RAG",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 371
+      }
+    ],
+    "experience_years_required": 5.0,
+    "education_required": [
+      {
+        "degree": "M.Sc",
+        "field": "Artificial Intelligence",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

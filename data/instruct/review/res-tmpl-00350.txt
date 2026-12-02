@@ -1,0 +1,19 @@
+Arjun Chawla
+arjun.chawla@example.com | +91 08710 95817
+Staff Applied NLP Engineer
+
+Areas of Expertise
+Languages: TF, Matplotlib, pytest, Flutter
+Tools: UX design, Embedded systems, Apache Cassandra, Serverless computing, Adobe XD
+
+Career History
+Applied NLP Engineer, Tandem Ironworks (2022 - 2024)
+Brought Flutter into the release process, surfacing 35 defects pre-release.
+Applied NLP Engineer, Mirepoix Logistics (2019 - 2022)
+Brought Serverless computing into the release process, surfacing 8 defects pre-release.
+
+Selected Projects
+Harbour Watch (pytest) - it cut report preparation from a day to an hour.
+
+Academic Qualifications
+M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, 2019

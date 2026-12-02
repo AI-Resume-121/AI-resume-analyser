@@ -1,0 +1,46 @@
+**Full Stack Developer**
+
+GalinTech Solutions is looking to expand our team with a mid-level full stack developer. Take this role as a chance to build with responsive teams and work in agile environments. Boost your skills with our demanding and fun projects!
+
+**What we are looking for:**
+
+**7 years of experience**
+
+**Has:**
+
+Proficient use of *GraphQL* and *Git* supported by a strong track record of designing, developing, testing, deploying, and maintaining robust applications
+
+A bachelor's degree in *Computer Science and Engineering*
+
+**Familiarity with:**
+
+Implementing *Continuous deployment* pipelines
+
+This applies to:
+Developing and integrating secure *OAuth* flows
+
+Developing and implementing interactive components, software testing, and creating reusable modules.
+Delivering high-quality code, delivering comprehensive interface standards, and performing unit testing and integration testing.
+
+**Has:**
+
+Skills as a leader in brainstorming sessions, specifying business requirements, and scope management.
+
+**Would Find the following useful:**
+
+*Preferred*
+
+Working knowledge of C++**
+
+Experience in ETL processes**
+
+Worked with Jira**
+
+Being organized and methodical, having a keen eye for detail
+
+Early career snippets to show evidence of enhancing an existing system, designing a new feature with a focus on user experience, and managing a project with an end-to-end focus will give you an advantage. We prize collaboration and knowledge sharing.
+ Send us a note detailing your journey as a full-stack developer, your favourite languages, and the methodology you employ to solve problems.
+
+Enjoy recreating software according to requirements, designing structures, drafting code, and then monitoring it for good performance? This is where you belong! Join us as we navigate the tide!
+
+*We are an equal opportunities employer. GalinTech Solutions welcomes and encourages applications from people with diverse backgrounds and experiences.*

@@ -1,0 +1,19 @@
+Tara Chawla
+tara.chawla@example.com | +91 02660 14097
+Staff Platform Reliability Engineer
+
+Areas of Expertise
+Languages: Java, Keras, Amazon Web Services, Query optimisation
+Tools: TDD, Linear algebra, Time series analysis, Android development, Leadership
+
+Employment History
+Platform Reliability Engineer, Mirepoix Logistics (2023 - 2026)
+Standardised on TDD across three reporting jobs, saving 12% compute.
+Platform Reliability Engineer, Tandem Ironworks (2020 - 2023)
+Brought Leadership into the release process, surfacing 40 defects pre-release.
+
+Selected Projects
+Harbour Watch (Keras) - it cut report preparation from a day to an hour.
+
+Academic Qualifications
+M.Sc in Artificial Intelligence, Bhadrachalam University of Technology, 2019

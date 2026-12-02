@@ -1,0 +1,103 @@
+{
+  "id": "bp-006-deepseek-deepseek-v41-flash-1017",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "CHECK_SHORT_SKILL_SPANS": [
+    "R"
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Mentoring",
+        "evidence_text": "Mentoring",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 892
+      },
+      {
+        "name": "HashiCorp Terraform",
+        "evidence_text": "HashiCorp Terraform",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 654
+      },
+      {
+        "name": "DataViz",
+        "evidence_text": "DataViz",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1074
+      },
+      {
+        "name": "Node",
+        "evidence_text": "Node",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1946
+      },
+      {
+        "name": "Git",
+        "evidence_text": "Git",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1474
+      },
+      {
+        "name": "Adobe XD",
+        "evidence_text": "Adobe XD",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 2032
+      },
+      {
+        "name": "Kube",
+        "evidence_text": "Kube",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 767
+      },
+      {
+        "name": "Vue.js",
+        "evidence_text": "Vue.js",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1601
+      },
+      {
+        "name": "R",
+        "evidence_text": "R",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1095
+      },
+      {
+        "name": "OWASP",
+        "evidence_text": "OWASP",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1364
+      }
+    ],
+    "experience_years": 5.0,
+    "education": [
+      {
+        "degree": "M.Tech",
+        "field": "Data Science",
+        "institution": "Pallava Institute of Engineering",
+        "year": 2019
+      }
+    ]
+  }
+}

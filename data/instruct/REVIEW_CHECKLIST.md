@@ -82,6 +82,55 @@ evaluation harness refuses unverified test labels.
 - [ ] **Section attribution.** Does `section` match where the mention actually
       sits?
 
+- [ ] **Possible missing skills (`MAYBE_MISSING_FROM_GOLD`).** Each file lists
+      skills the document mentions that the gold label omits, found with the
+      same matching rule the pipeline uses. **Gold decides what counts as a
+      miss for every system under evaluation**, so a skill left out of gold
+      silently penalises every system that finds it.
+
+      Each entry has a `where`:
+
+      | `where` | What it means |
+      |---|---|
+      | `body` | In running text — **read these first**, they are usually real |
+      | `education` | In a degree field: `M.Sc in Artificial Intelligence` names a subject, not a skill |
+      | `title` | Inside a role name: `NLP Engineer` is a job title |
+      | `header` | In the top lines, where names and titles live |
+
+      Set `"add_to_gold": true` on any you accept **and** add it to
+      `label.skills` with its own `evidence_text`. The flag alone changes
+      nothing; it is a record of your decision.
+
+      Over-reporting is expected — the finder is recall-oriented and cannot
+      tell "I use Excel at home" from a skill claim. Rejecting an entry is a
+      normal outcome, not a failure.
+
+#### If you add an extra to one half of a pair
+
+The 30 free-form test documents are **15 pairs**: two renderings of the same
+fact-set, one per model. Both halves start with an identical gold skill set,
+which is what lets the paired comparison attribute a difference to writing
+style rather than to the facts.
+
+Adding a skill to one half breaks that symmetry, and **that is allowed**. The
+paired comparison scores **per-document F1** and then compares the two scores
+within each pair, so each document is graded against its own gold. A skill
+genuinely present in one rendering and absent from the other belongs in one
+gold label only — forcing them to match would be the error.
+
+What to avoid is adding a skill to one half **out of inattention** when it is
+present in both. If you accept an extra, check the pair's other file (same
+`bp-NNN` prefix, different model suffix) for the same skill. The pair's two
+`.json` files are named:
+
+```
+bp-004-deepseek-deepseek-v41-flash-1017.json
+bp-004-mistralai-mistral-small-24b-instruct-2501.json
+```
+
+`apply` records any divergence, and `DATASET.md` notes it alongside the paired
+results.
+
 ### 2. Job descriptions only
 
 - [ ] **must_have vs nice_to_have.** Does the cue wording genuinely support the

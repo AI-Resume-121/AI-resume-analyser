@@ -1,0 +1,37 @@
+**Nivaan R. Kulkarni**
+nivaan.kulkarni@example.com · Bengaluru, IN
+
+---
+
+**Profile** - Junior frontend developer with two years of production experience, strongest at turning dense interface requirements into calm, usable screens. Comfortable moving between design conversations and code review; happiest when a feature ships and the support tickets go quiet.
+
+---
+
+**Experience**
+
+*Frontend Developer* - **Quillon Research**, 2025-2026
+Rebuilt the client reporting dashboard's chart layer, cutting first-render time by 41% on mid-range laptops and reducing scroll jank complaints from weekly to near zero.
+Partnered with analysts to wire Tableau extracts into an in-app summary view, so non-technical staff could read trends without opening a second tool.
+Ran the small design-system cleanup: consolidated spacing tokens and button variants that had drifted across three product areas.
+Sat in on system design reviews for the notifications service and argued (successfully) for a simpler event contract on the frontend side.
+Wrote Bash scripting helpers for local environment spin-up, which new hires now use on day one.
+
+*Frontend Developer* - **Tandem Ironworks**, 2024-2025
+Shipped the customer account area end to end, including a self-serve order history that reduced "where is my order" emails by roughly 30%.
+Collaborated with a UX design contractor on a checkout flow rewrite; usability test task completion rose from 68% to 89% across two rounds.
+Maintained a small internal admin panel built alongside a Laravel-backed service, handling the view layer and validation states.
+Automated screenshot regression checks with a Bash scripting script chained into CI, catching 12 layout regressions before release.
+
+---
+
+**Skills**
+Bash scripting · C# · System design · Compiler design · UX design · Laravel · Tableau · Python3
+
+---
+
+**Education**
+B.E. in Information Technology - Konark Institute of Applied Sciences, 2024
+
+---
+
+**Elsewhere** - Maintains a small compiler playground in the browser as a side project (toy grammar, live parse tree); reads far too many postmortems.

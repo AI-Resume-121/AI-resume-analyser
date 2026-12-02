@@ -65,13 +65,17 @@ from data.gen.instruct_schema import (  # noqa: E402
     write_jsonl,
 )
 from app.skills.evidence import is_short_skill  # noqa: E402
+from app.skills.unlabelled import build_vocabulary, find_unlabelled  # noqa: E402
 from data.gen.spans import SpanNotFound, locate_span  # noqa: E402
 
 DEFAULT_LABELS = PROJECT_ROOT / "data" / "instruct" / "splits" / "test.jsonl"
 DEFAULT_REVIEW_DIR = PROJECT_ROOT / "data" / "instruct" / "review"
 
 
-def to_editable(example: InstructExample) -> dict[str, Any]:
+def to_editable(
+    example: InstructExample,
+    vocabulary: list[tuple[str, str, bool]] | None = None,
+) -> dict[str, Any]:
     """Convert a stored label into the human-editable form."""
     output = dict(example.output)
     skills = [
@@ -102,6 +106,24 @@ def to_editable(example: InstructExample) -> dict[str, Any]:
     }
     if short:
         editable["CHECK_SHORT_SKILL_SPANS"] = short
+
+    # Skills the document mentions that gold omits. A gold label decides what
+    # counts as a miss for every system under evaluation, so an omission here
+    # would silently penalise every system that finds the skill. Body-context
+    # entries sort first: the rest sit in a degree field, a job title or a
+    # header, where a skill word names a qualification or a role.
+    if vocabulary is not None:
+        extras = find_unlabelled(example.input, example.output["skills"], vocabulary)
+        if extras:
+            editable["MAYBE_MISSING_FROM_GOLD"] = [
+                {
+                    "skill": extra.surface,
+                    "where": extra.context_kind,
+                    "quote": extra.quote,
+                    "add_to_gold": False,
+                }
+                for extra in sorted(extras, key=lambda e: (not e.likely_real, e.start))
+            ]
     editable["label"] = {"skills": skills, **output}
     return editable
 
@@ -142,6 +164,7 @@ def from_editable(
 def export(labels: Path, review_dir: Path, *, overwrite: bool) -> None:
     """Write one .txt + .json pair per example."""
     review_dir.mkdir(parents=True, exist_ok=True)
+    vocabulary = build_vocabulary(load_taxonomy(), load_alias_map())
     written = skipped = 0
     for example in read_jsonl(labels):
         json_path = review_dir / f"{example.id}.json"
@@ -150,7 +173,7 @@ def export(labels: Path, review_dir: Path, *, overwrite: bool) -> None:
             continue
         (review_dir / f"{example.id}.txt").write_text(example.input, encoding="utf-8")
         json_path.write_text(
-            json.dumps(to_editable(example), indent=2, ensure_ascii=False) + "\n",
+            json.dumps(to_editable(example, vocabulary), indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
         written += 1
@@ -166,6 +189,38 @@ def export(labels: Path, review_dir: Path, *, overwrite: bool) -> None:
         print("Check those spans point at the skill and not an unrelated letter:")
         for name in flagged:
             print(f"  {name}")
+
+    _print_unlabelled_summary(review_dir)
+
+
+def _print_unlabelled_summary(review_dir: Path) -> None:
+    """Summarise possible missing gold skills across the exported files."""
+    from collections import Counter
+
+    docs_with = total = body_docs = 0
+    kinds: Counter[str] = Counter()
+    for path in sorted(review_dir.glob("*.json")):
+        extras = json.loads(path.read_text(encoding="utf-8")).get(
+            "MAYBE_MISSING_FROM_GOLD"
+        ) or []
+        if not extras:
+            continue
+        docs_with += 1
+        total += len(extras)
+        kinds.update(entry["where"] for entry in extras)
+        if any(entry["where"] == "body" for entry in extras):
+            body_docs += 1
+
+    if not total:
+        return
+    print()
+    print(f"{total} possible missing gold skill(s) across {docs_with} document(s).")
+    print(f"  by context: {dict(kinds)}")
+    print(f"  {kinds.get('body', 0)} sit in body text, across {body_docs} document(s) "
+          "- read those first.")
+    print("  The rest sit in a degree field, a job title or a header line, where a")
+    print("  skill word names a qualification or a role rather than a claim to it.")
+    print('  Set "add_to_gold": true on any you accept, and add it to label.skills.')
 
 
 def status(labels: Path, review_dir: Path) -> None:

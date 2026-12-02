@@ -1,0 +1,68 @@
+{
+  "id": "jd-tmpl-00220",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "Computer vision",
+        "evidence_text": "Computer vision",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 199
+      },
+      {
+        "name": "Jira",
+        "evidence_text": "Jira",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 216
+      },
+      {
+        "name": "Teamwork",
+        "evidence_text": "Teamwork",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 222
+      },
+      {
+        "name": "CSharp",
+        "evidence_text": "CSharp",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 232
+      },
+      {
+        "name": "Code review",
+        "evidence_text": "Code review",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 374
+      },
+      {
+        "name": "Angular.js",
+        "evidence_text": "Angular.js",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 387
+      }
+    ],
+    "experience_years_required": 0.0,
+    "education_required": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

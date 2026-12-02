@@ -1,0 +1,106 @@
+{
+  "id": "bp-002-mistralai-mistral-small-24b-instruct-2501",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Data visualization",
+      "where": "body",
+      "quote": "boration and teamwork skills / Matplotlib data visualization / Continuous deployment / Communication wit",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Communication",
+      "where": "body",
+      "quote": "ata visualization / Continuous deployment / Communication with stakeholders /  / --- /  / **Work Experien",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Matplotlib",
+        "evidence_text": "Matplotlib",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 510
+      },
+      {
+        "name": "Teamwork",
+        "evidence_text": "teamwork",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 303
+      },
+      {
+        "name": "Distributed systems",
+        "evidence_text": "Distributed systems",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 371
+      },
+      {
+        "name": "Stakeholder management",
+        "evidence_text": "stakeholder management",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 153
+      },
+      {
+        "name": "GitHub Actions",
+        "evidence_text": "GitHub Actions",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 422
+      },
+      {
+        "name": "Data structures",
+        "evidence_text": "data structures",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 858
+      },
+      {
+        "name": "Dart",
+        "evidence_text": "Dart",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 234
+      },
+      {
+        "name": "Continuous deployment",
+        "evidence_text": "Continuous deployment",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 540
+      },
+      {
+        "name": "Nginx",
+        "evidence_text": "Nginx",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 398
+      }
+    ],
+    "experience_years": 5.0,
+    "education": [
+      {
+        "degree": "B.E.",
+        "field": "Information Technology",
+        "institution": "Konark Institute of Applied Sciences",
+        "year": 2018
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+Meera Iyer
+meera.iyer@example.com | +91 04301 29842
+Lead Applied NLP Engineer
+
+Areas of Expertise
+Languages: Vue.js, Jest, Compiler design
+Tools: SQL, Neo4j, Data analytics, API design
+
+Career History
+Applied NLP Engineer, Tandem Ironworks (2022 - 2024)
+Standardised on Jest across three reporting jobs, saving 30% compute.
+Applied NLP Engineer, Sablefish Networks (2020 - 2021)
+Brought Data analytics into the release process, surfacing 25 defects pre-release.
+
+Selected Projects
+Harbour Watch (Compiler design) - it cut report preparation from a day to an hour.
+
+Academic Qualifications
+B.C.A in Computer Applications, Konark Institute of Applied Sciences, 2020

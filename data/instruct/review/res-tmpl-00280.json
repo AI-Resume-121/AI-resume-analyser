@@ -1,0 +1,92 @@
+{
+  "id": "res-tmpl-00280",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Artificial intelligence",
+      "where": "education",
+      "quote": " hour. /  / Academic Qualifications / M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, ",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "SQL",
+        "evidence_text": "SQL",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 100
+      },
+      {
+        "name": "Angular",
+        "evidence_text": "Angular",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 105
+      },
+      {
+        "name": "Natural language processing",
+        "evidence_text": "Natural language processing",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 114
+      },
+      {
+        "name": "ETL",
+        "evidence_text": "ETL",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 143
+      },
+      {
+        "name": "Continuous deployment",
+        "evidence_text": "Continuous deployment",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 148
+      },
+      {
+        "name": "SQL",
+        "evidence_text": "SQL",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 256
+      },
+      {
+        "name": "Natural language processing",
+        "evidence_text": "Natural language processing",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 392
+      },
+      {
+        "name": "Natural language processing",
+        "evidence_text": "Natural language processing",
+        "section": "projects",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 514
+      }
+    ],
+    "experience_years": 5.0,
+    "education": [
+      {
+        "degree": "M.Sc",
+        "field": "Artificial Intelligence",
+        "institution": "Konark Institute of Applied Sciences",
+        "year": 2020
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+Join Quillon Research as a Staff Platform Reliability Engineer.
+
+What you will do
+Design, build and maintain production systems alongside a team of engineers.
+
+Qualifications
+Mandatory experience with PHP7, Object oriented programming, Data analysis, Compiler design, OWASP, Distributed systems
+At least 3 years of professional experience.
+M.Sc in Artificial Intelligence or equivalent practical experience.
+
+We would also welcome MSSQL, ES2015, Model evaluation

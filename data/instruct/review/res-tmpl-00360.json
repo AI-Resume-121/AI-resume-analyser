@@ -1,0 +1,92 @@
+{
+  "id": "res-tmpl-00360",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "NLP",
+      "where": "header",
+      "quote": "mple.com | +91 02293 52014 / Lead Applied NLP Engineer /  / Tech Stack / Debugging, Google ",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Debugging",
+        "evidence_text": "Debugging",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 88
+      },
+      {
+        "name": "Google Cloud Platform",
+        "evidence_text": "Google Cloud Platform",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 99
+      },
+      {
+        "name": "Agile",
+        "evidence_text": "Agile",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 122
+      },
+      {
+        "name": "C++",
+        "evidence_text": "C++",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 129
+      },
+      {
+        "name": "Blockchain",
+        "evidence_text": "Blockchain",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 134
+      },
+      {
+        "name": "Agile",
+        "evidence_text": "Agile",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 230
+      },
+      {
+        "name": "Debugging",
+        "evidence_text": "Debugging",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 355
+      },
+      {
+        "name": "Debugging",
+        "evidence_text": "Debugging",
+        "section": "projects",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 448
+      }
+    ],
+    "experience_years": 5.0,
+    "education": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": "Konark Institute of Applied Sciences",
+        "year": 2019
+      }
+    ]
+  }
+}

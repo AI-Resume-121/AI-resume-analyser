@@ -1,0 +1,16 @@
+Nithin Ravoori - nithin.ravoori@example.com
+
+Frontend Developer with three years of product-facing experience, comfortable owning features from first sketch to post-release fixes.
+
+EXPERIENCE
+
+Frontend Developer, Sablefish Networks - 2023 to 2026
+Joined a small product team building a customer-facing dashboard. Rebuilt the styling layer with CSS3, replacing an inconsistent mix of inline styles and one-off rules with a shared set of tokens and components; cut average page render time by 38% across the twelve most-used screens. Handled cross-browser quirks, responsive breakpoints, and accessibility fixes along the way. Debugging occupied a steady share of the week - chasing layout regressions, event-handling edge cases, and state bugs that only appeared under specific user flows. Introduced Unit testing for the component library, bringing coverage from near zero to 71% and catching a recurring pricing-display defect before it reached customers. Worked closely with backend engineers on API contracts, and delivered a FastAPI-based internal service for serving form validation rules to the frontend so business logic stayed in one place. Also prototyped a companion mobile client in React Native, shipping an early internal build used by the field team for on-site data entry.
+
+EDUCATION
+
+B.E. in Information Technology, Bhadrachalam University of Technology, graduated 2022.
+
+ADDITIONAL SKILLS
+
+Model evaluation, focused on comparing outputs across candidate models during a side project and documenting where each one drifted. Hugging Face Transformers, used to run and fine-tune small text models for that same project; the aim was practical familiarity rather than research.

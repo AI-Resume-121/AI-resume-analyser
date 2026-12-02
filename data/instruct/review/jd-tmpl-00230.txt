@@ -1,0 +1,11 @@
+Join Quillon Research as a Lead Platform Reliability Engineer.
+
+What you will do
+Design, build and maintain production systems alongside a team of engineers.
+
+Requirements
+Non-negotiable: RoR, Data structures, Algorithms, React Native
+At least 1 years of professional experience.
+B.C.A in Computer Applications or equivalent practical experience.
+
+Advantageous: Nginx, Model evaluation

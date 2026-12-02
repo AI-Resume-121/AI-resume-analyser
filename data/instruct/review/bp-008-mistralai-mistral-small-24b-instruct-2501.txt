@@ -1,0 +1,31 @@
+# Emily Johnson
+Email: emily.johnson@example.com
+
+### Backend Developer 2024 to 2025
+Mirepoix Logistics
+
+Developed and maintained backend systems ensuring 99.5% uptime.
+
+Reduced data load time by 40% by implementing Express.js and .NET frameworks within the time series analysis data journey.
+Collaborated with data scientists to integrate Analytical models on data structures to automate routine processes
+
+Took on a Blockchain project that standardised solutions to existing backend tasks that increased development speeds.
+
+Sharp critical thinking was applied to system requirements and design specification to ensure optimal product delivery
+
+Utilized appropriate data structures in order to increase speed and efficiency in all aspects of the range of projects
+
+### Education
+
+**B.Tech in Computer Science and Engineering - 2018 - 2023**
+Bhadrachalam University of Technology
+
+### Skills:
+
+Artificial intelligence
+Critical thinking
+Express.js
+data structures
+Time series analysis
+.NET
+Blockchain

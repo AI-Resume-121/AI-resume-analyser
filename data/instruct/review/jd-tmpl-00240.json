@@ -1,0 +1,76 @@
+{
+  "id": "jd-tmpl-00240",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "Node",
+        "evidence_text": "Node",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 190
+      },
+      {
+        "name": "Jira",
+        "evidence_text": "Jira",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 196
+      },
+      {
+        "name": "Dart",
+        "evidence_text": "Dart",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 202
+      },
+      {
+        "name": "Oracle Database",
+        "evidence_text": "Oracle Database",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 208
+      },
+      {
+        "name": "Time series analysis",
+        "evidence_text": "Time series analysis",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 351
+      },
+      {
+        "name": "CSS3",
+        "evidence_text": "CSS3",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 373
+      },
+      {
+        "name": "Android development",
+        "evidence_text": "Android development",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 379
+      }
+    ],
+    "experience_years_required": 5.0,
+    "education_required": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

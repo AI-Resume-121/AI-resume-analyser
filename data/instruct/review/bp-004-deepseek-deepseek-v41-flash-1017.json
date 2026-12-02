@@ -1,0 +1,88 @@
+{
+  "id": "bp-004-deepseek-deepseek-v41-flash-1017",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "CHECK_SHORT_SKILL_SPANS": [
+    "AI",
+    "C"
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Probability",
+        "evidence_text": "Probability",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 567
+      },
+      {
+        "name": "C",
+        "evidence_text": "C",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1016
+      },
+      {
+        "name": "ECMAScript",
+        "evidence_text": "ECMAScript",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1135
+      },
+      {
+        "name": "Continuous deployment",
+        "evidence_text": "Continuous deployment",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 376
+      },
+      {
+        "name": "AI",
+        "evidence_text": "AI",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 778
+      },
+      {
+        "name": "C++",
+        "evidence_text": "C++",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1016
+      },
+      {
+        "name": "User experience design",
+        "evidence_text": "User experience design",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1218
+      },
+      {
+        "name": "pandas",
+        "evidence_text": "pandas",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 697
+      }
+    ],
+    "experience_years": 8.0,
+    "education": [
+      {
+        "degree": "B.Tech",
+        "field": "Computer Science and Engineering",
+        "institution": "Pallava Institute of Engineering",
+        "year": 2014
+      }
+    ]
+  }
+}

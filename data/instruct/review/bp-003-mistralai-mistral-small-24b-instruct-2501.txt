@@ -1,0 +1,37 @@
+**Job Title: Entry-Level Backend Developer**
+
+**Location:** Metroville, NY
+
+**About Us:**
+GreenLeaf Technologies is a innovative tech company based in Metroville. We specialize in developing cutting-edge solutions for various industries. Our agile team is growing, and we're looking for a passionate Entry-Level Backend Developer to join us on this exciting journey.
+
+**Job Summary:**
+We are seeking a motivated and detail-oriented Backend Developer to join our dynamic team. The ideal candidate will have a strong foundation in backend development and a keen interest in data analysis. In this role, you will work closely with our team of developers to design and implement scalable and efficient backend solutions. If you are eager to learn and grow in a collaborative environment, we would love to hear from you!
+
+The requirements:
+1 year experience is needed
+
+We expect:
+A B.Tech in Computer Science and Engineering.
+
+**Required:**
+Proficiency in Apache Cassandra for distributed data storage and management.
+Strong skills in Data analysis for optimizing system performance and functionality.
+Experience with Bootstrap for creating responsive and mobile-ready web interfaces.
+Familiarity with Tableau Desktop for data visualization and creating interactive dashboards.
+Knowledge of Blockchain technology and its applications in secure and transparent data management.
+Proficiency in Angular.js for building dynamic and interactive web applications.
+
+**Preferred:**
+
+Experience with RoR for developing robust and maintainable web applications.
+Familiarity with Spark for processing and analyzing large datasets efficiently.
+Knowledge of Nginx for server configuration and reverse proxy setup.
+Understanding of OWASP guidelines to ensure secure software development practices.
+
+**Responsibilities:**
+Collaborate with our team of developers to design and implement backend solutions.
+Write clean, efficient, and maintainable code for our backend systems.
+Tasked with optimizing system performance and functionality.
+Assist in integrating and validating user interface designs.
+Stay up-to-date with the latest industry trends and best practices.

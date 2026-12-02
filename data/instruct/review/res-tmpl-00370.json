@@ -1,0 +1,127 @@
+{
+  "id": "res-tmpl-00370",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "CHECK_SHORT_SKILL_SPANS": [
+    "DL"
+  ],
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "NLP",
+      "where": "header",
+      "quote": "ple.com | +91 06900 23341 / Staff Applied NLP Engineer /  / Tech Stack / Languages: Java SE",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Java SE",
+        "evidence_text": "Java SE",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 102
+      },
+      {
+        "name": "Integration testing",
+        "evidence_text": "Integration testing",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 111
+      },
+      {
+        "name": "Go lang",
+        "evidence_text": "Go lang",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 132
+      },
+      {
+        "name": "Neo4j",
+        "evidence_text": "Neo4j",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 141
+      },
+      {
+        "name": "DL",
+        "evidence_text": "DL",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 154
+      },
+      {
+        "name": "Apache HTTP Server",
+        "evidence_text": "Apache HTTP Server",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 158
+      },
+      {
+        "name": "Data visualization",
+        "evidence_text": "Data visualization",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 178
+      },
+      {
+        "name": "Flutter",
+        "evidence_text": "Flutter",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 198
+      },
+      {
+        "name": "Flutter",
+        "evidence_text": "Flutter",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 289
+      },
+      {
+        "name": "Data visualization",
+        "evidence_text": "Data visualization",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 428
+      },
+      {
+        "name": "Neo4j",
+        "evidence_text": "Neo4j",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 557
+      },
+      {
+        "name": "Integration testing",
+        "evidence_text": "Integration testing",
+        "section": "projects",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 654
+      }
+    ],
+    "experience_years": 3.0,
+    "education": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": "Konark Institute of Applied Sciences",
+        "year": 2023
+      }
+    ]
+  }
+}

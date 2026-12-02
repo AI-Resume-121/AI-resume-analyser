@@ -1,0 +1,100 @@
+{
+  "id": "jd-tmpl-00170",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Artificial intelligence",
+      "where": "education",
+      "quote": "ars of professional experience. / M.Sc in Artificial Intelligence or equivalent practical experience. /  / We",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "PHP7",
+        "evidence_text": "PHP7",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 201
+      },
+      {
+        "name": "Object oriented programming",
+        "evidence_text": "Object oriented programming",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 207
+      },
+      {
+        "name": "Data analysis",
+        "evidence_text": "Data analysis",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 236
+      },
+      {
+        "name": "Compiler design",
+        "evidence_text": "Compiler design",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 251
+      },
+      {
+        "name": "OWASP",
+        "evidence_text": "OWASP",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 268
+      },
+      {
+        "name": "Distributed systems",
+        "evidence_text": "Distributed systems",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 275
+      },
+      {
+        "name": "MSSQL",
+        "evidence_text": "MSSQL",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 431
+      },
+      {
+        "name": "ES2015",
+        "evidence_text": "ES2015",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 438
+      },
+      {
+        "name": "Model evaluation",
+        "evidence_text": "Model evaluation",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "We would also welcome",
+        "start_hint": 446
+      }
+    ],
+    "experience_years_required": 3.0,
+    "education_required": [
+      {
+        "degree": "M.Sc",
+        "field": "Artificial Intelligence",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+**Natural Language Engineer (Mid-Level) - Orion Byte Labs**
+
+We're building tools that help people make sense of messy, real-world text, and we need a second pair of experienced hands on the team. This is a mid-level role for someone who has shipped language features before and wants more ownership over how they work.
+
+What's non-negotiable: you need at least 4 years of hands-on professional experience, and we expect a M.Tech in Data Science for this position. Candidates without that background won't move forward, so please don't apply if you don't meet both.
+
+On the technical side, retrieval-augmented generation is central to what we do, so you should already be comfortable designing and tuning RAG pipelines rather than learning them on the job. We also work with Svelte on the front end, and since our engineers often touch the interface layer, you'll need to read and modify Svelte components. NumPy is another must - it's the backbone of our preprocessing, and fluency there is a requirement, not a bonus. Our team works across modalities, so practical Computer vision experience is expected. Finally, strong Debugging instincts are essential; you'll be tracing failures through pipelines that span models, data, and UI, and we need someone who enjoys the hunt.
+
+Welcome, though not required: familiarity with HTML will help you move faster when the front-end work gets fiddly, and we'd love someone with an eye for System design - the kind of thinking that keeps components clean as the product grows. Experience with Matplotlib is a plus for our internal analysis and reporting work.
+
+You'll join a small, opinionated group of engineers who review each other's code and argue about tokenizers. We work hybrid, with two days a week in the office. If this sounds like your kind of team, we'd like to hear from you.

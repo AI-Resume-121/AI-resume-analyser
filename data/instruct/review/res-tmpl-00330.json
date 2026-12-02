@@ -1,0 +1,108 @@
+{
+  "id": "res-tmpl-00330",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "NLP",
+      "where": "header",
+      "quote": "ple.com | +91 03929 54524 / Staff Applied NLP Engineer /  / Areas of Expertise / Languages:",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "gRPC",
+        "evidence_text": "gRPC",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 110
+      },
+      {
+        "name": "Stakeholder management",
+        "evidence_text": "Stakeholder management",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 116
+      },
+      {
+        "name": "spaCy",
+        "evidence_text": "spaCy",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 140
+      },
+      {
+        "name": "Core Java",
+        "evidence_text": "Core Java",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 153
+      },
+      {
+        "name": "JUnit",
+        "evidence_text": "JUnit",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 164
+      },
+      {
+        "name": "Laravel",
+        "evidence_text": "Laravel",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 171
+      },
+      {
+        "name": "Bash scripting",
+        "evidence_text": "Bash scripting",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 180
+      },
+      {
+        "name": "Bash scripting",
+        "evidence_text": "Bash scripting",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 286
+      },
+      {
+        "name": "spaCy",
+        "evidence_text": "spaCy",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 410
+      },
+      {
+        "name": "spaCy",
+        "evidence_text": "spaCy",
+        "section": "projects",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 507
+      }
+    ],
+    "experience_years": 6.0,
+    "education": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": "Bhadrachalam University of Technology",
+        "year": 2018
+      }
+    ]
+  }
+}

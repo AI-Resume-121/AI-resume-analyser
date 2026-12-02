@@ -1,0 +1,127 @@
+{
+  "id": "res-tmpl-00210",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "CHECK_SHORT_SKILL_SPANS": [
+    "TS"
+  ],
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Artificial intelligence",
+      "where": "education",
+      "quote": " hour. /  / Academic Qualifications / M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, ",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Recommender systems",
+        "evidence_text": "Recommender systems",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 113
+      },
+      {
+        "name": "Dart",
+        "evidence_text": "Dart",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 134
+      },
+      {
+        "name": "Elastic Search",
+        "evidence_text": "Elastic Search",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 140
+      },
+      {
+        "name": "Adobe XD",
+        "evidence_text": "Adobe XD",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 156
+      },
+      {
+        "name": "Large language models",
+        "evidence_text": "Large language models",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 172
+      },
+      {
+        "name": "Algorithms",
+        "evidence_text": "Algorithms",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 195
+      },
+      {
+        "name": "Power BI",
+        "evidence_text": "Power BI",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 207
+      },
+      {
+        "name": "TS",
+        "evidence_text": "TS",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 217
+      },
+      {
+        "name": "Dart",
+        "evidence_text": "Dart",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 318
+      },
+      {
+        "name": "Algorithms",
+        "evidence_text": "Algorithms",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 442
+      },
+      {
+        "name": "TS",
+        "evidence_text": "TS",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 584
+      },
+      {
+        "name": "Large language models",
+        "evidence_text": "Large language models",
+        "section": "projects",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 679
+      }
+    ],
+    "experience_years": 4.0,
+    "education": [
+      {
+        "degree": "M.Sc",
+        "field": "Artificial Intelligence",
+        "institution": "Konark Institute of Applied Sciences",
+        "year": 2021
+      }
+    ]
+  }
+}

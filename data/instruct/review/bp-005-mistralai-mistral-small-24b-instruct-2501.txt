@@ -1,0 +1,43 @@
+**Backend Developer (Mid-Level)**
+
+**About Us**
+
+GreenLeaf Innovations is a dynamic and innovative research institute, specializing in data-driven solutions for a cleaner, brighter future.
+We're on the lookout for a passionate, experienced, and driven backend developer who is eager to contribute to and grow with a structured yet agile data science team.
+
+Let's solve a few mysteries together.
+
+**The Project**
+
+ Central to our mission is a new project to unlock time-based analysis of complex research datasets.
+
+In order to bring this vision to life, you'll be helping us design and develop efficient, scalable, and secure solutions with a robust time series analysis core.
+
+As the backbone of this project, you will get hands-on experience with managing and generating robust, complex queries.
+
+Your role will involve keen project
+management, close collaboration with our team of dedicated researchers and data scientists, and providing expert guidance on best practices in futuristic database management.
+
+We've received high profile funding so you'll play a key role in our success.
+
+Required
+
+Bachelor's degree in Information Technology
+
+ You have a solid understanding of object oriented programming principles,
+deployment management, and experience working in a team to deliver quality software.
+You have 6 years proven experience.
+We'll be looking for excellent communication skills, seamlessly moving from technical
+details to copulating results from your work to the wider group.
+
+Deep experience with Git, Node.
+
+In-depth knowledge of Neo4j.
+
+Preferred
+
+Experience with Selenium for automated functional testing
+
+Experience with Power BI.
+
+ You enjoy writing quality Dart code.

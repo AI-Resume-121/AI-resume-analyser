@@ -1,0 +1,33 @@
+**Amit Patel**
+
+amit.patel@example.com
+
+**Summary**
+
+Results-driven Senior DevOps Engineer with 10+ years of experience in designing, implementing, and managing robust and scalable systems. Proven track record in improving user experience design through streamlined deployment processes and data-driven insights, specifically using probability.
+
+**Skills**
+
+Expertise in Probability, C, and C++ for performance-critical applications
+User Experience (UX) design principles
+Continuous deployment strategies
+Knowledge of ECMAScript and pandas for AI applications
+
+**Work Experience**
+
+**DevOps Engineer, Halberd Analytics**
+
+DevOps Engineer, Current Year: 2021-2024
+DevOps Engineer, Previous Years: 2017-2020
+
+Reduced deployment times by 51% through implementing continuous deployment strategies; enabling seamless integration and faster release cycles to increase user satisfaction.
+Analyzed user behavior using probability; provided data-driven insights to improve user experience design
+Engineered and maintained AI pipelines, ensuring performance and reliability.
+Key player in cross-functional teams developing AI products.
+
+**DevOps Engineer, Quillon Research**
+
+*Years Employed - 2014-2016*
+
+Implemented efficient data pipelines, enabling smooth data flow to data scientists and AI teams.
+Utilized programming languages including: C, C++ pandas, and ECMAScript.

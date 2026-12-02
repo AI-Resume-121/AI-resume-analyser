@@ -1,0 +1,19 @@
+Diya Rao
+diya.rao@example.com | +91 03033 34168
+Staff Platform Reliability Engineer
+
+Tech Stack
+Languages: gRPC, Time series analysis, TF
+Tools: MongoDB, Microservices, Stakeholder management
+
+Career History
+Platform Reliability Engineer, Sablefish Networks (2024 - 2026)
+Brought gRPC into the release process, surfacing 3 defects pre-release.
+Platform Reliability Engineer, Mirepoix Logistics (2022 - 2024)
+Standardised on MongoDB across three reporting jobs, saving 3% compute.
+
+Selected Projects
+Sieve Notes (MongoDB) - it was adopted by two student societies.
+
+Academic Qualifications
+M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, 2022

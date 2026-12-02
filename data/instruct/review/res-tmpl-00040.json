@@ -1,0 +1,103 @@
+{
+  "id": "res-tmpl-00040",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "CHECK_SHORT_SKILL_SPANS": [
+    "TF"
+  ],
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Artificial intelligence",
+      "where": "education",
+      "quote": "eties. /  / Academic Qualifications / M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, ",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "gRPC",
+        "evidence_text": "gRPC",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 107
+      },
+      {
+        "name": "Time series analysis",
+        "evidence_text": "Time series analysis",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 113
+      },
+      {
+        "name": "TF",
+        "evidence_text": "TF",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 135
+      },
+      {
+        "name": "MongoDB",
+        "evidence_text": "MongoDB",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 145
+      },
+      {
+        "name": "Microservices",
+        "evidence_text": "Microservices",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 154
+      },
+      {
+        "name": "Stakeholder management",
+        "evidence_text": "Stakeholder management",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 169
+      },
+      {
+        "name": "gRPC",
+        "evidence_text": "gRPC",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 280
+      },
+      {
+        "name": "MongoDB",
+        "evidence_text": "MongoDB",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 424
+      },
+      {
+        "name": "MongoDB",
+        "evidence_text": "MongoDB",
+        "section": "projects",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 512
+      }
+    ],
+    "experience_years": 4.0,
+    "education": [
+      {
+        "degree": "M.Sc",
+        "field": "Artificial Intelligence",
+        "institution": "Konark Institute of Applied Sciences",
+        "year": 2022
+      }
+    ]
+  }
+}

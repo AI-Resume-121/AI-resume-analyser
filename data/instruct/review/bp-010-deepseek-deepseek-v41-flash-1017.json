@@ -1,0 +1,92 @@
+{
+  "id": "bp-010-deepseek-deepseek-v41-flash-1017",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Code review",
+      "where": "title",
+      "quote": "moving between design conversations and code review; happiest when a feature ships and the ",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Bash scripting",
+        "evidence_text": "Bash scripting",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1032
+      },
+      {
+        "name": "C#",
+        "evidence_text": "C#",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1752
+      },
+      {
+        "name": "System design",
+        "evidence_text": "System design",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1757
+      },
+      {
+        "name": "Compiler design",
+        "evidence_text": "Compiler design",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1773
+      },
+      {
+        "name": "UX design",
+        "evidence_text": "UX design",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1337
+      },
+      {
+        "name": "Laravel",
+        "evidence_text": "Laravel",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1515
+      },
+      {
+        "name": "Tableau",
+        "evidence_text": "Tableau",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 639
+      },
+      {
+        "name": "Python3",
+        "evidence_text": "Python3",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1823
+      }
+    ],
+    "experience_years": 2.0,
+    "education": [
+      {
+        "degree": "B.E.",
+        "field": "Information Technology",
+        "institution": "Konark Institute of Applied Sciences",
+        "year": 2024
+      }
+    ]
+  }
+}

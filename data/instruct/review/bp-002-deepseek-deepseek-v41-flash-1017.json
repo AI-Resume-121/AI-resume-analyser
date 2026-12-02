@@ -1,0 +1,92 @@
+{
+  "id": "bp-002-deepseek-deepseek-v41-flash-1017",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "Matplotlib",
+        "evidence_text": "Matplotlib",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1531
+      },
+      {
+        "name": "Teamwork",
+        "evidence_text": "Teamwork",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1266
+      },
+      {
+        "name": "Distributed systems",
+        "evidence_text": "Distributed systems",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 918
+      },
+      {
+        "name": "Stakeholder management",
+        "evidence_text": "Stakeholder management",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1012
+      },
+      {
+        "name": "GitHub Actions",
+        "evidence_text": "GitHub Actions",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 441
+      },
+      {
+        "name": "Data structures",
+        "evidence_text": "Data structures",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1196
+      },
+      {
+        "name": "Dart",
+        "evidence_text": "Dart",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1709
+      },
+      {
+        "name": "Continuous deployment",
+        "evidence_text": "Continuous deployment",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 571
+      },
+      {
+        "name": "Nginx",
+        "evidence_text": "Nginx",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 698
+      }
+    ],
+    "experience_years": 5.0,
+    "education": [
+      {
+        "degree": "B.E.",
+        "field": "Information Technology",
+        "institution": "Konark Institute of Applied Sciences",
+        "year": 2018
+      }
+    ]
+  }
+}

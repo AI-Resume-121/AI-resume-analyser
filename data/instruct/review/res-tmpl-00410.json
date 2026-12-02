@@ -1,0 +1,108 @@
+{
+  "id": "res-tmpl-00410",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "NLP",
+      "where": "header",
+      "quote": "mple.com | +91 04301 29842 / Lead Applied NLP Engineer /  / Areas of Expertise / Languages:",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Vue.js",
+        "evidence_text": "Vue.js",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 109
+      },
+      {
+        "name": "Jest",
+        "evidence_text": "Jest",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 117
+      },
+      {
+        "name": "Compiler design",
+        "evidence_text": "Compiler design",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 123
+      },
+      {
+        "name": "SQL",
+        "evidence_text": "SQL",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 146
+      },
+      {
+        "name": "Neo4j",
+        "evidence_text": "Neo4j",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 151
+      },
+      {
+        "name": "Data analytics",
+        "evidence_text": "Data analytics",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 158
+      },
+      {
+        "name": "API design",
+        "evidence_text": "API design",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 174
+      },
+      {
+        "name": "Jest",
+        "evidence_text": "Jest",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 270
+      },
+      {
+        "name": "Data analytics",
+        "evidence_text": "Data analytics",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 387
+      },
+      {
+        "name": "Compiler design",
+        "evidence_text": "Compiler design",
+        "section": "projects",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 496
+      }
+    ],
+    "experience_years": 3.0,
+    "education": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": "Konark Institute of Applied Sciences",
+        "year": 2020
+      }
+    ]
+  }
+}

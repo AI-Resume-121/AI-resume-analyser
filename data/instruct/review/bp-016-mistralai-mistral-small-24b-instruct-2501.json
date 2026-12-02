@@ -1,0 +1,68 @@
+{
+  "id": "bp-016-mistralai-mistral-small-24b-instruct-2501",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "Containerization",
+        "evidence_text": "containerization",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 390
+      },
+      {
+        "name": "MongoDB",
+        "evidence_text": "MongoDB",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 692
+      },
+      {
+        "name": "Test driven development",
+        "evidence_text": "test-driven development",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 362
+      },
+      {
+        "name": "Time series analysis",
+        "evidence_text": "time series analysis",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 328
+      },
+      {
+        "name": "Debugging",
+        "evidence_text": "debugging",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 314
+      },
+      {
+        "name": "Data analytics",
+        "evidence_text": "data analytics",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 431
+      }
+    ],
+    "experience_years": 3.0,
+    "education": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": "Konark Institute of Applied Sciences",
+        "year": 2022
+      }
+    ]
+  }
+}

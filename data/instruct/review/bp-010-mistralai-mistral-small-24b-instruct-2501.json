@@ -1,0 +1,92 @@
+{
+  "id": "bp-010-mistralai-mistral-small-24b-instruct-2501",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Excel",
+      "where": "title",
+      "quote": "background and passion for UX design to excel as a Junior Frontend Developer and cont",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Bash scripting",
+        "evidence_text": "Bash scripting",
+        "section": "education",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 470
+      },
+      {
+        "name": "C#",
+        "evidence_text": "C#",
+        "section": "education",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 485
+      },
+      {
+        "name": "System design",
+        "evidence_text": "System design",
+        "section": "education",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 521
+      },
+      {
+        "name": "Compiler design",
+        "evidence_text": "Compiler design",
+        "section": "education",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 488
+      },
+      {
+        "name": "UX design",
+        "evidence_text": "UX design",
+        "section": "summary",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 127
+      },
+      {
+        "name": "Laravel",
+        "evidence_text": "Laravel",
+        "section": "education",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 504
+      },
+      {
+        "name": "Tableau",
+        "evidence_text": "Tableau",
+        "section": "education",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 536
+      },
+      {
+        "name": "Python3",
+        "evidence_text": "Python3",
+        "section": "education",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 512
+      }
+    ],
+    "experience_years": 2.0,
+    "education": [
+      {
+        "degree": "B.E.",
+        "field": "Information Technology",
+        "institution": "Konark Institute of Applied Sciences",
+        "year": 2024
+      }
+    ]
+  }
+}

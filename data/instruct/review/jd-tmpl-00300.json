@@ -1,0 +1,60 @@
+{
+  "id": "jd-tmpl-00300",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "Tailwind CSS",
+        "evidence_text": "Tailwind CSS",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 191
+      },
+      {
+        "name": "OpenCV",
+        "evidence_text": "OpenCV",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 205
+      },
+      {
+        "name": "NLP",
+        "evidence_text": "NLP",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 213
+      },
+      {
+        "name": "pytest",
+        "evidence_text": "pytest",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 344
+      },
+      {
+        "name": "gRPC",
+        "evidence_text": "gRPC",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 352
+      }
+    ],
+    "experience_years_required": 5.0,
+    "education_required": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+Senior Data Analyst - Northbridge Insights
+
+Northbridge Insights is looking for a senior data analyst to join our analytics group. The person in this role will lead quantitative work across several product lines, from exploratory analysis through to models that other teams depend on in production, and will mentor analysts who are building their own depth.
+
+What we will not compromise on: strong applied skills in Time series analysis are essential, since forecasting and trend work sit at the center of this role. Equally non-negotiable is hands-on experience with gRPC, because our analysis services communicate with internal platforms over it; candidates should be comfortable designing and consuming gRPC interfaces rather than treating them as a black box. A firm grounding in Linear algebra is required as well, as much of our modeling and dimensionality work rests on it. The ability to produce clear, decision-ready visualizations with Matplotlib is expected, and experience building or maintaining mobile-facing analytical tooling with React Native is also required for this position.
+
+The following are welcome and will strengthen an application, though they are not conditions for consideration: familiarity with JUnit for testing analytical code, prior work on GCP, and experience with Jenkins in a continuous integration setting.
+
+We require at least 8 years of experience in analytical roles of increasing responsibility, and we expect a B.E. in Information Technology or an equivalent qualification.
+
+The role reports to the Head of Analytics and works closely with engineering and product partners. If your background matches the essentials above, we would like to hear from you.

@@ -1,0 +1,76 @@
+{
+  "id": "bp-008-mistralai-mistral-small-24b-instruct-2501",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "Time series analysis",
+        "evidence_text": "Time series analysis",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 964
+      },
+      {
+        "name": "Artificial intelligence",
+        "evidence_text": "Artificial intelligence",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 895
+      },
+      {
+        "name": "Critical thinking",
+        "evidence_text": "Critical thinking",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 919
+      },
+      {
+        "name": ".NET",
+        "evidence_text": ".NET",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 231
+      },
+      {
+        "name": "Express.js",
+        "evidence_text": "Express.js",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 216
+      },
+      {
+        "name": "Blockchain",
+        "evidence_text": "Blockchain",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 418
+      },
+      {
+        "name": "Data structures",
+        "evidence_text": "data structures",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 361
+      }
+    ],
+    "experience_years": 1.0,
+    "education": [
+      {
+        "degree": "B.Tech",
+        "field": "Computer Science and Engineering",
+        "institution": "Bhadrachalam University of Technology",
+        "year": 2023
+      }
+    ]
+  }
+}

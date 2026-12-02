@@ -1,0 +1,35 @@
+**Mid-Level Full Stack Developer - Brightline Systems (fictional)**
+
+**About the role**
+
+Brightline Systems is hiring a mid-level Full Stack Developer to join our product engineering group. You will work across the client and server sides of our applications, contributing to features end to end and helping to keep our delivery pipeline healthy. This is a hands-on role for someone who is comfortable moving between front-end interfaces, back-end services, and the integrations that connect them.
+
+**What you will do**
+
+Design, build, and maintain full stack features, from database-backed services through to user-facing interfaces
+Implement and consume APIs using GraphQL, and integrate third-party sign-in flows with OAuth
+Manage source control and branching discipline with Git, collaborating through reviews and small, frequent changes
+Support our Continuous deployment workflow, including automation, monitoring, and safe rollouts
+Diagnose and resolve issues across the stack, and document decisions for the team
+Take part in planning, estimation, and retrospective activities
+
+**Required**
+
+7 years of experience are required in full stack or comparable software engineering roles
+A B.Tech in Computer Science and Engineering is expected
+Proven experience with GraphQL on the server and client side
+Strong working knowledge of Git
+Practical experience with Continuous deployment practices and tooling
+Experience implementing OAuth-based authentication and authorization
+
+**Preferred**
+
+Exposure to C++ for performance-sensitive components
+Experience building or maintaining ETL processes
+Familiarity with Jira for issue tracking and sprint management
+
+**What we offer**
+
+A collaborative engineering culture, a clear path for technical growth, and the chance to shape products used by customers every day.
+
+Brightline Systems is an equal opportunity employer. All names and details in this posting are fictional and used for illustrative purposes.

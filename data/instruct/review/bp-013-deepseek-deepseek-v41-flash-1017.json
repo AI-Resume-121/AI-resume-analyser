@@ -1,0 +1,84 @@
+{
+  "id": "bp-013-deepseek-deepseek-v41-flash-1017",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "RAG",
+        "evidence_text": "RAG",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 705
+      },
+      {
+        "name": "Svelte",
+        "evidence_text": "Svelte",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 775
+      },
+      {
+        "name": "NumPy",
+        "evidence_text": "NumPy",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 907
+      },
+      {
+        "name": "Computer vision",
+        "evidence_text": "Computer vision",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1067
+      },
+      {
+        "name": "Debugging",
+        "evidence_text": "Debugging",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 1123
+      },
+      {
+        "name": "HTML",
+        "evidence_text": "HTML",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1324
+      },
+      {
+        "name": "System design",
+        "evidence_text": "System design",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1430
+      },
+      {
+        "name": "Matplotlib",
+        "evidence_text": "Matplotlib",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1533
+      }
+    ],
+    "experience_years_required": 4.0,
+    "education_required": [
+      {
+        "degree": "M.Tech",
+        "field": "Data Science",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

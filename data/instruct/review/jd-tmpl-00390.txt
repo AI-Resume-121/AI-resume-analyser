@@ -1,0 +1,11 @@
+Join Quillon Research as a Staff Platform Reliability Engineer.
+
+What you will do
+Design, build and maintain production systems alongside a team of engineers.
+
+Requirements
+Non-negotiable: API design, Object oriented programming, Communication, Amazon Web Services
+At least 5 years of professional experience.
+B.C.A in Computer Applications or equivalent practical experience.
+
+We would also welcome Apache Airflow, Artificial intelligence, Rabbit MQ

@@ -1,0 +1,18 @@
+Vivek Iyer
+vivek.iyer@example.com | +91 08187 80159
+Staff Platform Reliability Engineer
+
+Tech Stack
+SQL, Angular, Natural language processing, ETL, Continuous deployment
+
+Career History
+Platform Reliability Engineer, Tandem Ironworks (2023 - 2026)
+Brought SQL into the release process, surfacing 25 defects pre-release.
+Platform Reliability Engineer, Sablefish Networks (2020 - 2022)
+Brought Natural language processing into the release process, surfacing 30 defects pre-release.
+
+Selected Projects
+Harbour Watch (Natural language processing) - it cut report preparation from a day to an hour.
+
+Academic Qualifications
+M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, 2020

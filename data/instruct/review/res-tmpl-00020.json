@@ -1,0 +1,132 @@
+{
+  "id": "res-tmpl-00020",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Artificial intelligence",
+      "where": "education",
+      "quote": " hour. /  / Academic Qualifications / M.Sc in Artificial Intelligence, Bhadrachalam University of Technology,",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Probability",
+        "evidence_text": "Probability",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 121
+      },
+      {
+        "name": "Operating systems",
+        "evidence_text": "Operating systems",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 134
+      },
+      {
+        "name": "Data warehousing",
+        "evidence_text": "Data warehousing",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 153
+      },
+      {
+        "name": "AWS Lambda",
+        "evidence_text": "AWS Lambda",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 171
+      },
+      {
+        "name": "Tailwind",
+        "evidence_text": "Tailwind",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 189
+      },
+      {
+        "name": "Agile",
+        "evidence_text": "Agile",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 199
+      },
+      {
+        "name": "GitLab CI",
+        "evidence_text": "GitLab CI",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 206
+      },
+      {
+        "name": "Unit tests",
+        "evidence_text": "Unit tests",
+        "section": "skills",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 217
+      },
+      {
+        "name": "GitLab CI",
+        "evidence_text": "GitLab CI",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 322
+      },
+      {
+        "name": "Agile",
+        "evidence_text": "Agile",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 452
+      },
+      {
+        "name": "Data warehousing",
+        "evidence_text": "Data warehousing",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 588
+      },
+      {
+        "name": "AWS Lambda",
+        "evidence_text": "AWS Lambda",
+        "section": "experience",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 734
+      },
+      {
+        "name": "Agile",
+        "evidence_text": "Agile",
+        "section": "projects",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 839
+      }
+    ],
+    "experience_years": 7.0,
+    "education": [
+      {
+        "degree": "M.Sc",
+        "field": "Artificial Intelligence",
+        "institution": "Bhadrachalam University of Technology",
+        "year": 2018
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "id": "bp-007-mistralai-mistral-small-24b-instruct-2501",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Data analysis",
+      "where": "body",
+      "quote": "nalysis, and warehousing reports / manage data analysis and enhance data utility. /  / ### Qualific",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Retrieval augmented generation",
+        "evidence_text": "Retrieval augmented\n generation",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 2522
+      },
+      {
+        "name": "Computer vision",
+        "evidence_text": "Computer\n vision",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 2554
+      },
+      {
+        "name": "Swift",
+        "evidence_text": "Swift",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 2597
+      },
+      {
+        "name": "scikit-learn",
+        "evidence_text": "scikit-learn",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 2629
+      },
+      {
+        "name": "ETL",
+        "evidence_text": "ETL",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1660
+      },
+      {
+        "name": "FastAPI",
+        "evidence_text": "FastAPI",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 2776
+      },
+      {
+        "name": "System design",
+        "evidence_text": "system design",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 2804
+      }
+    ],
+    "experience_years_required": 7.0,
+    "education_required": [
+      {
+        "degree": "B.E.",
+        "field": "Information Technology",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

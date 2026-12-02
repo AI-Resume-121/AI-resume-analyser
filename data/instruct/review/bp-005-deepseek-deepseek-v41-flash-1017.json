@@ -1,0 +1,106 @@
+{
+  "id": "bp-005-deepseek-deepseek-v41-flash-1017",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Version control",
+      "where": "body",
+      "quote": "on Technology / Strong command of Git for version control and collaborative workflows / Solid groun",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Leadership",
+      "where": "body",
+      "quote": "nvironment, room to grow into technical leadership, and competitive compensation. /  / Vertexa",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Git",
+        "evidence_text": "Git",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 402
+      },
+      {
+        "name": "Object oriented programming",
+        "evidence_text": "Object oriented programming",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 473
+      },
+      {
+        "name": "Neo4j",
+        "evidence_text": "Neo4j",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 526
+      },
+      {
+        "name": "Project management",
+        "evidence_text": "Project management",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 575
+      },
+      {
+        "name": "Node",
+        "evidence_text": "Node",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 683
+      },
+      {
+        "name": "Time series analysis",
+        "evidence_text": "Time series analysis",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 732
+      },
+      {
+        "name": "Selenium",
+        "evidence_text": "Selenium",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 826
+      },
+      {
+        "name": "Power BI",
+        "evidence_text": "Power BI",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 873
+      },
+      {
+        "name": "Dart",
+        "evidence_text": "Dart",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 923
+      }
+    ],
+    "experience_years_required": 6.0,
+    "education_required": [
+      {
+        "degree": "B.E.",
+        "field": "Information Technology",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

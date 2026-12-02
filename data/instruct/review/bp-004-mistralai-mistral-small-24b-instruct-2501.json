@@ -1,0 +1,88 @@
+{
+  "id": "bp-004-mistralai-mistral-small-24b-instruct-2501",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "CHECK_SHORT_SKILL_SPANS": [
+    "AI",
+    "C"
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Probability",
+        "evidence_text": "Probability",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 371
+      },
+      {
+        "name": "C",
+        "evidence_text": "C",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 384
+      },
+      {
+        "name": "ECMAScript",
+        "evidence_text": "ECMAScript",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 518
+      },
+      {
+        "name": "Continuous deployment",
+        "evidence_text": "Continuous deployment",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 472
+      },
+      {
+        "name": "AI",
+        "evidence_text": "AI",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 544
+      },
+      {
+        "name": "C++",
+        "evidence_text": "C++",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 391
+      },
+      {
+        "name": "User experience design",
+        "evidence_text": "user experience design",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 223
+      },
+      {
+        "name": "pandas",
+        "evidence_text": "pandas",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 533
+      }
+    ],
+    "experience_years": 8.0,
+    "education": [
+      {
+        "degree": "B.Tech",
+        "field": "Computer Science and Engineering",
+        "institution": "Pallava Institute of Engineering",
+        "year": 2014
+      }
+    ]
+  }
+}

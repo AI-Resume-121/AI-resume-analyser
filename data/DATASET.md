@@ -361,6 +361,46 @@ keeping the surface form realistic. Such a subset would be reported as its own
 column rather than pooled, since its labels rest on a convention the other
 examples do not need.
 
+### Unlabelled-mention scan of the frozen test split
+
+A gold label decides what counts as a miss for every system under evaluation,
+so a skill the document mentions and the label omits silently penalises every
+system that finds it. `app/skills/unlabelled.py` scans each test document
+against the taxonomy and alias vocabulary, using the same matching rule as the
+locator and the hallucination metric, and reports what is present in the text
+but absent from gold.
+
+On the 60 frozen test documents:
+
+| | |
+|---|---|
+| Documents with at least one extra | **35 of 60** |
+| Extras in total | **48** |
+| In **body text** (usually a real miss) | **16**, across 11 documents |
+| In a degree field | 16 |
+| In a header line | 12 |
+| Inside a job title | 4 |
+
+Context matters more than the raw count. 13 of the first 48 hits were
+`Artificial intelligence` inside `M.Sc in Artificial Intelligence` - a field of
+study, not a skill - and 11 were `NLP` inside the role name `NLP Engineer`.
+Each extra is therefore tagged `body`, `education`, `title` or `header`, which
+cuts what a reviewer must read from 48 entries to 16.
+
+The finder is recall-oriented and over-reports by design: it cannot tell "I use
+Excel at home" from a skill claim. Nothing is added automatically; the reviewer
+accepts or rejects each one.
+
+**Pair gold may legitimately diverge.** Both halves of a pair start with an
+identical gold skill set, which is what lets the paired comparison attribute a
+difference to writing style. If a reviewer accepts an extra on one half only,
+the two golds differ - and that is correct when the skill really is in one
+rendering and not the other. The paired comparison scores **per-document F1**
+and compares the two scores within each pair, so each document is graded
+against its own gold and divergence is not a problem. `REVIEW_CHECKLIST.md`
+asks the reviewer to check the pair's other file before accepting, so
+divergence is a decision rather than an oversight.
+
 ### Contact details in generated documents
 
 Generated documents are committed publicly, so every email and phone number

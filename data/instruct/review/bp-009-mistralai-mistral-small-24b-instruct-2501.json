@@ -1,0 +1,84 @@
+{
+  "id": "bp-009-mistralai-mistral-small-24b-instruct-2501",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "Data warehousing",
+        "evidence_text": "data warehousing",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 432
+      },
+      {
+        "name": "Linux",
+        "evidence_text": "Linux",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 604
+      },
+      {
+        "name": "Mongo",
+        "evidence_text": "Mongo",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 627
+      },
+      {
+        "name": "Internet of things",
+        "evidence_text": "internet of things",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 189
+      },
+      {
+        "name": "LLM",
+        "evidence_text": "LLM",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 689
+      },
+      {
+        "name": "Scala",
+        "evidence_text": "Scala",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1197
+      },
+      {
+        "name": "Kotlin",
+        "evidence_text": "Kotlin",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1207
+      },
+      {
+        "name": "Functional programming",
+        "evidence_text": "functional programming",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1252
+      }
+    ],
+    "experience_years_required": 8.0,
+    "education_required": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "jd-tmpl-00310",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "label": {
+    "skills": [
+      {
+        "name": "Embedded systems",
+        "evidence_text": "Embedded systems",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 201
+      },
+      {
+        "name": "Svelte",
+        "evidence_text": "Svelte",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 219
+      },
+      {
+        "name": "Agile",
+        "evidence_text": "Agile",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 227
+      },
+      {
+        "name": "Rust",
+        "evidence_text": "Rust",
+        "section": "education",
+        "requirement": "must_have",
+        "cue": "Mandatory experience with",
+        "start_hint": 234
+      },
+      {
+        "name": "Jira",
+        "evidence_text": "Jira",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 366
+      },
+      {
+        "name": "Spark",
+        "evidence_text": "Spark",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 372
+      },
+      {
+        "name": "Python3",
+        "evidence_text": "Python3",
+        "section": "education",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 379
+      }
+    ],
+    "experience_years_required": 0.0,
+    "education_required": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

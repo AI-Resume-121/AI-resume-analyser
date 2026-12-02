@@ -1,0 +1,11 @@
+Join Tandem Ironworks as a Staff Platform Reliability Engineer.
+
+Responsibilities
+Design, build and maintain production systems alongside a team of engineers.
+
+Qualifications
+Non-negotiable: Tailwind CSS, OpenCV, NLP
+At least 5 years of professional experience.
+B.C.A in Computer Applications or equivalent practical experience.
+
+Advantageous: pytest, gRPC

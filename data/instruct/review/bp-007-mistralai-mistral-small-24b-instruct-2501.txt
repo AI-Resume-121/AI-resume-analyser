@@ -1,0 +1,69 @@
+**JOB TITLE: Data Analyst, Mid-Level**
+
+**ABOUT UPWARD**
+
+At Upward Innovation, we're on a mission to transform how organizations harness the power of data. Based in the vibrant city of Vancouver, our team of experts is dedicated to pushing the boundaries of what's possible with data-driven insights. We believe in fostering a culture of innovation, collaboration, and continuous learning.
+
+Upward Innovation is an exciting and excellent place to work.
+
+---
+
+**POSITION SUMMARY**
+
+We are seeking a motivated and experienced Mid-Level Data Analyst who is passionate about driving results and achieving goals. This individual will ensure our clients reach their business objectives through clear, data-driven insights. If you have a proven track record as a mid-level Data Analyst, then we would love to hear from you!
+
+Your role will involve buying data from external vendors, facilitating the processing, normalization, and interpretation of complex data to enable U.I.'s data scientists and researchers to effectively drive product decisions. You will work cross-functionally with data engineers, data scientists, and research leads to revolutionise the retail industry's approach to data and analytics!
+
+**JOB DETAILS:**
+Location: Vancouver, BC
+Type: Permanent
+Department: Data Science
+Start Date: Immediate
+Contact: **Mollie Langley**, **Human Resources Manager**, **@example.com** , Phone: **555-0128**
+
+### Responsibilities
+
+As an experienced Mid-Level Data Analyst, working within the AI-exploration team, you will be working within the database space of the database department.
+
+You will:
+
+design, implement, and administer production systems
+develop ETL processes, and facilitate data acquisition, storage, retrieval, movement, management, and provisioning.
+Facilitate the processing, normalization, and interpretation of complex data
+Conduct programming tasks, software and systems applications development.
+Extend, test and maintain the databases and associated software.
+Develop reports, performance indicators, and other information.
+Extend, test and maintain systems applications - provide useful data insights and analytics assist the preparation, inception and finalisation of data management, analysis, and warehousing reports
+manage data analysis and enhance data utility.
+
+### Qualifications
+
+#### ESSENTIAL
+
+In order to succeed, we expect you to have:
+
+7 years' cumulative experience in a similar role (with practical data analysis experience)
+a **B.E. in Information Technology**
+strong expertise in
+Retrieval augmented
+ generation
+Computer
+ vision
+practical experience with
+Swift programming
+experience in
+scikit-learn
+a working understanding of probabilistic techniques, and
+experience or exposure to distributed computing
+
+#### desired
+
+Experience in FastAPI
+An appreciation for system design
+Proficiency in various programming languages and tools, and
+experience in development, deployment and management of systems,
+including software for data analysis.
+
+Upward is an equal opportunity employer and encourages applications from all qualified candidates.
+
+We are committed to an inclusive and barrier-free recruitment and selection process and making accommodations at any stage of the recruitment process to applicants. Please inform us if you need accommodation.

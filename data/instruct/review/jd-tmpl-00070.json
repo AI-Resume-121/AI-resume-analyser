@@ -1,0 +1,103 @@
+{
+  "id": "jd-tmpl-00070",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "CHECK_SHORT_SKILL_SPANS": [
+    "AI"
+  ],
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "NLP",
+      "where": "header",
+      "quote": "Join Tandem Ironworks as a Lead Applied NLP Engineer. /  / Responsibilities / Design, bui",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "MongoDB",
+        "evidence_text": "MongoDB",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 178
+      },
+      {
+        "name": "Large language models",
+        "evidence_text": "Large language models",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 187
+      },
+      {
+        "name": "Unit testing",
+        "evidence_text": "Unit testing",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 210
+      },
+      {
+        "name": "Debugging",
+        "evidence_text": "Debugging",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 224
+      },
+      {
+        "name": "AI",
+        "evidence_text": "AI",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 235
+      },
+      {
+        "name": "Amazon Web Services",
+        "evidence_text": "Amazon Web Services",
+        "section": "requirements",
+        "requirement": "must_have",
+        "cue": "Non-negotiable:",
+        "start_hint": 239
+      },
+      {
+        "name": "Graph QL",
+        "evidence_text": "Graph QL",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 386
+      },
+      {
+        "name": "Time management",
+        "evidence_text": "Time management",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 396
+      },
+      {
+        "name": "Ruby",
+        "evidence_text": "Ruby",
+        "section": "requirements",
+        "requirement": "nice_to_have",
+        "cue": "Advantageous:",
+        "start_hint": 413
+      }
+    ],
+    "experience_years_required": 1.0,
+    "education_required": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

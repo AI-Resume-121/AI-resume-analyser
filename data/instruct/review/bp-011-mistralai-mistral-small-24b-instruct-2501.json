@@ -1,0 +1,102 @@
+{
+  "id": "bp-011-mistralai-mistral-small-24b-instruct-2501",
+  "task": "job_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Software testing",
+      "where": "body",
+      "quote": "nd implementing interactive components, software testing, and creating reusable modules. / Deliver",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Unit testing",
+      "where": "body",
+      "quote": "ive interface standards, and performing unit testing and integration testing. /  / **Has:** /  / Ski",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Integration testing",
+      "where": "body",
+      "quote": "ndards, and performing unit testing and integration testing. /  / **Has:** /  / Skills as a leader in brain",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Agile",
+      "where": "header",
+      "quote": "build with responsive teams and work in agile environments. Boost your skills with ou",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "GraphQL",
+        "evidence_text": "GraphQL",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 347
+      },
+      {
+        "name": "Git",
+        "evidence_text": "Git",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 361
+      },
+      {
+        "name": "Continuous deployment",
+        "evidence_text": "Continuous deployment",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 580
+      },
+      {
+        "name": "OAuth",
+        "evidence_text": "OAuth",
+        "section": "other",
+        "requirement": "must_have",
+        "cue": null,
+        "start_hint": 666
+      },
+      {
+        "name": "C++",
+        "evidence_text": "C++",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1096
+      },
+      {
+        "name": "ETL",
+        "evidence_text": "ETL",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1117
+      },
+      {
+        "name": "Jira",
+        "evidence_text": "Jira",
+        "section": "other",
+        "requirement": "nice_to_have",
+        "cue": null,
+        "start_hint": 1146
+      }
+    ],
+    "experience_years_required": 7.0,
+    "education_required": [
+      {
+        "degree": "B.Tech",
+        "field": "Computer Science and Engineering",
+        "institution": null,
+        "year": null
+      }
+    ]
+  }
+}

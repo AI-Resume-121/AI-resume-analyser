@@ -1,0 +1,26 @@
+Vikram S. Nair - vikram.nair@example.com
+
+DevOps Engineer with a decade of hands-on experience across analytics and research environments. My focus has drifted over the years from build tooling toward deployment automation, and lately toward data-driven operational decisions.
+
+EXPERIENCE
+
+Halberd Analytics - DevOps Engineer, 2021 to 2024
+Rebuilt the release pipeline around Continuous deployment, cutting the average time from merge to production from 3 days to under 4 hours, a 92% reduction that held for 14 consecutive months.
+Introduced monitoring that applied Probability models to failure forecasting, which flagged 2 of 3 major outages before they hit users.
+Worked with data teams using pandas to turn operational logs into weekly reliability reports.
+Helped evaluate AI-assisted tooling for anomaly detection; kept the team grounded in measurable outcomes rather than vendor claims.
+
+Halberd Analytics - DevOps Engineer, 2017 to 2020
+Maintained CI infrastructure and wrote internal automation services in C++ where performance mattered, plus scripting glue in C for legacy build agents.
+Supported front-end delivery work in ECMAScript, coordinating with product teams so that pipeline changes did not break User experience design sign-off.
+Standardized environment provisioning across three teams, reducing configuration drift incidents by roughly 60%.
+
+Quillon Research - DevOps Engineer, 2014 to 2016
+First infrastructure hire; built the initial deployment and monitoring stack from scratch.
+Automated recurring research batch jobs and documented handover runbooks for a team of five.
+
+EDUCATION
+B.Tech in Computer Science and Engineering, Pallava Institute of Engineering, graduated 2014.
+
+OTHER
+Comfortable moving between low-level performance work and higher-level tooling; I prefer measuring over guessing, and I write things down so the next person does not have to rediscover them.

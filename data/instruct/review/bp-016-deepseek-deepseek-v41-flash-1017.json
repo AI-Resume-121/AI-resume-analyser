@@ -1,0 +1,76 @@
+{
+  "id": "bp-016-deepseek-deepseek-v41-flash-1017",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "Unit tests",
+      "where": "body",
+      "quote": "riven development** adoption, reviewing unit tests early and writing acceptance criteria a",
+      "add_to_gold": false
+    }
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Containerization",
+        "evidence_text": "Containerization",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 661
+      },
+      {
+        "name": "MongoDB",
+        "evidence_text": "MongoDB",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 810
+      },
+      {
+        "name": "Test driven development",
+        "evidence_text": "Test driven development",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 408
+      },
+      {
+        "name": "Time series analysis",
+        "evidence_text": "Time series analysis",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 1196
+      },
+      {
+        "name": "Debugging",
+        "evidence_text": "Debugging",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 510
+      },
+      {
+        "name": "Data analytics",
+        "evidence_text": "Data analytics",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 952
+      }
+    ],
+    "experience_years": 3.0,
+    "education": [
+      {
+        "degree": "B.C.A",
+        "field": "Computer Applications",
+        "institution": "Konark Institute of Applied Sciences",
+        "year": 2022
+      }
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "id": "bp-006-mistralai-mistral-small-24b-instruct-2501",
+  "task": "resume_extraction",
+  "reviewed": false,
+  "drop": false,
+  "notes": "",
+  "CHECK_SHORT_SKILL_SPANS": [
+    "R"
+  ],
+  "label": {
+    "skills": [
+      {
+        "name": "Mentoring",
+        "evidence_text": "mentoring",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 176
+      },
+      {
+        "name": "HashiCorp Terraform",
+        "evidence_text": "HashiCorp Terraform",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 435
+      },
+      {
+        "name": "DataViz",
+        "evidence_text": "DataViz",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 187
+      },
+      {
+        "name": "Node",
+        "evidence_text": "Node",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 335
+      },
+      {
+        "name": "Git",
+        "evidence_text": "Git",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 216
+      },
+      {
+        "name": "Adobe XD",
+        "evidence_text": "Adobe XD",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 352
+      },
+      {
+        "name": "Kube",
+        "evidence_text": "Kube",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 479
+      },
+      {
+        "name": "Vue.js",
+        "evidence_text": "Vue.js",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 341
+      },
+      {
+        "name": "R",
+        "evidence_text": "R",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 210
+      },
+      {
+        "name": "OWASP",
+        "evidence_text": "OWASP",
+        "section": "other",
+        "requirement": null,
+        "cue": null,
+        "start_hint": 288
+      }
+    ],
+    "experience_years": 5.0,
+    "education": [
+      {
+        "degree": "M.Tech",
+        "field": "Data Science",
+        "institution": "Pallava Institute of Engineering",
+        "year": 2019
+      }
+    ]
+  }
+}
