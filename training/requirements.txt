@@ -1,0 +1,36 @@
+# Fine-tuning dependencies, kept separate from the application's requirements
+# so that serving does not pull a CUDA toolchain.
+#
+# Install into the existing venv. The CUDA build is NOT on PyPI, so torch needs
+# its own index, and the version must be pinned exactly: passing only
+# --index-url leaves an already-installed CPU wheel in place, reports
+# "Requirement already satisfied", and exits 0 while torch.cuda.is_available()
+# stays False.
+#
+#   python -m pip install -r training/requirements.txt \
+#       --extra-index-url https://download.pytorch.org/whl/cu130
+#
+# Then confirm, before training anything:
+#
+#   python -c "import torch; print(torch.cuda.is_available())"   # must be True
+#
+# Measured on this machine: NVIDIA GeForce RTX 3050 Laptop, 4096 MiB VRAM,
+# driver 617.42 / CUDA 13.4. cu130 is the newest index carrying a cp311
+# Windows wheel; there is no CUDA wheel for torch 2.15.0 on any index, hence
+# the 2.14.1 pin.
+
+torch==2.14.1+cu130
+transformers==5.23.0
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface-hub==2.4.0
+accelerate==1.16.0
+numpy==2.4.6
+
+# Present for the LoRA path on a generative model; unused by the DistilBERT
+# token-classification trainer, which fine-tunes all 66M parameters because at
+# that size full fine-tuning fits in 1.5 GiB and LoRA buys nothing.
+peft==0.21.3
+
+# bitsandbytes is deliberately NOT installed: 4-bit quantisation is unnecessary
+# at this model size and its Windows support is unreliable.

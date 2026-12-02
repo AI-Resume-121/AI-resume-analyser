@@ -1,0 +1,226 @@
+{
+  "runs": [
+    {
+      "config": {
+        "model": "distilbert-base-uncased",
+        "seed": 11,
+        "epochs": 5,
+        "batch_size": 16,
+        "grad_accum": 1,
+        "learning_rate": 5e-05,
+        "weight_decay": 0.01,
+        "warmup_ratio": 0.1,
+        "max_tokens": 200,
+        "overlap": 40,
+        "fp16": true
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.5052289948191332,
+          "precision": 0.7319391634980988,
+          "recall": 0.77,
+          "f1": 0.7504873294346979,
+          "gold": 1000,
+          "predicted": 1052
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.08656297761784948,
+          "precision": 0.8720472440944882,
+          "recall": 0.886,
+          "f1": 0.8789682539682541,
+          "gold": 1000,
+          "predicted": 1016
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.0600352620543993,
+          "precision": 0.8896418199419167,
+          "recall": 0.919,
+          "f1": 0.9040826364977865,
+          "gold": 1000,
+          "predicted": 1033
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.0449665920484973,
+          "precision": 0.8882521489971347,
+          "recall": 0.93,
+          "f1": 0.9086468001954079,
+          "gold": 1000,
+          "predicted": 1047
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.039917277820084404,
+          "precision": 0.8947368421052632,
+          "recall": 0.901,
+          "f1": 0.8978574987543598,
+          "gold": 1000,
+          "predicted": 1007
+        }
+      ],
+      "skipped_steps": 2,
+      "final": {
+        "epoch": 5,
+        "train_loss": 0.039917277820084404,
+        "precision": 0.8947368421052632,
+        "recall": 0.901,
+        "f1": 0.8978574987543598,
+        "gold": 1000,
+        "predicted": 1007
+      }
+    },
+    {
+      "config": {
+        "model": "distilbert-base-uncased",
+        "seed": 22,
+        "epochs": 5,
+        "batch_size": 16,
+        "grad_accum": 1,
+        "learning_rate": 5e-05,
+        "weight_decay": 0.01,
+        "warmup_ratio": 0.1,
+        "max_tokens": 200,
+        "overlap": 40,
+        "fp16": true
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.5187598651517993,
+          "precision": 0.706959706959707,
+          "recall": 0.772,
+          "f1": 0.7380497131931167,
+          "gold": 1000,
+          "predicted": 1092
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.09082443384534639,
+          "precision": 0.8221830985915493,
+          "recall": 0.934,
+          "f1": 0.8745318352059925,
+          "gold": 1000,
+          "predicted": 1136
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.06010562505411065,
+          "precision": 0.8736942070275404,
+          "recall": 0.92,
+          "f1": 0.8962493911349246,
+          "gold": 1000,
+          "predicted": 1053
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.047905967712564314,
+          "precision": 0.8931750741839762,
+          "recall": 0.903,
+          "f1": 0.8980606663351568,
+          "gold": 1000,
+          "predicted": 1011
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.03950985551447324,
+          "precision": 0.8906403940886699,
+          "recall": 0.904,
+          "f1": 0.8972704714640198,
+          "gold": 1000,
+          "predicted": 1015
+        }
+      ],
+      "skipped_steps": 2,
+      "final": {
+        "epoch": 5,
+        "train_loss": 0.03950985551447324,
+        "precision": 0.8906403940886699,
+        "recall": 0.904,
+        "f1": 0.8972704714640198,
+        "gold": 1000,
+        "predicted": 1015
+      }
+    },
+    {
+      "config": {
+        "model": "distilbert-base-uncased",
+        "seed": 33,
+        "epochs": 5,
+        "batch_size": 16,
+        "grad_accum": 1,
+        "learning_rate": 5e-05,
+        "weight_decay": 0.01,
+        "warmup_ratio": 0.1,
+        "max_tokens": 200,
+        "overlap": 40,
+        "fp16": true
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.47502016259924223,
+          "precision": 0.7583025830258303,
+          "recall": 0.822,
+          "f1": 0.7888675623800383,
+          "gold": 1000,
+          "predicted": 1084
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.08785037923118343,
+          "precision": 0.8625363020329139,
+          "recall": 0.891,
+          "f1": 0.8765371372356126,
+          "gold": 1000,
+          "predicted": 1033
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.05809632202853327,
+          "precision": 0.8671799807507219,
+          "recall": 0.901,
+          "f1": 0.883766552231486,
+          "gold": 1000,
+          "predicted": 1039
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.04673080259691114,
+          "precision": 0.8705179282868526,
+          "recall": 0.874,
+          "f1": 0.8722554890219562,
+          "gold": 1000,
+          "predicted": 1004
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.038872859035821064,
+          "precision": 0.8696479543292103,
+          "recall": 0.914,
+          "f1": 0.8912725499756216,
+          "gold": 1000,
+          "predicted": 1051
+        }
+      ],
+      "skipped_steps": 2,
+      "final": {
+        "epoch": 5,
+        "train_loss": 0.038872859035821064,
+        "precision": 0.8696479543292103,
+        "recall": 0.914,
+        "f1": 0.8912725499756216,
+        "gold": 1000,
+        "predicted": 1051
+      }
+    }
+  ],
+  "mean_f1": 0.895466840064667,
+  "seeds": [
+    11,
+    22,
+    33
+  ]
+}

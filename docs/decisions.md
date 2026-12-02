@@ -304,3 +304,52 @@ not change the data's status: it stays `local_only`, and
 `provenance.human_cleared` - set only by a person who has read the document -
 is what the send guard requires. A test asserts that substitution alone does
 not make a document sendable.
+
+## D21. Token classification for extraction, and what it costs
+
+Skill extraction is done by a DistilBERT token classifier over BIO labels
+(`training/train_bio.py`), not by prompting a generative model. Each prediction
+carries the character span it came from, and the output cannot be malformed.
+
+The cost is explicit: a BIO tagger cannot emit invalid JSON and cannot name a
+skill absent from the document, so **JSON-validity rate and hallucinated-skill
+rate are trivially perfect for this model and will not be reported for it**.
+Both stay meaningful for the prompt-only and few-shot baselines and will be
+reported there. This also means the planned "fine-tuned LLM" framing no longer
+describes the extractor; that is flagged for the course category requirement
+and is not a decision taken here.
+
+Measured: RTX 3050 Laptop, 4 GB. fp16, batch 16, no gradient accumulation
+needed (peak 1.50 GiB). 0.274 s/step. Validation exact-span F1 across seeds
+11/22/33: **mean 0.8955, sd 0.0036, 95% CI [0.8913, 0.8996]**. The test split
+is untouched and still 0/60 human-verified, so there is no accuracy claim yet.
+
+Reported figures are the mean across three seeds and the final epoch, never the
+best run or the best epoch, because the maximum of a sample is a biased
+estimate and picking the best epoch per seed would leak validation into the
+result.
+
+## D22. Evidence spans are narrowed to the mention for BIO labelling
+
+37.4% of train evidence spans are a whole clause, because they were built to
+prove grounding rather than to mark an entity: the span for `React.js` was
+`"Comfortable with React.js and Node, still learning to enjoy "`. Correct
+evidence, wrong granularity - labelling the clause teaches the model the
+sentence is the entity, and it left 24.3% of tokens marked as entity with 764
+of 5072 spans discarded as overlapping.
+
+Narrowing searches for the skill inside its own evidence span, so the span
+still resolves which mention is meant when a skill repeats, and it uses the
+canonical matcher from `app/skills/evidence.py` - the same rule as the
+hallucination metric. Narrowing is alias-aware, because gold labels are
+canonical forms while documents carry surfaces (`Node.js` over `Node`, `CI/CD`
+over `CI pipelines`).
+
+Result: alignment 84.9% -> 99.6%, overlap drops 764 -> 20, entity token share
+24.3% -> 12.6%. The test split needed no narrowing at all, so narrowing
+harmonises train and test rather than skewing them.
+
+Four spans still resist narrowing. One, `res-free-00108:Playwright`, has the
+evidence span `"Wrote TSQL queries to seed and verify test data"` and appears
+to be a genuine label error. It is in the train split, so it cannot affect the
+evaluation, and it is recorded rather than dropped.
