@@ -207,6 +207,40 @@ Only synthetic text is ever sent to an API. No real resume leaves the machine.
 
 ---
 
+## Third-party data attribution
+
+### ESCO
+
+Skill concepts come from the **European Skills, Competences, Qualifications and
+Occupations (ESCO)** classification, version 1.2.1, English, published by the
+European Commission: <https://esco.ec.europa.eu/>
+
+ESCO is used under the European Commission's terms for ESCO re-use. The
+classification is the Commission's work, not this project's; no endorsement by
+the European Commission of this project is implied, and any errors in how the
+concepts are applied here are ours.
+
+`skills_en.csv` is **not redistributed in this repository**. Accepting the
+licence is part of the download, so the file must be obtained from the link
+above and placed at `data/taxonomy/esco/skills_en.csv`, which is gitignored and
+dockerignored. 13,960 released concepts carrying 100,650 labels are loaded.
+
+Labels are passed through this project's text normaliser on load, so 50 labels
+containing a curly apostrophe, superscript digit or U+2010 hyphen are stored in
+normalised form. The concepts and their identifiers are otherwise unaltered.
+
+ESCO alone does not cover the concrete tool names resumes are full of - it has
+no label for Jira, Django, Docker, Kubernetes or scikit-learn - so it is
+combined with a small hand-written seed vocabulary. **Only ESCO-backed concepts
+are marked reportable**, and any figure described as ESCO-based is computed over
+those concepts only (`Skill.is_reportable`). The seed concepts are ours and are
+not attributable to ESCO.
+
+### Other sources
+
+The resume corpus and job-posting data used for evaluation are recorded with
+their own licences and provenance in [`data/DATASET.md`](data/DATASET.md).
+
 ## Licence
 
 **Not yet decided — all rights reserved.** No permission is granted to copy,

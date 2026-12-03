@@ -90,12 +90,12 @@ evaluation harness refuses unverified test labels.
 
       Each entry has a `where`:
 
-      | `where` | What it means |
+      | `where` | Position of the mention |
       |---|---|
-      | `body` | In running text — **read these first**, they are usually real |
-      | `education` | In a degree field: `M.Sc in Artificial Intelligence` names a subject, not a skill |
-      | `title` | Inside a role name: `NLP Engineer` is a job title |
-      | `header` | In the top lines, where names and titles live |
+      | `body` | In the body of the document |
+      | `education` | Inside an education entry |
+      | `title` | Inside a job title |
+      | `header` | In the header (the top lines of the document) |
 
       Set `"add_to_gold": true` on any you accept **and** add it to
       `label.skills` with its own `evidence_text`. The flag alone changes
@@ -153,6 +153,27 @@ results.
       item regardless of its label.
 - [ ] **No real identities.** Synthetic names must be fictional. Flag anything
       that looks like a real person, company or institution.
+
+## Labelling convention
+
+Fill in each item below before reviewing, and apply it the same way to all 60
+examples. It decides what counts as gold, so it is written down once rather
+than decided per document. Left blank on purpose: the convention is the
+reviewer's decision.
+
+- **Title, education and header mentions** (a skill word inside a job title, a
+  degree field, or the top lines of the document):
+
+  TODO (reviewer):
+
+- **Aspirational mentions** ("still learning", "currently exploring", "keen to
+  pick up"):
+
+  TODO (reviewer):
+
+- **Negated mentions** ("no experience with", "not required"):
+
+  TODO (reviewer):
 
 ## Recording your decisions
 

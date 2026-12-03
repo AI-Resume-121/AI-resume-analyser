@@ -353,3 +353,289 @@ Four spans still resist narrowing. One, `res-free-00108:Playwright`, has the
 evidence span `"Wrote TSQL queries to seed and verify test data"` and appears
 to be a genuine label error. It is in the train split, so it cannot affect the
 evaluation, and it is recorded rather than dropped.
+
+## D23. ESCO is unioned with the seed vocabulary, reportability moves per concept
+
+ESCO v1.2.1 is present (13,960 released `KnowledgeSkillCompetence` concepts,
+100,650 labels). It is **not** used alone.
+
+ESCO is organised around competences, not products. It carries no label for
+Jira, Django, Docker, Kubernetes or scikit-learn, so switching the taxonomy
+from the 176-concept seed to ESCO *reduced* matches on a test paragraph from
+12 to 7, and silently orphaned the hand-written alias map, whose entries key
+off seed preferred labels. Left alone it would also have stopped the surrogate
+substituter protecting those tool names, letting NER replace `Django` as if it
+were a person - undoing the privacy work in D20.
+
+So `load_combined_taxonomy()` unions them: 13,960 ESCO concepts plus the 126
+seed concepts ESCO does not already cover (50 of the 176 were covered, and ESCO
+wins every collision). Reportability moved from the taxonomy to the concept:
+`Skill.is_reportable` is True only for ESCO-backed concepts, and
+`Taxonomy.reportable_skills` is what an ESCO-based figure must be computed
+over. `RuleBaseline(..., reportable_only=True)` enforces that, and a test
+asserts no `seed:` id can appear in its output.
+
+| | concepts | reportable |
+|---|---|---|
+| dev seed | 176 | 0 |
+| ESCO only | 13,960 | 13,960 |
+| **combined** | **14,086** | **13,960** |
+
+ESCO labels are normalised at load. 50 of the 100,650 contain a curly
+apostrophe, a superscript digit or a U+2010 hyphen that the document
+normaliser rewrites; inserted unnormalised into a generated document they
+shift every recorded offset. `Document.assert_normalised` caught this
+immediately, which is the whole reason that assertion exists.
+
+## D24. Surface matching is indexed, because ESCO made the naive scan unusable
+
+Asking "does this surface appear?" once per surface is `len(surfaces) x
+len(document)`. Fine for 186 seed labels; against ESCO's 99,762 surfaces it
+measured **175 s for one document** - about 24 hours for the 490-document
+train split. `find_unlabelled` had the same shape at **183 s**.
+
+`app/skills/matcher.py` inverts the loop: the document is tokenised once and
+each window of up to 13 tokens is normalised and looked up in a dict, so cost
+is `len(document) x 13` with no dependence on taxonomy size. Measured 5.6 ms
+per document, a 31,000x reduction; `find_unlabelled` went to 84 ms once its
+index is cached.
+
+**The canonical rule is unchanged.** The index only proposes candidate
+positions; each is confirmed by `find_evidence`, the same function the dataset
+locator and the hallucination metric use. `tests/test_matcher.py` asserts the
+indexed and per-surface scans return the same spans, and that every returned
+span passes `find_evidence`.
+
+Two honest limits: 96 ESCO surfaces exceed the 13-token cap and are listed in
+`SurfaceIndex.skipped_surfaces` rather than dropped silently, and the
+equivalence test samples 2,000 surfaces plus every surface occurring in its
+fixture, because running the full slow scan it replaces costs 175 s.
+
+## D25. Rule-baseline and surrogate-guard bug fixes (alias table, short surfaces)
+
+*Requested as "D21"; D21 and D22 were already taken (token classification,
+span narrowing), so the next free numbers are used.*
+
+These are fixes against documented behaviour, not tuning. Each one made the
+baseline or the guard do less than its own docstring promised, and none was
+chosen by looking at which setting scored better.
+
+**1. The alias table.** The rule baseline and the surrogate guard both read
+aliases from `AliasMap.display_forms_for()`. That method is documented as
+*generation-only*: it omits the `matching_only` section on purpose, and it is
+keyed by alias target, so a concept whose preferred label differs from the
+target (common since ESCO replaced seed labels, D23) gets nothing.
+
+| table | aliases missing of 108 | `matching_only` | target not the preferred label | shorter than 3 chars |
+|---|---|---|---|---|
+| rule baseline | 35 | 14 | 13 | 8 |
+| surrogate guard | 29 | 15 | 14 | - |
+
+On validation, 28 of the oracle baseline's 87 misses were these aliases: the
+gold name occurred in the document and `resolve()` knew it, but the surface
+table did not.
+
+*Fix.* `display_forms_for()` is **unchanged** and stays generation-only.
+`aliases.yaml` records why: when "C plus plus" was generatable, the generator
+demanded it verbatim and renderings were rejected; emitting `matching_only`
+spellings there would reintroduce that. Instead `AliasMap.matching_forms()`
+returns every alias `resolve()` knows, in its original spelling, and both
+the baseline and the guard use it. A new module, `app/skills/surfaces.py`,
+holds the scorer's surface table and `canonical_key` (moved from
+`training/eval_bio.py`, behaviour identical), and the baseline's table is
+derived from it, so every baseline surface maps to exactly the key the scorer
+would give it. Tests assert all 108 aliases are in the baseline table and the
+guard, that every baseline surface agrees with the scorer's key, and that
+`display_forms_for()` still excludes `matching_only` spellings.
+
+Four alias targets carry no taxonomy label at all ("dot net", "extract
+transform load", "representational state transfer", "structured query
+language", 11 aliases). The scorer already gives these a fallback key; the
+baseline now emits that same key, so it can be credited for them.
+
+**2. Short surfaces.** `MIN_SURFACE_LENGTH` was 3, on the stated grounds that
+short skills are "recovered through the alias map's display forms". On
+validation that was false: 20 gold mentions were missed only because their
+surface was under 3 characters. The canonical locator already matches short
+surfaces case-sensitively (`ML` matches, `ml` does not), which is exactly the
+safeguard the filter duplicated. The default is now 1, and a test asserts the
+baseline and `find_evidence` return identical spans on a two-letter fixture.
+28 surfaces of two characters or fewer are now matched, including noisy ESCO
+labels ("IT", "HR", "PR", "RE"); their precision cost is in the figures below,
+not filtered away.
+
+**3. Not changed: vocabulary gaps.** "Go" is neither a label nor an alias (the
+concept is `seed:golang`, label "Golang"). Adding it would be a vocabulary
+edit, not a bug fix, so it was left out and is recorded here.
+
+**Effect on validation** (tagger offsets cached, unchanged; seed mean of 3):
+
+| | before D25 | after D25 |
+|---|---|---|
+| oracle baseline F1, all 90 docs | 0.8971 | 0.9427 |
+| oracle baseline F1, freeform 20 | 0.8150 | 0.8283 |
+| oracle baseline recall, all | 0.8881 | 0.9601 |
+| union baseline F1, all | 0.7856 | 0.8265 |
+| tagger minus oracle, all, by cluster | +0.0617 [+0.0215, +0.0860] | +0.0161 [-0.0004, +0.0351] |
+| tagger minus oracle, freeform | +0.0189 [-0.0252, +0.0615] | +0.0056 [-0.0338, +0.0452] |
+
+Pre-fix figures stay in `eval_val_analysis.json` and `eval_val_configs.json`;
+post-fix figures are in `eval_val_after_d25.json`. Neither is a decision: the
+decision rule is evaluated on the frozen test split after 60/60 human
+verification.
+
+*Correction recorded.* An earlier report said the tagger recovers "30-31"
+non-taxonomy gold keys per seed. That counted spans; the correct count of
+distinct (document, key) pairs is 22-23 per seed, of which 19-20 also occur
+in train gold.
+
+## D26. Frozen configurations for the comparison
+
+*Requested as "D22"; renumbered as for D25.*
+
+Everything below is fixed before the frozen test split is scored. Changing any
+of it after test scoring would make the test figure a tuned one.
+
+**Code and data identity.** HEAD is `4e61031`. The baseline, surface table and
+LLM-baseline code are **not yet committed**, so no commit hash exists for them;
+until one does, they are pinned by content hash (sha256, first 16 hex digits),
+and the commit hash is to be added here when they are committed.
+
+| file | sha256 (16) |
+|---|---|
+| `app/skills/rule_baseline.py` | `d9e4010af244f679` |
+| `app/skills/surfaces.py` | `45dfbf36b941b202` |
+| `app/skills/matcher.py` | `36631d6e62a6fadf` |
+| `app/skills/evidence.py` | `79e56dbe87038915` |
+| `app/skills/normalizer.py` | `7dff5b2a121e6dcd` |
+| `app/skills/taxonomy.py` | `85a7ad6c39aa4fd7` |
+| `data/taxonomy/aliases.yaml` | `53c5b52ccb0ff5fd` |
+| `data/taxonomy/dev_seed_skills.csv` | `2a2eb76129846e39` |
+| `data/taxonomy/esco/skills_en.csv` (ESCO v1.2.1, gitignored) | `d03b10efca94b4bc` |
+| `data/instruct/splits/train.jsonl` | `d40510d03a1a8ea4` |
+| `data/instruct/splits/val.jsonl` | `d3680adc4c56f6cc` |
+| `training/train_bio.py` | `a24859355305175d` |
+| `training/bio_dataset.py` | `9080491b248a9753` |
+| `training/llm_baseline.py` | `6eae8c00477dc7c9` |
+**Rule baseline.** Union taxonomy (14,086 concepts), `matching_surfaces()`
+with every alias, `min_length=1`, longest match wins, canonical locator rule.
+The oracle-vocabulary variant is a diagnostic only and is never a comparator.
+
+**Tagger.** `distilbert-base-uncased`, HF revision
+`12040accade4e8a0f71eabdb258fecc2e7e948be`, token classification, labels
+`O / B-SKILL / I-SKILL`. Seeds **11, 22, 33**; **5 epochs, fixed**, final
+epoch only (no early stopping, no checkpoint selection). Batch 16, gradient
+accumulation 1, learning rate 5e-5, weight decay 0.01, warmup ratio 0.1,
+chunks of 200 word-pieces with 40 overlap, fp16 training, fp32 inference.
+Scheduler steps only when the gradient scaler did not skip (D21). Reported as
+the mean of the three seeds with a Student-t interval across seeds.
+
+**LLM baseline.** `deepseek/deepseek-v4.1-flash-1017`, temperature 0,
+zero-shot, one model family. Price basis INR 15 / 60 per Mtok (D18).
+
+**Prompt versions tried on validation - the complete list:**
+
+| version | what the model returns | scored as | output cap | run | prompt sha256 (resume / job) |
+|---|---|---|---|---|---|
+| v1 | the full contract, schema v`1.0` (`ResumeExtraction` / `JobExtraction`), offsets included | schema-valid or invalid; `ungrounded_skills` | 3072 | once, INR 3.9156; record frozen | `e71624b8acc8eb46` / `e5cd8cd4e01c9798` |
+| v2 | `{"skills": [{"name", "quote"}]}`; offsets computed by the locator | invalid only if JSON does not parse; unfound quote = ungrounded | 2048 | once | `8e05bf512b6546e8` / `e7125e973feaf9ef` |
+
+Prompt hashes are over the rendered messages with the document replaced by
+the literal `{DOCUMENT}`. No other prompt was sent on validation; dry runs
+send nothing. In addition, the cached v1 responses were **re-scored post hoc**
+under the v2 rule (`llm_zeroshot_v1_posthoc_val.json`). That is not a prompt
+version and not a run: no call was made. Because the v2 rule was chosen
+after v1 failed on offsets, v2 is a validation-informed design and is
+reported as such.
+
+`training/llm_baseline.py` refuses to re-run v1 or overwrite a recorded v2
+result, so these records cannot drift.
+
+**Not yet run, by instruction:** few-shot, and a second model family.
+
+### D26 addendum: the test-split decision rule (written 2026-12-03, before any test run)
+
+Fixed before any system is scored on the frozen test split. The rule is
+evaluated **once**, on the test split, and only after all 60 test labels are
+human-verified (60/60 applied as `human_verified`). Nothing on validation
+evaluates it.
+
+**Views.** Primary: **all keys** (every gold key, taxonomy and non-taxonomy).
+Sensitivity: **taxonomy-keys-only** (the non-taxonomy gold keys removed from
+gold and from every system's predictions). The sensitivity view is reported
+next to the primary one and does not decide the outcome.
+
+**Comparator set** - every system below, each under its configuration frozen
+in D26 and in the run records:
+
+1. rule baseline, oracle vocabulary (vocabulary restricted to concepts present
+   in the test gold set). This supersedes the D26 line "never a comparator".
+   Including a system that has seen the answer key's vocabulary can only make
+   the rule harder to pass.
+2. rule baseline, union vocabulary;
+3. LLM zero-shot, `deepseek/deepseek-v4.1-flash-1017`, prompt v2;
+4. LLM few-shot (k=4), same model, prompt v2 plus the exemplars recorded below;
+5. second model family, `mistralai/mistral-small-24b-instruct-2501`,
+   zero-shot and few-shot, prompt v2, the same exemplars.
+
+**Rule.** With F1 the macro document-level skill-set F1 and the tagger's
+per-document F1 the mean over seeds 11/22/33: draw a resample of the **15 test
+blueprint pairs** with replacement, both renderings of a pair together. Then
+compute `F1(tagger) - max over the comparator set of F1(system)` on that
+resample, with the max taken **inside** each resample. Use 10,000 resamples,
+seed `20261202`, and a 95% percentile interval. The rule holds if the
+interval's **lower bound is > 0**. Otherwise it does not hold, and the result
+is reported as it is.
+
+**Confirmed by the user on 2026-12-03, before any test run:**
+
+- Only the **15 test blueprint pairs** (30 renderings) enter the rule. The 30
+  templated test documents do not.
+- The max over the comparator set is taken **inside each resample**, with
+  10,000 resamples, seed `20261202` and a 95% percentile interval.
+
+**Pre-registered descriptive report on test (not part of the rule).**
+Reported once, next to the rule's result. Nothing in it changes the rule's
+outcome.
+
+1. **Extractor family x renderer family, 2x2, for every system.** Rows: the
+   extractor's family (DeepSeek, Mistral). Columns: the renderer family of the
+   test document (`deepseek/deepseek-v4.1-flash-1017`,
+   `mistralai/mistral-small-24b-instruct-2501`; 15 renderings each). Cells:
+   macro document F1. Both LLM extractors appear in both modes (zero-shot and
+   few-shot), each as its own 2x2. The tagger and both rule baselines have no
+   extractor family, so each gets one row over the two renderer columns. This
+   shows whether an LLM scores higher on prose written by its own family.
+   Descriptive only: with 15 documents per cell, no interval is read as a test.
+2. **The 30 templated test documents.** Every system's P/R/F1, with each
+   system minus each comparator under a cluster bootstrap over `template_id`
+   (10,000 resamples, seed `20261202`). Reported, not used by the rule.
+
+Both views (all keys and taxonomy-only) are given for both reports.
+
+The few-shot exemplar ids and prompt fingerprints are appended below when the
+validation runs are made.
+
+**Few-shot exemplars and comparator prompts (recorded before the first call).**
+k=4 per document kind, drawn from `train.jsonl` by `random.Random(20261203)`
+over id-sorted pools of synthetic rows (`training/llm_fewshot.py`); each
+exemplar's answer is its gold label in the v2 shape.
+
+- resume exemplars: `res-tmpl-00441`, `res-free-00076`, `res-free-00026`, `res-free-00110`
+- job exemplars: `jd-tmpl-00216`, `jd-tmpl-00164`, `jd-free-00099`, `jd-tmpl-00264`
+
+| system | model | prompt | fingerprint (resume / job) |
+|---|---|---|---|
+| DeepSeek zero-shot | `deepseek/deepseek-v4.1-flash-1017` | v2 | `8e05bf512b6546e8` / `e7125e973feaf9ef` (run earlier) |
+| DeepSeek few-shot | same | v2 + 4 exemplar turn pairs | `0e3264948985629c` / `37b89a2e7df2dca7` |
+| Mistral zero-shot | `mistralai/mistral-small-24b-instruct-2501` | v2, unchanged | `8e05bf512b6546e8` / `e7125e973feaf9ef` |
+| Mistral few-shot | same | v2 + the same exemplars | `0e3264948985629c` / `37b89a2e7df2dca7` |
+
+Fingerprint = first 16 hex of sha256 over `json.dumps(messages, sort_keys=True)`
+with the target document replaced by `{DOCUMENT}` (the recipe that reproduces
+the v2 hashes above). Mistral is called under the purpose
+`second_family_evaluation`, whose allowlist is that exact model ID
+(Apache-2.0, licence-checked in `ALLOWLISTED_TEST_RENDERERS`). Plain
+`evaluation` is not widened. Price basis for both families: INR 15 / 60 per
+Mtok, the same basis the paired test rendering charged Mistral at. Each run is
+made once, with a total cap of INR 15 across the three runs.
