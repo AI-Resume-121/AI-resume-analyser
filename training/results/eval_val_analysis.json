@@ -1,0 +1,252 @@
+{
+  "split": "val",
+  "seeds": [
+    "11",
+    "22",
+    "33"
+  ],
+  "oracle_all": {
+    "baseline": {
+      "precision": 0.915390288723622,
+      "recall": 0.8881490268990269,
+      "f1": 0.8970982656793356,
+      "documents": 90,
+      "gold_skills": 725
+    },
+    "tagger": {
+      "precision": 0.9530409457116544,
+      "recall": 0.9689777352277353,
+      "f1": 0.9587929984002751
+    }
+  },
+  "oracle_freeform": {
+    "baseline": {
+      "precision": 0.8070936008436009,
+      "recall": 0.838575382950383,
+      "f1": 0.8150158079611185,
+      "documents": 20,
+      "gold_skills": 239
+    },
+    "tagger": {
+      "precision": 0.8207230964912853,
+      "recall": 0.8645664751914751,
+      "f1": 0.8339373523558556
+    }
+  },
+  "oracle_bootstrap": {
+    "all_by_document": {
+      "documents": 90,
+      "observed_difference": 0.06169473272093931,
+      "low": 0.042517605638035534,
+      "high": 0.08072530532356252,
+      "resamples": 10000,
+      "seed": 20261202,
+      "sign_reversal_share": 0.0
+    },
+    "all_by_cluster": {
+      "clusters": 24,
+      "documents": 90,
+      "cluster_sizes": {
+        "freeform:jd-free-00019": 1,
+        "freeform:jd-free-00025": 1,
+        "freeform:jd-free-00027": 1,
+        "freeform:jd-free-00057": 1,
+        "freeform:jd-free-00085": 1,
+        "freeform:jd-free-00109": 1,
+        "freeform:jd-free-00117": 1,
+        "freeform:res-free-00008": 1,
+        "freeform:res-free-00016": 1,
+        "freeform:res-free-00038": 1,
+        "freeform:res-free-00064": 1,
+        "freeform:res-free-00066": 1,
+        "freeform:res-free-00080": 1,
+        "freeform:res-free-00088": 1,
+        "freeform:res-free-00090": 1,
+        "freeform:res-free-00106": 1,
+        "freeform:res-free-00118": 1,
+        "freeform:res-free-00122": 1,
+        "freeform:res-free-00146": 1,
+        "freeform:res-free-00160": 1,
+        "jd-v1-heldout": 11,
+        "jd-v1-train": 32,
+        "resume-v1-heldout": 4,
+        "resume-v1-train": 23
+      },
+      "observed_difference": 0.061694732720939296,
+      "low": 0.02148411052104391,
+      "high": 0.08597658762616828,
+      "resamples": 10000,
+      "seed": 20261202,
+      "sign_reversal_share": 0.0037
+    },
+    "freeform_by_document": {
+      "documents": 20,
+      "observed_difference": 0.018921544394737207,
+      "low": -0.02523935009926437,
+      "high": 0.06152483846195875,
+      "resamples": 10000,
+      "seed": 20261202,
+      "sign_reversal_share": 0.1988
+    },
+    "freeform_by_cluster": {
+      "clusters": 20,
+      "documents": 20,
+      "cluster_sizes": {
+        "freeform:jd-free-00019": 1,
+        "freeform:jd-free-00025": 1,
+        "freeform:jd-free-00027": 1,
+        "freeform:jd-free-00057": 1,
+        "freeform:jd-free-00085": 1,
+        "freeform:jd-free-00109": 1,
+        "freeform:jd-free-00117": 1,
+        "freeform:res-free-00008": 1,
+        "freeform:res-free-00016": 1,
+        "freeform:res-free-00038": 1,
+        "freeform:res-free-00064": 1,
+        "freeform:res-free-00066": 1,
+        "freeform:res-free-00080": 1,
+        "freeform:res-free-00088": 1,
+        "freeform:res-free-00090": 1,
+        "freeform:res-free-00106": 1,
+        "freeform:res-free-00118": 1,
+        "freeform:res-free-00122": 1,
+        "freeform:res-free-00146": 1,
+        "freeform:res-free-00160": 1
+      },
+      "observed_difference": 0.018921544394737207,
+      "low": -0.02523935009926437,
+      "high": 0.06152483846195875,
+      "resamples": 10000,
+      "seed": 20261202,
+      "sign_reversal_share": 0.1988
+    }
+  },
+  "dedup": {
+    "entries": 930,
+    "scored": 725,
+    "same_name_repeats": 199,
+    "different_strings_same_concept": 6,
+    "unresolved_scored_keys": 37
+  },
+  "unresolved_tagger_spans": [
+    {
+      "seed": "11",
+      "spans": 929,
+      "unresolved": 66,
+      "matched_gold": 30,
+      "false_positive": 36,
+      "f1_as_scored": 0.9576367989681766,
+      "f1_if_dropped": 0.958437170634281
+    },
+    {
+      "seed": "22",
+      "spans": 940,
+      "unresolved": 66,
+      "matched_gold": 31,
+      "false_positive": 35,
+      "f1_as_scored": 0.9616725122558072,
+      "f1_if_dropped": 0.9617157302265908
+    },
+    {
+      "seed": "33",
+      "spans": 971,
+      "unresolved": 79,
+      "matched_gold": 31,
+      "false_positive": 48,
+      "f1_as_scored": 0.9570696839768413,
+      "f1_if_dropped": 0.9614154819304458
+    }
+  ],
+  "oracle_misses": {
+    "pairs": 725,
+    "missed": 87,
+    "by_cause": {
+      "alias absent from map": [
+        "jd-free-00057",
+        "jd-tmpl-00000",
+        "jd-tmpl-00006",
+        "jd-tmpl-00015",
+        "jd-tmpl-00053",
+        "jd-tmpl-00062",
+        "jd-tmpl-00110",
+        "jd-tmpl-00127",
+        "jd-tmpl-00190",
+        "jd-tmpl-00196",
+        "jd-tmpl-00204",
+        "jd-tmpl-00206",
+        "jd-tmpl-00229",
+        "jd-tmpl-00260",
+        "jd-tmpl-00292",
+        "jd-tmpl-00329",
+        "jd-tmpl-00331",
+        "jd-tmpl-00338",
+        "jd-tmpl-00405",
+        "jd-tmpl-00430",
+        "res-free-00122",
+        "res-tmpl-00050",
+        "res-tmpl-00162",
+        "res-tmpl-00163",
+        "res-tmpl-00347",
+        "res-tmpl-00433"
+      ],
+      "paraphrase": [],
+      "matcher/locator limit": [
+        "jd-free-00085",
+        "jd-free-00109",
+        "jd-tmpl-00060",
+        "jd-tmpl-00061",
+        "jd-tmpl-00110",
+        "jd-tmpl-00179",
+        "jd-tmpl-00180",
+        "jd-tmpl-00190",
+        "jd-tmpl-00196",
+        "jd-tmpl-00206",
+        "jd-tmpl-00223",
+        "jd-tmpl-00292",
+        "res-free-00016",
+        "res-free-00090",
+        "res-free-00122",
+        "res-free-00160",
+        "res-tmpl-00162",
+        "res-tmpl-00189",
+        "res-tmpl-00347",
+        "res-tmpl-00433"
+      ],
+      "probable gold-label error": [],
+      "gold name resolves to no taxonomy concept": [
+        "jd-free-00025",
+        "jd-free-00057",
+        "jd-free-00085",
+        "jd-free-00117",
+        "jd-tmpl-00000",
+        "jd-tmpl-00061",
+        "res-free-00008",
+        "res-free-00016",
+        "res-free-00038",
+        "res-free-00064",
+        "res-free-00080",
+        "res-free-00088",
+        "res-free-00090",
+        "res-free-00106",
+        "res-free-00118",
+        "res-free-00122",
+        "res-free-00146",
+        "res-free-00160",
+        "res-tmpl-00215",
+        "res-tmpl-00290",
+        "res-tmpl-00440"
+      ]
+    },
+    "counts": {
+      "alias absent from map": 28,
+      "paraphrase": 0,
+      "matcher/locator limit": 22,
+      "probable gold-label error": 0,
+      "gold name resolves to no taxonomy concept": 37
+    },
+    "matcher_sub_causes": {
+      "other": 2,
+      "surface below the minimum length": 20
+    }
+  }
+}
