@@ -496,10 +496,18 @@ in train gold.
 Everything below is fixed before the frozen test split is scored. Changing any
 of it after test scoring would make the test figure a tuned one.
 
-**Code and data identity.** HEAD is `4e61031`. The baseline, surface table and
-LLM-baseline code are **not yet committed**, so no commit hash exists for them;
-until one does, they are pinned by content hash (sha256, first 16 hex digits),
-and the commit hash is to be added here when they are committed.
+**Code and data identity.** When the configurations were frozen, HEAD was
+`4e61031` and the baseline, surface table and LLM-baseline code were not yet
+committed, so they were pinned by content hash (sha256, first 16 hex digits).
+They are now committed: **HEAD `d9e2cdcc808f104cd4282a1e6979010912c2b9f5`** (`d9e2cdc`, 2026-12-03) is the
+last commit before this note.
+
+On that commit, every file in the table below has the recorded content. The
+recorded hashes are over this Windows working tree, which `* text=auto`
+checks out with CRLF line endings. Git stores LF, so a hash over the
+committed blob differs for files with line breaks while the content, compared
+ignoring line endings, is identical (checked for all 13 committed rows; the
+ESCO CSV is gitignored and pinned by its hash alone).
 
 | file | sha256 (16) |
 |---|---|
