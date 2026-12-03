@@ -44,6 +44,16 @@ ALLOWLISTED_TEST_RENDERERS: tuple[str, ...] = (
     "openai/gpt-oss-120b",
 )
 
+#: Exact model IDs that may be called as the *second model family* in the
+#: validation comparison (D26 addendum). Kept separate from the
+#: ``"evaluation"`` purpose, which stays on the training allowlist so that
+#: naming a run "evaluation" can never widen it. Each entry must also be in
+#: :data:`ALLOWLISTED_TEST_RENDERERS`, whose licences were checked; outputs are
+#: scored, never trained on and never committed.
+ALLOWLISTED_SECOND_FAMILY: tuple[str, ...] = (
+    "mistralai/mistral-small-24b-instruct-2501",
+)
+
 
 class AppSettings(BaseSettings):
     """Runtime configuration for the analyzer itself."""
@@ -131,9 +141,17 @@ class GatewaySettings(BaseSettings):
           evaluated against, never trained on. Permission to redistribute is
           enough, so permissively licensed open-weight models in
           :data:`ALLOWLISTED_TEST_RENDERERS` also qualify.
+        * ``"evaluation"`` - the model is the system under test: it extracts
+          from a synthetic validation document and its output is scored, never
+          trained on and never committed. Held to the **training** allowlist,
+          not the looser test-rendering one, so naming a run honestly can
+          never widen which models may be called.
+        * ``"second_family_evaluation"`` - as ``"evaluation"``, for the second
+          model family only: the exact IDs in :data:`ALLOWLISTED_SECOND_FAMILY`.
 
         Args:
-            purpose: ``"training"`` or ``"test_rendering"``.
+            purpose: ``"training"``, ``"test_rendering"``, ``"evaluation"`` or
+                ``"probe"``.
 
         Raises:
             RuntimeError: If unconfigured, if ``purpose`` is unknown, or if the
@@ -145,7 +163,8 @@ class GatewaySettings(BaseSettings):
                 "AICREDITS_API_KEY and AICREDITS_MODEL in .env "
                 "(discover model IDs with: python scripts/list_models.py)."
             )
-        if purpose not in {"training", "test_rendering", "probe"}:
+        if purpose not in {"training", "test_rendering", "evaluation",
+                           "second_family_evaluation", "probe"}:
             raise RuntimeError(f"unknown purpose {purpose!r}")
 
         # "probe" is an entitlement check, not content generation: it sends a
@@ -160,11 +179,16 @@ class GatewaySettings(BaseSettings):
             return
         if purpose == "test_rendering" and self.model in ALLOWLISTED_TEST_RENDERERS:
             return
+        if (purpose == "second_family_evaluation" and self.model in ALLOWLISTED_SECOND_FAMILY
+                and self.model in ALLOWLISTED_TEST_RENDERERS):
+            return
 
         detail = (
             f"Allowed for training data: provider prefixes "
             f"{ALLOWLISTED_GENERATION_PROVIDERS}."
-            if purpose == "training"
+            if purpose in {"training", "evaluation"}
+            else f"Allowed as the second family: {ALLOWLISTED_SECOND_FAMILY}."
+            if purpose == "second_family_evaluation"
             else (
                 f"Allowed for test rendering: {ALLOWLISTED_GENERATION_PROVIDERS} "
                 f"plus the verified models {ALLOWLISTED_TEST_RENDERERS}."
