@@ -7,6 +7,26 @@
   "CHECK_SHORT_SKILL_SPANS": [
     "R"
   ],
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "LESS",
+      "where": "body",
+      "quote": "ob failures and made weekly reviews far less painful. /  / Cloud Engineer, Sablefish Net",
+      "add_to_gold": false
+    },
+    {
+      "skill": "design",
+      "where": "body",
+      "quote": "em to the product team, which shortened design review cycles. /  / Skills / Mentoring · Hash",
+      "add_to_gold": false
+    },
+    {
+      "skill": "data science",
+      "where": "education",
+      "quote": " ananya.krishnan@example.com /  / M.Tech in Data Science, Pallava Institute of Engineering - gra",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

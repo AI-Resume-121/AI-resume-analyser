@@ -12,9 +12,27 @@
       "add_to_gold": false
     },
     {
+      "skill": "design",
+      "where": "body",
+      "quote": "s / Exposure to Dart /  / **What you'll do** /  / Design, build and maintain backend services; m",
+      "add_to_gold": false
+    },
+    {
       "skill": "Leadership",
       "where": "body",
       "quote": "nvironment, room to grow into technical leadership, and competitive compensation. /  / Vertexa",
+      "add_to_gold": false
+    },
+    {
+      "skill": "team building",
+      "where": "header",
+      "quote": ". You'll work alongside a small, senior team building and maintaining data-heavy backend syst",
+      "add_to_gold": false
+    },
+    {
+      "skill": "information technology",
+      "where": "education",
+      "quote": "perience in backend development / B.E. in Information Technology / Strong command of Git for version contr",
       "add_to_gold": false
     }
   ],

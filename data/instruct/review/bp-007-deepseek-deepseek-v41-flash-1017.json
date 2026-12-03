@@ -6,9 +6,15 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
-      "skill": "Machine learning",
+      "skill": "machine learning",
       "where": "education",
       "quote": " That includes building and maintaining machine learning pipelines, supporting an internal knowl",
+      "add_to_gold": false
+    },
+    {
+      "skill": "information technology",
+      "where": "education",
+      "quote": "yst or applied modelling role / A B.E. in Information Technology (or an equivalent qualification we can ",
       "add_to_gold": false
     }
   ],

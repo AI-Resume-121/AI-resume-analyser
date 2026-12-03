@@ -7,6 +7,38 @@
   "CHECK_SHORT_SKILL_SPANS": [
     "R"
   ],
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "data science",
+      "where": "body",
+      "quote": "trong background in mentoring, DataViz, Data Science, R and Git. With a commitment to secure",
+      "add_to_gold": false
+    },
+    {
+      "skill": "design",
+      "where": "body",
+      "quote": "aborated with cross-functional teams to design and implement scalable cloud solutions ",
+      "add_to_gold": false
+    },
+    {
+      "skill": "cloud security",
+      "where": "body",
+      "quote": "nsights from complex datasets. / Enhanced cloud security by conducting regular audits based on O",
+      "add_to_gold": false
+    },
+    {
+      "skill": "logging",
+      "where": "body",
+      "quote": " efficiency. / Streamlined monitoring and logging processes in Kube clusters.** /  / **Cloud ",
+      "add_to_gold": false
+    },
+    {
+      "skill": "migration",
+      "where": "body",
+      "quote": "tworks, 2019 - 2021** /  / Orchestrated the migration of legacy systems to a multi-cloud envi",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

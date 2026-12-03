@@ -6,9 +6,33 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "history",
+      "where": "body",
+      "quote": "nd to end, including a self-serve order history that reduced \"where is my order\" emails",
+      "add_to_gold": false
+    },
+    {
+      "skill": "grammar",
+      "where": "body",
+      "quote": "d in the browser as a side project (toy grammar, live parse tree); reads far too many p",
+      "add_to_gold": false
+    },
+    {
+      "skill": "design",
+      "where": "title",
+      "quote": "ble screens. Comfortable moving between design conversations and code review; happiest",
+      "add_to_gold": false
+    },
+    {
       "skill": "Code review",
       "where": "title",
       "quote": "moving between design conversations and code review; happiest when a feature ships and the ",
+      "add_to_gold": false
+    },
+    {
+      "skill": "information technology",
+      "where": "education",
+      "quote": "u · Python3 /  / --- /  / **Education** / B.E. in Information Technology - Konark Institute of Applied Sciences,",
       "add_to_gold": false
     }
   ],

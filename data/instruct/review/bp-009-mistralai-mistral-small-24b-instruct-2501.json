@@ -4,6 +4,20 @@
   "reviewed": false,
   "drop": false,
   "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "data processing",
+      "where": "body",
+      "quote": "eraging Large Language Models (LLM) for data processing and insights /  / **Your responsibilities:*",
+      "add_to_gold": false
+    },
+    {
+      "skill": "data engineering",
+      "where": "education",
+      "quote": "e / Eight years of hands-on experience in data engineering roles with at least bachelor in compute",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

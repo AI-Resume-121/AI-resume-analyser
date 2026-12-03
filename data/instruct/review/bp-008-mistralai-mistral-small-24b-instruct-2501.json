@@ -4,6 +4,32 @@
   "reviewed": false,
   "drop": false,
   "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "logistics",
+      "where": "body",
+      "quote": "Backend Developer 2024 to 2025 / Mirepoix Logistics /  / Developed and maintained backend syste",
+      "add_to_gold": false
+    },
+    {
+      "skill": "design",
+      "where": "body",
+      "quote": " was applied to system requirements and design specification to ensure optimal product",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Email",
+      "where": "header",
+      "quote": "# Emily Johnson / Email: emily.johnson@example.com /  / ### Backend",
+      "add_to_gold": false
+    },
+    {
+      "skill": "computer science",
+      "where": "education",
+      "quote": "of projects /  / ### Education /  / **B.Tech in Computer Science and Engineering - 2018 - 2023** / Bhadrac",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

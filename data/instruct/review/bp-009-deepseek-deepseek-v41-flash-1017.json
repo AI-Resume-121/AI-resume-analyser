@@ -4,6 +4,50 @@
   "reviewed": false,
   "drop": false,
   "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "design",
+      "where": "body",
+      "quote": "ers depend on. /  / What you will be doing /  / Design, build and maintain batch and streaming",
+      "add_to_gold": false
+    },
+    {
+      "skill": "troubleshoot",
+      "where": "body",
+      "quote": "ning and query performance. / Operate and troubleshoot jobs on Linux servers, writing the scri",
+      "add_to_gold": false
+    },
+    {
+      "skill": "collections",
+      "where": "body",
+      "quote": "ts boring. / Work with our document-store collections in Mongo, including the indexing and ag",
+      "add_to_gold": false
+    },
+    {
+      "skill": "patterns",
+      "where": "body",
+      "quote": " including the indexing and aggregation patterns our services rely on. / Help stand up ing",
+      "add_to_gold": false
+    },
+    {
+      "skill": "data engineering",
+      "where": "body",
+      "quote": "you must have /  / 8 years of experience in data engineering or a closely related discipline. / A B.C.",
+      "add_to_gold": false
+    },
+    {
+      "skill": "warehouse",
+      "where": "body",
+      "quote": " in Data warehousing - you have owned a warehouse's design, not just queried it. / Comfort ",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Source",
+      "where": "header",
+      "quote": " engineers, shaping how data moves from source systems into the models our customers d",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

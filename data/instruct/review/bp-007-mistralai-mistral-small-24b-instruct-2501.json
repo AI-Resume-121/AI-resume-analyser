@@ -6,9 +6,45 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
-      "skill": "Data analysis",
+      "skill": "data science",
+      "where": "body",
+      "quote": "ncouver, BC / Type: Permanent / Department: Data Science / Start Date: Immediate / Contact: **Mollie",
+      "add_to_gold": false
+    },
+    {
+      "skill": "design",
+      "where": "body",
+      "quote": "of the database department. /  / You will: /  / design, implement, and administer production s",
+      "add_to_gold": false
+    },
+    {
+      "skill": "manage data",
+      "where": "body",
+      "quote": "ment, analysis, and warehousing reports / manage data analysis and enhance data utility. /  / ###",
+      "add_to_gold": false
+    },
+    {
+      "skill": "data analysis",
       "where": "body",
       "quote": "nalysis, and warehousing reports / manage data analysis and enhance data utility. /  / ### Qualific",
+      "add_to_gold": false
+    },
+    {
+      "skill": "distributed computing",
+      "where": "body",
+      "quote": "chniques, and / experience or exposure to distributed computing /  / #### desired /  / Experience in FastAPI / An",
+      "add_to_gold": false
+    },
+    {
+      "skill": "database",
+      "where": "education",
+      "quote": "on team, you will be working within the database space of the database department. /  / You ",
+      "add_to_gold": false
+    },
+    {
+      "skill": "information technology",
+      "where": "education",
+      "quote": "l data analysis experience) / a **B.E. in Information Technology** / strong expertise in / Retrieval augment",
       "add_to_gold": false
     }
   ],

@@ -6,13 +6,37 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "database",
+      "where": "body",
+      "quote": "uidance on best practices in futuristic database management. /  / We've received high profil",
+      "add_to_gold": false
+    },
+    {
       "skill": "Agile",
       "where": "title",
       "quote": "ibute to and grow with a structured yet agile data science team. /  / Let's solve a few m",
       "add_to_gold": false
     },
     {
-      "skill": "Communication",
+      "skill": "data science",
+      "where": "title",
+      "quote": "to and grow with a structured yet agile data science team. /  / Let's solve a few mysteries toge",
+      "add_to_gold": false
+    },
+    {
+      "skill": "design",
+      "where": "education",
+      "quote": "is vision to life, you'll be helping us design and develop efficient, scalable, and se",
+      "add_to_gold": false
+    },
+    {
+      "skill": "information technology",
+      "where": "education",
+      "quote": "uccess. /  / Required /  / Bachelor's degree in Information Technology /  /  You have a solid understanding of obj",
+      "add_to_gold": false
+    },
+    {
+      "skill": "communication",
       "where": "education",
       "quote": "erience. / We'll be looking for excellent communication skills, seamlessly moving from technica",
       "add_to_gold": false
