@@ -66,13 +66,20 @@ _PREFERRED: Final[re.Pattern[str]] = _pattern(PREFERRED_CUES)
 _REQUIRED: Final[re.Pattern[str]] = _pattern(REQUIRED_CUES)
 
 
+def cue_match(text: str) -> tuple[Requirement, str] | None:
+    """The level a piece of text states and the cue phrase (lower-cased)."""
+    for pattern, level in ((_PREFERRED, Requirement.NICE_TO_HAVE),
+                           (_REQUIRED, Requirement.MUST_HAVE)):
+        found = pattern.search(text)
+        if found:
+            return level, found.group(0).lower()
+    return None
+
+
 def cue_level(text: str) -> Requirement | None:
     """The level a piece of text states, or None when it states neither."""
-    if _PREFERRED.search(text):
-        return Requirement.NICE_TO_HAVE
-    if _REQUIRED.search(text):
-        return Requirement.MUST_HAVE
-    return None
+    found = cue_match(text)
+    return found[0] if found else None
 
 
 def _bounds(text: str, offset: int, pattern: re.Pattern[str]) -> tuple[int, int]:
@@ -89,6 +96,7 @@ class LevelDecision:
 
     level: Requirement
     source: str  # "clause", "line", "heading" or "default"
+    cue: str | None = None  # the cue phrase that decided, from the lists above
 
 
 def is_heading(line: str) -> bool:
@@ -121,18 +129,18 @@ class RequirementReader:
         # heading, but a skill called "Requirements Analysis" is not a cue).
         mention = self.text[start:end]
         for scope, source in ((clause, "clause"), (line, "line")):
-            level = cue_level(scope.replace(mention, " ", 1) if mention else scope)
-            if level is not None:
-                return LevelDecision(level, source)
+            found = cue_match(scope.replace(mention, " ", 1) if mention else scope)
+            if found is not None:
+                return LevelDecision(found[0], source, found[1])
 
         cursor = line_start - 1
         while cursor > 0:
             previous_start = self.text.rfind("\n", 0, cursor) + 1
             previous = self.text[previous_start:cursor]
             if is_heading(previous):
-                level = cue_level(previous)
-                if level is not None:
-                    return LevelDecision(level, "heading")
+                found = cue_match(previous)
+                if found is not None:
+                    return LevelDecision(found[0], "heading", found[1])
                 if _match_heading(previous.strip().rstrip(":")) is not None:
                     break
             cursor = previous_start - 1

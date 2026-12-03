@@ -93,3 +93,13 @@ def test_weigh_uses_configured_weights_and_required_wins() -> None:
 def test_default_weights_are_one_and_a_half() -> None:
     settings = AppSettings()
     assert (settings.weight_required, settings.weight_preferred) == (1.0, 0.5)
+
+
+def test_the_deciding_cue_phrase_is_reported() -> None:
+    reader = RequirementReader(JD)
+    start = JD.index("Kubernetes")
+    assert reader.level_at(start, start + 10).cue == "nice to have"
+    start = JD.index("Go")
+    assert reader.level_at(start, start + 2).cue == "is a plus"
+    start = JD.index("Spark")
+    assert reader.level_at(start, start + 5).cue is None

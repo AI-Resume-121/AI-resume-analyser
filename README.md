@@ -203,7 +203,43 @@ in code rather than by convention:
   pessimistically and rounded up, so re-running a script after a crash cannot
   restart the count from zero. Ceiling: INR 50 for the whole project.
 
-Only synthetic text is ever sent to an API. No real resume leaves the machine.
+In development, only synthetic text is ever sent to an API, and no real
+resume leaves the machine.
+
+### In the running app
+
+- **Consent first.** Nothing is analysed until the user ticks the consent box.
+  A second, separate box allows the LLM backend. Without it no LLM call is
+  made, and extraction uses the local tagger or rule matcher.
+- **Only a scrubbed copy is sent.** Emails, phone numbers, URLs and similar
+  details are removed before any API call. Suggestions send only the gap
+  skills, the JD lines asking for them and the matched skills' resume quotes,
+  all scrubbed.
+- **Nothing is stored.** Uploads are parsed in memory and dropped. The one
+  log line per analysis carries a request id, counts and timings.
+- **Input limits:** 5 MB, 10 PDF pages, 40,000 resume characters and 20,000
+  JD characters. A PDF with no text layer gets a clear error asking for a
+  text-based file.
+- **Spend caps** (all `APP_*` environment variables, `app/llm/guard.py`):
+  - a daily INR cap per UTC day (`APP_DAILY_CAP_INR`, default 5);
+  - a per-session cap on LLM calls (`APP_SESSION_CALL_CAP`, default 8);
+  - a cap on concurrent calls (`APP_LLM_CONCURRENCY`, default 2), above which
+    calls are refused rather than queued.
+
+  When a cap is reached the app falls back to the local extractor and
+  template suggestions, and says so.
+
+  **A restart can reset the ledger.** The daily spend is written to a
+  ledger file per UTC day under `APP_LEDGER_DIR`. On a host whose disk does
+  not survive restarts (a Hugging Face Space without persistent storage, for
+  example), a restart starts that file again from zero. So the cap is also
+  enforced in memory, and a call must fit under both counts. The memory count
+  holds the cap if the ledger is lost while the process runs. The ledger holds
+  it across restarts when the disk survives.
+
+  Neither survives a restart on an ephemeral disk. A restart can therefore
+  allow up to one more day's cap. The provider-side spending limit on the API
+  key remains the hard backstop.
 
 ---
 
