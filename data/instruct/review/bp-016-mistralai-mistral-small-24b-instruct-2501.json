@@ -4,6 +4,14 @@
   "reviewed": false,
   "drop": false,
   "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "logistics",
+      "where": "body",
+      "quote": "* /  / **QA Automation Engineer** /  / Mirepoix Logistics, Jan 2024 - Dec 2025 /  / 75% of QA testing",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {
