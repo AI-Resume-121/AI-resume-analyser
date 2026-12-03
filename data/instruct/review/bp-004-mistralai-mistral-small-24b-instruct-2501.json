@@ -8,6 +8,26 @@
     "AI",
     "C"
   ],
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "design principles",
+      "where": "body",
+      "quote": "tical applications / User Experience (UX) design principles / Continuous deployment strategies / Knowle",
+      "add_to_gold": false
+    },
+    {
+      "skill": "design",
+      "where": "body",
+      "quote": "ven insights to improve user experience design / Engineered and maintained AI pipelines,",
+      "add_to_gold": false
+    },
+    {
+      "skill": "DevOps",
+      "where": "title",
+      "quote": "com /  / **Summary** /  / Results-driven Senior DevOps Engineer with 10+ years of experience i",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

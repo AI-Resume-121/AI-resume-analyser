@@ -6,15 +6,39 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "design",
+      "where": "body",
+      "quote": "ing and application / Distributed systems design / Nginx server management / GitHub Actions ",
+      "add_to_gold": false
+    },
+    {
       "skill": "Data visualization",
       "where": "body",
       "quote": "boration and teamwork skills / Matplotlib data visualization / Continuous deployment / Communication wit",
       "add_to_gold": false
     },
     {
-      "skill": "Communication",
+      "skill": "communication",
       "where": "body",
       "quote": "ata visualization / Continuous deployment / Communication with stakeholders /  / --- /  / **Work Experien",
+      "add_to_gold": false
+    },
+    {
+      "skill": "report",
+      "where": "body",
+      "quote": "ted automated alert system to track and report GitHub workflow actions 24/7. / Collabora",
+      "add_to_gold": false
+    },
+    {
+      "skill": "troubleshoot",
+      "where": "body",
+      "quote": "w actions 24/7. / Collaborated with QA to troubleshoot and resolve deployment issues. Achieved",
+      "add_to_gold": false
+    },
+    {
+      "skill": "DevOps",
+      "where": "title",
+      "quote": ".patel@example.com /  / --- /  / Results-driven DevOps Engineer with a strong background in bo",
       "add_to_gold": false
     }
   ],

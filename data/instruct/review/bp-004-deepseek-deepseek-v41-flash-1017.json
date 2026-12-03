@@ -8,6 +8,38 @@
     "AI",
     "C"
   ],
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "DID",
+      "where": "body",
+      "quote": " product teams so that pipeline changes did not break User experience design sign-o",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Scratch",
+      "where": "body",
+      "quote": "al deployment and monitoring stack from scratch. / Automated recurring research batch job",
+      "add_to_gold": false
+    },
+    {
+      "skill": "measuring",
+      "where": "body",
+      "quote": "work and higher-level tooling; I prefer measuring over guessing, and I write things down ",
+      "add_to_gold": false
+    },
+    {
+      "skill": "DevOps",
+      "where": "header",
+      "quote": "kram S. Nair - vikram.nair@example.com /  / DevOps Engineer with a decade of hands-on expe",
+      "add_to_gold": false
+    },
+    {
+      "skill": "computer science",
+      "where": "education",
+      "quote": "or a team of five. /  / EDUCATION / B.Tech in Computer Science and Engineering, Pallava Institute of E",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

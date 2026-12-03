@@ -1,12 +1,12 @@
 {
   "id": "bp-008-deepseek-deepseek-v41-flash-1017",
   "task": "resume_extraction",
-  "reviewed": true,
+  "reviewed": false,
   "drop": false,
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
-      "skill": "Algorithms",
+      "skill": "algorithms",
       "where": "body",
       "quote": "detection on sensor logs; coursework in algorithms, distributed systems, and databases. Co",
       "add_to_gold": false
@@ -15,6 +15,30 @@
       "skill": "Distributed systems",
       "where": "body",
       "quote": " sensor logs; coursework in algorithms, distributed systems, and databases. Comfortable reading unf",
+      "add_to_gold": false
+    },
+    {
+      "skill": "computer science",
+      "where": "education",
+      "quote": "** - arjun.mehta@example.com /  / B.Tech in Computer Science and Engineering, Bhadrachalam Universit",
+      "add_to_gold": false
+    },
+    {
+      "skill": "logistics",
+      "where": "title",
+      "quote": "erience** /  / *Backend Developer, Mirepoix Logistics - 2024 to 2025* /  / Joined a small platfor",
+      "add_to_gold": false
+    },
+    {
+      "skill": "report",
+      "where": "education",
+      "quote": " the reporting service, cutting average report generation time from 9 seconds to under",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Source",
+      "where": "education",
+      "quote": "ictory carrier feeds and deciding which source to trust before shipping a fix. I also ",
       "add_to_gold": false
     }
   ],

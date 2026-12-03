@@ -4,6 +4,38 @@
   "reviewed": false,
   "drop": false,
   "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "TLS",
+      "where": "body",
+      "quote": "ginx configuration for edge routing and TLS termination, including rate-limiting ru",
+      "add_to_gold": false
+    },
+    {
+      "skill": "signing",
+      "where": "body",
+      "quote": "eviewing Dart build tooling and release signing, despite it sitting outside my core rem",
+      "add_to_gold": false
+    },
+    {
+      "skill": "DevOps",
+      "where": "title",
+      "quote": " - priya.vaidyanathan@example.com /  / --- /  / DevOps Engineer with six years of hands-on exp",
+      "add_to_gold": false
+    },
+    {
+      "skill": "lead",
+      "where": "title",
+      "quote": " around GitHub Actions, cutting average lead time from merge to production from 3 da",
+      "add_to_gold": false
+    },
+    {
+      "skill": "information technology",
+      "where": "education",
+      "quote": " for new hires. /  / **Education** /  / B.E. in Information Technology, Konark Institute of Applied Sciences, ",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

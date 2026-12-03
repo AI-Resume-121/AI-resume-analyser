@@ -6,15 +6,45 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "data storage",
+      "where": "body",
+      "quote": "ncy in Apache Cassandra for distributed data storage and management. / Strong skills in Data a",
+      "add_to_gold": false
+    },
+    {
       "skill": "Data visualization",
       "where": "body",
       "quote": "s. / Familiarity with Tableau Desktop for data visualization and creating interactive dashboards. / Kn",
       "add_to_gold": false
     },
     {
+      "skill": "blockchain technology",
+      "where": "body",
+      "quote": "ng interactive dashboards. / Knowledge of Blockchain technology and its applications in secure and tran",
+      "add_to_gold": false
+    },
+    {
+      "skill": "clean",
+      "where": "body",
+      "quote": " and implement backend solutions. / Write clean, efficient, and maintainable code for o",
+      "add_to_gold": false
+    },
+    {
       "skill": "Agile",
       "where": "title",
       "quote": "e solutions for various industries. Our agile team is growing, and we're looking for ",
+      "add_to_gold": false
+    },
+    {
+      "skill": "design",
+      "where": "title",
+      "quote": " closely with our team of developers to design and implement scalable and efficient ba",
+      "add_to_gold": false
+    },
+    {
+      "skill": "computer science",
+      "where": "education",
+      "quote": "ience is needed /  / We expect: / A B.Tech in Computer Science and Engineering. /  / **Required:** / Profici",
       "add_to_gold": false
     }
   ],

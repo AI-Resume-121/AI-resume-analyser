@@ -6,9 +6,33 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "draw",
+      "where": "body",
+      "quote": " be able to:** /  / Manipulate datasets and draw meaningful forecasts from data using ti",
+      "add_to_gold": false
+    },
+    {
+      "skill": "collections",
+      "where": "body",
+      "quote": "ta inversion and query using gRPC / Store collections of application data in GCP. / Visualise d",
+      "add_to_gold": false
+    },
+    {
+      "skill": "visualise data",
+      "where": "body",
+      "quote": "collections of application data in GCP. / Visualise data using Matplotlib for stake holders and ",
+      "add_to_gold": false
+    },
+    {
       "skill": "Unit testing",
       "where": "body",
       "quote": "on if you also have:** /  / Experience with unit testing and QA frameworks like JUnit. / Familiari",
+      "add_to_gold": false
+    },
+    {
+      "skill": "information technology",
+      "where": "education",
+      "quote": "lications from candidates with a B.E in Information Technology and a minimum of 8 years experience. /  / *",
       "add_to_gold": false
     }
   ],

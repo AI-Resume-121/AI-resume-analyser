@@ -10,6 +10,24 @@
       "where": "body",
       "quote": "w endpoints, with plenty of pairing and code review. Expect to spend part of each week in t",
       "add_to_gold": false
+    },
+    {
+      "skill": "ask questions",
+      "where": "body",
+      "quote": "ernal stakeholders. We value people who ask questions early and document what they learn. /  / **",
+      "add_to_gold": false
+    },
+    {
+      "skill": "logistics",
+      "where": "header",
+      "quote": "tudio building data-heavy platforms for logistics and fintech clients. Our backend team i",
+      "add_to_gold": false
+    },
+    {
+      "skill": "computer science",
+      "where": "education",
+      "quote": "oject work count toward this) / B.Tech in Computer Science and Engineering / Hands-on exposure to Ap",
+      "add_to_gold": false
     }
   ],
   "label": {
