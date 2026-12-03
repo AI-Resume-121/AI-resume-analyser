@@ -4,6 +4,26 @@
   "reviewed": false,
   "drop": false,
   "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "design",
+      "where": "body",
+      "quote": "at connect them. /  / **What you will do** /  / Design, build, and maintain full stack feature",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Source",
+      "where": "body",
+      "quote": "d-party sign-in flows with OAuth / Manage source control and branching discipline with G",
+      "add_to_gold": false
+    },
+    {
+      "skill": "computer science",
+      "where": "education",
+      "quote": " software engineering roles / A B.Tech in Computer Science and Engineering is expected / Proven expe",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

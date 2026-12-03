@@ -4,6 +4,26 @@
   "reviewed": false,
   "drop": false,
   "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "team building",
+      "where": "body",
+      "quote": "s - 2023 to 2026 / Joined a small product team building a customer-facing dashboard. Rebuilt th",
+      "add_to_gold": false
+    },
+    {
+      "skill": "logic",
+      "where": "body",
+      "quote": "ation rules to the frontend so business logic stayed in one place. Also prototyped a ",
+      "add_to_gold": false
+    },
+    {
+      "skill": "information technology",
+      "where": "education",
+      "quote": "on-site data entry. /  / EDUCATION /  / B.E. in Information Technology, Bhadrachalam University of Technology,",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

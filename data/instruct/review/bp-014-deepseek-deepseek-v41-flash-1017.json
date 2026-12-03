@@ -4,6 +4,32 @@
   "reviewed": false,
   "drop": false,
   "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "data processing",
+      "where": "body",
+      "quote": "n in Rust to explore faster client-side data processing; the prototype informed later performan",
+      "add_to_gold": false
+    },
+    {
+      "skill": "React",
+      "where": "body",
+      "quote": "kills** /  / GraphQL · Query optimisation · React Native · Problem solving · Dockerized w",
+      "add_to_gold": false
+    },
+    {
+      "skill": "logistics",
+      "where": "title",
+      "quote": "ence** /  / **Frontend Developer - Mirepoix Logistics** · 2023 to 2026 / Led the rebuild of the",
+      "add_to_gold": false
+    },
+    {
+      "skill": "warehouse",
+      "where": "title",
+      "quote": "racing intermittent UI bugs reported by warehouse staff. /  / **Frontend Developer - Mirepoix",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

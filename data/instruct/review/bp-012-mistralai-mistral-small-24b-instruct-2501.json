@@ -4,6 +4,26 @@
   "reviewed": false,
   "drop": false,
   "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "transformers",
+      "where": "body",
+      "quote": "Evaluation / Experience with Hugging Face Transformers /  / React Native, FastAPI for Backend Serv",
+      "add_to_gold": false
+    },
+    {
+      "skill": "React",
+      "where": "body",
+      "quote": "erience with Hugging Face Transformers /  / React Native, FastAPI for Backend Services.",
+      "add_to_gold": false
+    },
+    {
+      "skill": "information technology",
+      "where": "education",
+      "quote": "s). /  / **Education** /  / *Jun 2022*: B.E. in Information Technology /  / Bhadrachalam University of Technology / ",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

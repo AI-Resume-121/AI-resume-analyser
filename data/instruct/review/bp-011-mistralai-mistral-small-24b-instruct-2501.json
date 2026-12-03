@@ -24,9 +24,27 @@
       "add_to_gold": false
     },
     {
+      "skill": "brainstorming",
+      "where": "body",
+      "quote": "sting. /  / **Has:** /  / Skills as a leader in brainstorming sessions, specifying business requireme",
+      "add_to_gold": false
+    },
+    {
       "skill": "Agile",
       "where": "header",
       "quote": "build with responsive teams and work in agile environments. Boost your skills with ou",
+      "add_to_gold": false
+    },
+    {
+      "skill": "computer science",
+      "where": "education",
+      "quote": "t applications /  / A bachelor's degree in *Computer Science and Engineering* /  / **Familiarity with:**",
+      "add_to_gold": false
+    },
+    {
+      "skill": "solve problems",
+      "where": "title",
+      "quote": "ages, and the methodology you employ to solve problems. /  / Enjoy recreating software according t",
       "add_to_gold": false
     }
   ],

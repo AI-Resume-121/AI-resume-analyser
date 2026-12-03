@@ -4,6 +4,32 @@
   "reviewed": false,
   "drop": false,
   "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "clean",
+      "where": "body",
+      "quote": " kind of thinking that keeps components clean as the product grows. Experience with M",
+      "add_to_gold": false
+    },
+    {
+      "skill": "sounds",
+      "where": "body",
+      "quote": " two days a week in the office. If this sounds like your kind of team, we'd like to he",
+      "add_to_gold": false
+    },
+    {
+      "skill": "help people",
+      "where": "header",
+      "quote": " Byte Labs** /  / We're building tools that help people make sense of messy, real-world text, a",
+      "add_to_gold": false
+    },
+    {
+      "skill": "data science",
+      "where": "education",
+      "quote": "l experience, and we expect a M.Tech in Data Science for this position. Candidates without t",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

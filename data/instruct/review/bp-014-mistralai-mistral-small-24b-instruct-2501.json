@@ -4,6 +4,14 @@
   "reviewed": false,
   "drop": false,
   "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "logistics",
+      "where": "title",
+      "quote": "ior Frontend Developer* /  / --- /  / *Mirepoix Logistics | Frontend Developer | 2023 - 2026* /  / Op",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

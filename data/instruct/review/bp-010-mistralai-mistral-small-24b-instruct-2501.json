@@ -6,9 +6,27 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "design",
+      "where": "body",
+      "quote": "vel / Python3 / -System design / -Tableau / -UX design /  / Professional Experience: /  / **Frontend D",
+      "add_to_gold": false
+    },
+    {
+      "skill": "Email",
+      "where": "header",
+      "quote": "**Aadya Patel** /  / Email: aadya.patel@example.com /  / Career Object",
+      "add_to_gold": false
+    },
+    {
       "skill": "Excel",
       "where": "title",
       "quote": "background and passion for UX design to excel as a Junior Frontend Developer and cont",
+      "add_to_gold": false
+    },
+    {
+      "skill": "information technology",
+      "where": "education",
+      "quote": "y Town, NY 10557 /  / Education: /  / **B.E. in Information Technology** /  / Konark Institute of Applied Sciences",
       "add_to_gold": false
     }
   ],

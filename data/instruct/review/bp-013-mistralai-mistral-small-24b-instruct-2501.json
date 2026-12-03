@@ -6,6 +6,12 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "share information",
+      "where": "body",
+      "quote": "ger for us, meaning we can generate and share information very efficiently. When you join the tea",
+      "add_to_gold": false
+    },
+    {
       "skill": "Python",
       "where": "body",
       "quote": "required but will be a bonus. / Work with Python is core. / Computer Vision : At least one",
@@ -18,9 +24,15 @@
       "add_to_gold": false
     },
     {
-      "skill": "Communication",
+      "skill": "communication",
       "where": "education",
       "quote": "ised, have excellent written and spoken communication skills, and a Master of Technology in D",
+      "add_to_gold": false
+    },
+    {
+      "skill": "data science",
+      "where": "education",
+      "quote": "n skills, and a Master of Technology in Data Science / At least 4 years of experience is requi",
       "add_to_gold": false
     }
   ],
