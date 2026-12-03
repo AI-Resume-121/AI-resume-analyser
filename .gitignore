@@ -36,6 +36,7 @@ eval/results/*.jsonl
 # =============================================================================
 # Model weights - published via HF Hub / GitHub Release, linked from README
 # =============================================================================
+training/runs/
 training/runs/*/adapter*/
 training/runs/*/merged/
 training/runs/*/checkpoint-*/

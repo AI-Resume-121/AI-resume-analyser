@@ -267,11 +267,26 @@ def time_steps(config: RunConfig, steps: int) -> dict[str, float]:
 
 def train_one(config: RunConfig) -> dict[str, object]:
     """Train a single seed and return its metrics."""
+    _, result = train_one_model(config)
+    return result
+
+
+def train_one_model(
+    config: RunConfig, tokenizer=None, *, quiet: bool = False
+) -> tuple[object, dict[str, object]]:
+    """Train a single seed and return ``(model, metrics)``.
+
+    Separated from :func:`train_one` so the evaluation script can score the
+    trained model directly instead of loading a checkpoint. Seeding is
+    deterministic, so a retrain under the same config reproduces the model that
+    was reported rather than a different one.
+    """
     from transformers import AutoModelForTokenClassification, AutoTokenizer, get_scheduler
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     set_seed(config.seed)
-    tokenizer = AutoTokenizer.from_pretrained(config.model)
+    if tokenizer is None:
+        tokenizer = AutoTokenizer.from_pretrained(config.model)
     model = AutoModelForTokenClassification.from_pretrained(
         config.model, num_labels=len(LABELS),
         id2label=dict(enumerate(LABELS)),
@@ -325,17 +340,18 @@ def train_one(config: RunConfig) -> dict[str, object]:
         history.append({"epoch": epoch + 1,
                         "train_loss": running / max(len(train_loader), 1),
                         **{k: v for k, v in metrics.items()}})
-        print(f"  seed {config.seed} epoch {epoch + 1}: "
-              f"loss {history[-1]['train_loss']:.4f}  "
-              f"val F1 {metrics['f1']:.4f} "
-              f"(P {metrics['precision']:.3f} R {metrics['recall']:.3f})")
+        if not quiet:
+            print(f"  seed {config.seed} epoch {epoch + 1}: "
+                  f"loss {history[-1]['train_loss']:.4f}  "
+                  f"val F1 {metrics['f1']:.4f} "
+                  f"(P {metrics['precision']:.3f} R {metrics['recall']:.3f})")
 
-    if skipped_steps:
+    if skipped_steps and not quiet:
         print(f"  seed {config.seed}: {skipped_steps} optimizer step(s) skipped "
               f"by the fp16 scaler; the LR schedule did not advance for those.")
-    return {"config": asdict(config), "history": history,
-            "skipped_steps": skipped_steps,
-            "final": history[-1] if history else {}}
+    return model, {"config": asdict(config), "history": history,
+                   "skipped_steps": skipped_steps,
+                   "final": history[-1] if history else {}}
 
 
 def main() -> int:
