@@ -67,11 +67,16 @@ class AliasMap:
             in the YAML. Matching only needs the canonical keys, but the data
             generator needs natural casing: writing ``ml`` or ``js`` into a
             synthetic skills list looks wrong, where ``ML`` and ``JS`` are how
-            people actually write them.
+            people actually write them. **Generation only**: it omits the
+            ``matching_only`` section on purpose.
+        spellings: ``canonical_form(alias)`` -> the alias exactly as written,
+            for *every* alias in :attr:`mapping`, both sections. This is what
+            matchers must use; see :meth:`matching_forms`.
     """
 
     mapping: dict[str, str]
     display: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    spellings: dict[str, str] = field(default_factory=dict)
 
     def resolve(self, surface: str) -> str:
         """Return the canonical target for ``surface``, or its canonical form.
@@ -98,9 +103,25 @@ class AliasMap:
     def display_forms_for(self, target: str) -> tuple[str, ...]:
         """Return aliases for ``target`` in their original YAML spelling.
 
-        For generating realistic document text, not for matching.
+        For generating realistic document text, **not for matching**. It omits
+        ``matching_only`` aliases, and it is keyed by the alias target, so a
+        concept whose preferred label differs from that target gets nothing.
+        Matchers built on it silently lost 35 of 108 aliases (D25); use
+        :meth:`matching_forms` instead.
         """
         return self.display.get(canonical_form(target), ())
+
+    def matching_forms(self) -> tuple[str, ...]:
+        """Every alias :meth:`resolve` knows, in its original spelling.
+
+        The complete set a matcher or a guard must recognise. Original
+        spelling matters: short aliases such as ``ML`` or ``Go`` are matched
+        case-sensitively under the canonical locator rule, so a lowercased
+        form would match the wrong text.
+        """
+        return tuple(
+            self.spellings.get(alias, alias) for alias in sorted(self.mapping)
+        )
 
     def __len__(self) -> int:
         return len(self.mapping)
@@ -153,6 +174,7 @@ def load_alias_map(path: Path = ALIASES_PATH) -> AliasMap:
     mapping: dict[str, str] = {}
     owners: dict[str, str] = {}
     display: dict[str, list[str]] = {}
+    spellings: dict[str, str] = {}
 
     # "skills" entries are matched and may be generated; "matching_only" entries
     # are matched but never written into a document.
@@ -175,10 +197,12 @@ def load_alias_map(path: Path = ALIASES_PATH) -> AliasMap:
                   )
               owners[alias_key] = target_key
               mapping[alias_key] = target_key
+              spellings.setdefault(alias_key, alias_text)
               if generatable:
                   display.setdefault(target_key, []).append(alias_text)
 
     return AliasMap(
         mapping=_flatten_chains(mapping),
         display={target: tuple(forms) for target, forms in display.items()},
+        spellings=spellings,
     )

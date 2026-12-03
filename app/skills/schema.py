@@ -15,6 +15,12 @@ class TaxonomySource(StrEnum):
 
     ESCO = "esco"
     DEV_SEED = "dev_seed"
+    #: ESCO plus the seed tool vocabulary. ESCO is competence-oriented and
+    #: lacks most concrete tool names - it has no label for Jira, Django,
+    #: Docker, Kubernetes or scikit-learn - so loading it alone *reduced* skill
+    #: coverage from 12 matches to 7 on a test paragraph. Reportability is
+    #: tracked per concept instead, on Skill.is_reportable.
+    COMBINED = "esco+seed"
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,6 +40,16 @@ class Skill:
     preferred_label: str
     alt_labels: tuple[str, ...] = ()
     source: TaxonomySource = TaxonomySource.DEV_SEED
+
+    @property
+    def is_reportable(self) -> bool:
+        """True when this concept is ESCO-backed.
+
+        Only ESCO-backed concepts may appear in a figure described as
+        ESCO-based. Seed concepts exist so concrete tool names are still
+        matched, and they are excluded from reportable counts.
+        """
+        return self.source is TaxonomySource.ESCO
 
     @property
     def all_labels(self) -> tuple[str, ...]:
@@ -78,9 +94,22 @@ class Taxonomy:
 
     @property
     def is_reportable(self) -> bool:
-        """True when results from this taxonomy may be published as ESCO-based.
+        """True when this taxonomy contains ESCO-backed concepts.
 
         The development seed exists so the pipeline runs before ESCO is
         downloaded; it is far too small to produce meaningful recall figures.
+        For a combined taxonomy this being True does **not** mean every concept
+        is reportable - check :attr:`Skill.is_reportable` per concept, or use
+        :attr:`reportable_skills`.
         """
-        return self.source is TaxonomySource.ESCO
+        return self.source in (TaxonomySource.ESCO, TaxonomySource.COMBINED)
+
+    @property
+    def reportable_skills(self) -> tuple[Skill, ...]:
+        """Only the ESCO-backed concepts."""
+        return tuple(skill for skill in self.skills if skill.is_reportable)
+
+    @property
+    def unreportable_skills(self) -> tuple[Skill, ...]:
+        """Concepts that are not ESCO-backed, so may not be reported as ESCO."""
+        return tuple(skill for skill in self.skills if not skill.is_reportable)

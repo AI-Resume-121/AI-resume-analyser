@@ -18,12 +18,20 @@ from typing import Final
 
 from app.core.config import PROJECT_ROOT
 from app.core.logging import get_logger
+from app.parsing.normalizer import normalize_text
 from app.skills.schema import Skill, Taxonomy, TaxonomySource
 
 logger = get_logger(__name__)
 
 ESCO_CSV_PATH: Final[Path] = PROJECT_ROOT / "data" / "taxonomy" / "esco" / "skills_en.csv"
 DEV_SEED_CSV_PATH: Final[Path] = PROJECT_ROOT / "data" / "taxonomy" / "dev_seed_skills.csv"
+
+#: Labels are passed through the document normaliser at load time. ESCO is
+#: real-world text: 50 of its 100,650 labels contain a curly apostrophe, a
+#: superscript digit or a U+2010 hyphen that the normaliser rewrites. Since
+#: generated documents are normalised, an unnormalised label inserted into one
+#: shifts every recorded character offset - which is exactly what
+#: Document.assert_normalised caught when ESCO was first loaded.
 
 #: ESCO separates alternative labels with newlines inside a quoted CSV field.
 _ESCO_ALT_LABEL_SEPARATOR: Final[str] = "\n"
@@ -103,14 +111,14 @@ def load_esco_taxonomy(path: Path = ESCO_CSV_PATH) -> Taxonomy:
                 continue
 
             skill_id = (row.get(uri_column) or "").strip()
-            preferred = (row.get(label_column) or "").strip()
+            preferred = normalize_text((row.get(label_column) or "").strip())
             if not skill_id or not preferred:
                 skipped_blank += 1
                 continue
 
             raw_alts = (row.get(alt_column) or "") if alt_column else ""
             alt_labels = tuple(
-                part.strip()
+                normalize_text(part.strip())
                 for part in raw_alts.split(_ESCO_ALT_LABEL_SEPARATOR)
                 if part.strip()
             )
@@ -179,14 +187,64 @@ def load_dev_seed_taxonomy(path: Path = DEV_SEED_CSV_PATH) -> Taxonomy:
     )
 
 
-def load_taxonomy(*, prefer_esco: bool = True) -> Taxonomy:
+def load_combined_taxonomy(
+    esco_path: Path = ESCO_CSV_PATH, seed_path: Path = DEV_SEED_CSV_PATH
+) -> Taxonomy:
+    """ESCO, plus the seed concepts ESCO does not already cover.
+
+    ESCO is organised around competences rather than products, so it carries no
+    label for Jira, Django, Docker, Kubernetes or scikit-learn. Loading ESCO on
+    its own therefore *reduced* skill coverage on a test paragraph from 12
+    matches to 7, and would have stopped the surrogate substituter protecting
+    those tool names from being replaced as if they were people.
+
+    So the two are unioned, and reportability moves to the concept:
+    ESCO-backed concepts have ``is_reportable`` True, seed-only concepts False.
+    A seed concept is dropped when any of its labels already resolves to an
+    ESCO concept, so ESCO always wins a collision and no concept is duplicated.
+
+    Returns:
+        A taxonomy whose source is :attr:`TaxonomySource.COMBINED`.
+    """
+    from app.skills.normalizer import canonical_form
+
+    esco = load_esco_taxonomy(esco_path)
+    seed = load_dev_seed_taxonomy(seed_path)
+
+    covered = {
+        canonical_form(label)
+        for skill in esco.skills
+        for label in skill.all_labels
+        if canonical_form(label)
+    }
+    extra = tuple(
+        skill for skill in seed.skills
+        if not any(canonical_form(label) in covered for label in skill.all_labels)
+    )
+    logger.info(
+        "combined taxonomy built",
+        extra={"esco_concepts": len(esco.skills),
+               "seed_concepts_kept": len(extra),
+               "seed_concepts_covered_by_esco": len(seed.skills) - len(extra)},
+    )
+    return Taxonomy(skills=(*esco.skills, *extra), source=TaxonomySource.COMBINED)
+
+
+def load_taxonomy(*, prefer_esco: bool = True, combine_seed: bool = True) -> Taxonomy:
     """Load ESCO if available, otherwise the development seed.
 
+    Args:
+        prefer_esco: Use ESCO when its CSV is present.
+        combine_seed: Union the seed tool vocabulary in alongside ESCO. On by
+            default because ESCO alone loses concrete tool names; pass False
+            for a strictly ESCO-only taxonomy.
+
     Logs a warning on fallback. Callers that publish numbers must check
-    :attr:`Taxonomy.is_reportable` rather than assuming ESCO was found.
+    :attr:`Skill.is_reportable` per concept rather than assuming every concept
+    came from ESCO.
     """
     if prefer_esco and ESCO_CSV_PATH.exists():
-        return load_esco_taxonomy()
+        return load_combined_taxonomy() if combine_seed else load_esco_taxonomy()
 
     logger.warning(
         "ESCO taxonomy absent - falling back to the development seed. "
