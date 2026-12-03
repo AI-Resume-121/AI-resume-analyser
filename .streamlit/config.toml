@@ -1,0 +1,13 @@
+# Streamlit settings for the app (no secrets here; secrets come from env).
+[server]
+# Matches APP_MAX_UPLOAD_BYTES (5 MB): the browser refuses larger files.
+maxUploadSize = 5
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+# Never show tracebacks in the page: they can carry input fragments.
+showErrorDetails = false
+toolbarMode = "minimal"
