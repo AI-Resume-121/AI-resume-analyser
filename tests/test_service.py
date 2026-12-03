@@ -1,0 +1,214 @@
+"""The analysis service: typed result, fallback chain, gap ranking, inputs.
+
+Synthetic documents only; the LLM is a fake and the embedder a stub.
+"""
+
+from __future__ import annotations
+
+import io
+import re
+
+import pytest
+
+from app.extract.base import ExtractorUnavailable
+from app.extract.llm import LlmExtractor
+from app.extract.rule import RuleExtractor
+from app.extract.tagger import TaggerExtractor
+from app.llm.client import ChatReply, LlmCallFailed
+from app.llm.schema import Requirement
+from app.service import AnalysisResult, DocumentError, ResumeFile, analyze
+
+RESUME = ("Asha Verma\n"
+          "Skills\nPython, SQL, Docker\n"
+          "Experience\nBuilt ETL pipelines in Python with Airflow.\n")
+JD = ("Data Engineer\n"
+      "Requirements\nPython\nSQL\nKafka\n"
+      "Nice to have\nKubernetes\nDocker\n")
+
+
+class WordTokenizer:
+    def __call__(self, text, add_special_tokens=False, return_offsets_mapping=True):
+        return {"offset_mapping": [(m.start(), m.end()) for m in re.finditer(r"\S+", text)]}
+
+
+class StubEmbedder:
+    tokenizer = WordTokenizer()
+
+    def encode(self, texts):
+        return [[1.0, 0.0] for _ in texts]
+
+
+class FakeClient:
+    def __init__(self, error=None):
+        self.error, self.calls = error, 0
+
+    def chat(self, messages, *, max_tokens):
+        self.calls += 1
+        if self.error:
+            raise self.error
+        document = messages[-1]["content"]
+        found = [s for s in ("Python", "SQL", "Docker", "Kafka", "Kubernetes", "Airflow")
+                 if s in document.split("<<<DOCUMENT", 1)[1]]
+        import json
+        return ChatReply(json.dumps({"skills": [{"name": s, "quote": s} for s in found]}),
+                         50, 10, "deepseek/deepseek-v4.1-flash-1017")
+
+
+class FakeBudget:
+    def __init__(self, exceeded=False):
+        self.exceeded = exceeded
+
+    def reserve(self, *args):
+        if self.exceeded:
+            from data.gen.spend_ledger import BudgetExceeded
+            raise BudgetExceeded("cap")
+
+    def record(self, *args):
+        pass
+
+
+class FailingOnJob(RuleExtractor):
+    """Succeeds on the resume, fails on the JD: the fallback must redo both."""
+
+    name = "tagger"
+
+    def extract(self, text, kind):
+        if kind == "job":
+            raise ExtractorUnavailable("simulated")
+        return super().extract(text, kind)
+
+
+def backends(client=None, budget=None, tagger=None):
+    return {"llm_fewshot": LlmExtractor(client, budget),
+            "tagger": tagger or TaggerExtractor(checkpoint=None),
+            "rule": RuleExtractor()}
+
+
+def run(extractor="rule", **kw) -> AnalysisResult:
+    return analyze(RESUME, JD, extractor, extractors=backends(**kw), embedder=StubEmbedder())
+
+
+def test_result_is_typed_and_complete() -> None:
+    result = run()
+    assert isinstance(result, AnalysisResult)
+    assert result.extractor_used == "rule" and not result.fallback_used
+    assert {"parse", "extract", "coverage", "semantic", "assemble", "total"} <= set(result.timings_ms)
+    assert result.suggestions == []
+    AnalysisResult.model_validate_json(result.model_dump_json())
+
+
+def test_matched_missing_extra_and_score() -> None:
+    result = run()
+    matched = {m.name: m for m in result.matched}
+    assert set(matched) == {"Python", "SQL", "Docker"}
+    assert matched["Docker"].requirement is Requirement.NICE_TO_HAVE
+    assert all(m.resume_quote in RESUME and m.jd_quote in JD for m in result.matched)
+    # weights: Python 1, SQL 1, Kafka 1, Kubernetes 0.5, Docker 0.5 -> matched 2.5 of 4
+    assert result.components.coverage == pytest.approx(2.5 / 4, abs=1e-4)
+    assert result.score == pytest.approx(0.7 * 2.5 / 4 + 0.3 * 1.0, abs=1e-4)
+    assert result.extra and all(e.resume_quote in RESUME for e in result.extra)
+    assert not {e.skill_id for e in result.extra} & {m.skill_id for m in result.matched}
+
+
+def test_missing_skills_are_ranked_by_weight() -> None:
+    missing = run().missing
+    assert [(m.rank, m.name, m.weight) for m in missing] == [(1, "Kafka", 1.0), (2, "Kubernetes", 0.5)]
+    assert all(m.jd_quote in JD for m in missing)
+
+
+def test_llm_success_uses_the_llm() -> None:
+    client = FakeClient()
+    result = run("llm_fewshot", client=client, budget=FakeBudget())
+    assert result.extractor_used == "llm_fewshot" and not result.fallback_used
+    assert client.calls == 2  # resume and JD
+
+
+@pytest.mark.parametrize(("client", "budget", "reason"), [
+    (FakeClient(error=LlmCallFailed("LLM call timed out after 30 s")), FakeBudget(), "timed out"),
+    (FakeClient(error=LlmCallFailed("LLM gateway returned HTTP 503")), FakeBudget(), "503"),
+    (FakeClient(), FakeBudget(exceeded=True), "spend cap"),
+    (None, None, "not configured"),
+])
+def test_llm_failure_falls_back_to_tagger_then_rule(client, budget, reason) -> None:
+    result = run("llm_fewshot", client=client, budget=budget)
+    assert result.extractor_used == "rule" and result.fallback_used
+    assert any(reason in w for w in result.warnings)
+    assert any("tagger extractor unavailable" in w for w in result.warnings)
+
+
+def test_spend_cap_fallback_makes_no_call() -> None:
+    client = FakeClient()
+    run("llm_fewshot", client=client, budget=FakeBudget(exceeded=True))
+    assert client.calls == 0
+
+
+def test_a_backend_failing_on_the_jd_is_not_mixed_with_another() -> None:
+    result = run("tagger", tagger=FailingOnJob())
+    assert result.extractor_used == "rule" and result.fallback_used
+
+
+def test_txt_upload_is_parsed_in_memory() -> None:
+    upload = ResumeFile(RESUME.encode("utf-8"), "resume.txt")
+    result = analyze(upload, JD, "rule", extractors=backends(), embedder=StubEmbedder())
+    assert {m.name for m in result.matched} == {"Python", "SQL", "Docker"}
+
+
+def test_docx_upload_is_parsed_in_memory() -> None:
+    import docx
+
+    document = docx.Document()
+    for line in RESUME.splitlines():
+        document.add_paragraph(line)
+    buffer = io.BytesIO()
+    document.save(buffer)
+    result = analyze(ResumeFile(buffer.getvalue(), "resume.docx"), JD, "rule",
+                     extractors=backends(), embedder=StubEmbedder())
+    assert {m.name for m in result.matched} == {"Python", "SQL", "Docker"}
+
+
+def test_pdf_without_text_layer_is_a_clear_error() -> None:
+    from app.parsing.base import RawDocument, SourceFormat
+
+    scanned = RawDocument("", SourceFormat.PDF, 2, {"empty_pages": 2, "likely_scanned": True})
+    import app.service as service
+
+    original = service.extract_bytes
+    service.extract_bytes = lambda data, name: scanned
+    try:
+        with pytest.raises(DocumentError, match="no text layer"):
+            analyze(ResumeFile(b"%PDF-1.4", "scan.pdf"), JD, "rule",
+                    extractors=backends(), embedder=StubEmbedder())
+    finally:
+        service.extract_bytes = original
+
+
+def test_empty_inputs_are_errors() -> None:
+    with pytest.raises(DocumentError):
+        analyze(RESUME, "   ", "rule", extractors=backends(), embedder=StubEmbedder())
+    with pytest.raises(DocumentError):
+        analyze("  \n ", JD, "rule", extractors=backends(), embedder=StubEmbedder())
+    with pytest.raises(ValueError):
+        analyze(RESUME, JD, "gpt", extractors=backends(), embedder=StubEmbedder())
+
+
+def test_missing_semantic_model_degrades_to_coverage() -> None:
+    from app.scoring import EmbedderUnavailable
+
+    class Broken:
+        @property
+        def tokenizer(self):
+            raise EmbedderUnavailable("semantic model could not be loaded (OSError)")
+
+        def encode(self, texts):
+            raise AssertionError
+
+    result = analyze(RESUME, JD, "rule", extractors=backends(), embedder=Broken())
+    assert result.components.semantic is None
+    assert result.score == result.components.coverage
+    assert any("semantic" in w for w in result.warnings)
+
+
+def test_warnings_never_quote_the_documents() -> None:
+    result = run("llm_fewshot", client=FakeClient(error=LlmCallFailed("x")), budget=FakeBudget())
+    text = " ".join(result.warnings)
+    assert "Asha" not in text and "Airflow" not in text

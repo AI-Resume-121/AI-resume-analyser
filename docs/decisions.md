@@ -671,3 +671,42 @@ the v2 hashes above). Mistral is called under the purpose
 `evaluation` is not widened. Price basis for both families: INR 15 / 60 per
 Mtok, the same basis the paired test rendering charged Mistral at. Each run is
 made once, with a total cap of INR 15 across the three runs.
+
+## D27. App scoring and weighting defaults are untuned design choices
+
+The analysis service (`app/service.py`) scores a resume against a JD as
+
+    S = alpha * coverage + beta * semantic,   alpha = 0.7, beta = 0.3
+
+- **coverage** = sum of the weights of the JD's skills the resume has, over
+  the sum of the weights of all the JD's skills. A required skill weighs
+  **1.0** and a preferred one **0.5**. Required vs preferred comes from cue
+  phrases: first the clause holding the mention, then its line, then the
+  nearest cue-bearing heading above it, else required (`app/jd/requirements.py`).
+- **semantic** = `sentence-transformers/all-MiniLM-L6-v2` cosine similarity.
+  Each document is split into sections, and each section into chunks of at
+  most **200** word-pieces overlapping by **40**. Every JD chunk takes its
+  best-matching resume chunk, and the component is the mean of those maxima,
+  clipped to [0, 1].
+
+**None of these values was fitted to any split.** 0.7/0.3 puts the explainable,
+evidence-backed component first and lets semantic similarity break ties
+between resumes with similar coverage. 1.0/0.5 encodes "a preferred skill
+counts, at half the weight". 200/40 mirrors the tagger's chunking (D26). They
+are design choices, stated as such, overridable through `APP_*` environment
+variables (`app/core/settings.py`). No figure in this project reports S as
+validated: the measured component is skill extraction (D26).
+
+Degradation is explicit. With no semantic model, S is the coverage alone;
+with no JD skills, S is the semantic part alone; each case adds a warning to
+the result. The extractor chain is llm_fewshot, then tagger, then rule. A
+backend that fails on either document is abandoned for both, so a resume and
+its JD are never compared across two extractors. `fallback_used` is set and
+the reason is given without quoting the documents.
+
+The served LLM backend is the D26 DeepSeek few-shot configuration, byte for
+byte: `app/llm/fewshot.py` and the frozen exemplar asset reproduce the D26
+fingerprints, and tests pin both those fingerprints and the equality with the
+training builder. The served tagger reproduces the evaluated inference path
+(windows of 200 with overlap 40, the same span decoding and merging); a test
+compares its spans with the training code on a validation document.
