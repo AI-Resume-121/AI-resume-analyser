@@ -148,6 +148,9 @@ class GatewaySettings(BaseSettings):
           never widen which models may be called.
         * ``"second_family_evaluation"`` - as ``"evaluation"``, for the second
           model family only: the exact IDs in :data:`ALLOWLISTED_SECOND_FAMILY`.
+        * ``"serving"`` - the deployed app extracts from a user's document; the
+          output is shown to that user, never stored or trained on. Held to the
+          training allowlist, like ``"evaluation"``.
 
         Args:
             purpose: ``"training"``, ``"test_rendering"``, ``"evaluation"`` or
@@ -164,7 +167,7 @@ class GatewaySettings(BaseSettings):
                 "(discover model IDs with: python scripts/list_models.py)."
             )
         if purpose not in {"training", "test_rendering", "evaluation",
-                           "second_family_evaluation", "probe"}:
+                           "second_family_evaluation", "serving", "probe"}:
             raise RuntimeError(f"unknown purpose {purpose!r}")
 
         # "probe" is an entitlement check, not content generation: it sends a
@@ -186,7 +189,7 @@ class GatewaySettings(BaseSettings):
         detail = (
             f"Allowed for training data: provider prefixes "
             f"{ALLOWLISTED_GENERATION_PROVIDERS}."
-            if purpose in {"training", "evaluation"}
+            if purpose in {"training", "evaluation", "serving"}
             else f"Allowed as the second family: {ALLOWLISTED_SECOND_FAMILY}."
             if purpose == "second_family_evaluation"
             else (

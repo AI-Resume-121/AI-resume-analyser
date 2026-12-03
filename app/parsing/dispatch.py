@@ -68,6 +68,29 @@ def get_extractor(source_format: SourceFormat) -> Extractor:
             return TxtExtractor()
 
 
+def sniff_bytes(data: bytes, filename: str) -> SourceFormat:
+    """:func:`sniff_format` for bytes held in memory (an upload)."""
+    header = data[:2048]
+    if header.startswith(_PDF_MAGIC):
+        return SourceFormat.PDF
+    if header.startswith(_ZIP_MAGIC):
+        if b"word/" in header or b"[Content_Types].xml" in header:
+            return SourceFormat.DOCX
+        raise ExtractionError(f"{filename!r} is a ZIP archive but not a DOCX")
+    suffix = Path(filename).suffix.lower()
+    if suffix in _EXTENSION_MAP:
+        return _EXTENSION_MAP[suffix]
+    raise ExtractionError(
+        f"unsupported file {filename!r}: not a PDF or DOCX, and extension "
+        f"{suffix or '(none)'} is not one of {sorted(_EXTENSION_MAP)}"
+    )
+
+
+def extract_bytes(data: bytes, filename: str) -> RawDocument:
+    """Sniff and extract an in-memory upload; nothing is written to disk."""
+    return get_extractor(sniff_bytes(data, filename)).extract_bytes(data, filename)
+
+
 def extract_document(path: Path) -> RawDocument:
     """Sniff ``path``'s format and extract its text."""
     return get_extractor(sniff_format(path)).extract(path)

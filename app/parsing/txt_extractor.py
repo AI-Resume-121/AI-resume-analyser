@@ -26,6 +26,10 @@ class TxtExtractor:
             data = path.read_bytes()
         except OSError as exc:
             raise ExtractionError(f"could not read {path.name!r}: {exc}") from exc
+        return self.extract_bytes(data, path.name)
+
+    def extract_bytes(self, data: bytes, name: str = "upload") -> RawDocument:
+        """Decode text bytes held in memory."""
 
         for encoding in ENCODINGS:
             try:
@@ -39,4 +43,4 @@ class TxtExtractor:
                 meta={"encoding": encoding},
             )
 
-        raise ExtractionError(f"could not decode {path.name!r} with any of {ENCODINGS}")
+        raise ExtractionError(f"could not decode {name!r} with any of {ENCODINGS}")

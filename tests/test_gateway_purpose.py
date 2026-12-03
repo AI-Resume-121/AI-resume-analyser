@@ -76,3 +76,9 @@ def test_plain_evaluation_still_refuses_the_second_family() -> None:
 
     with pytest.raises(RuntimeError, match="not allowlisted for evaluation"):
         settings_for(ALLOWLISTED_SECOND_FAMILY[0]).assert_generation_allowed(purpose="evaluation")
+
+
+def test_serving_is_held_to_the_training_allowlist() -> None:
+    settings_for("deepseek/deepseek-v4.1-flash-1017").assert_generation_allowed(purpose="serving")
+    with pytest.raises(RuntimeError, match="not allowlisted for serving"):
+        settings_for(ALLOWLISTED_TEST_RENDERERS[0]).assert_generation_allowed(purpose="serving")

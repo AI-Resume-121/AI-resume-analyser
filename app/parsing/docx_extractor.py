@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 import docx
@@ -57,17 +58,25 @@ class DocxExtractor:
     source_format = SourceFormat.DOCX
 
     def extract(self, path: Path) -> RawDocument:
-        """Extract text from a DOCX file.
+        """Extract text from a DOCX file; see :meth:`extract_bytes`."""
+        try:
+            data = path.read_bytes()
+        except OSError as exc:
+            raise ExtractionError(f"could not read {path.name!r}: {exc}") from exc
+        return self.extract_bytes(data, path.name)
+
+    def extract_bytes(self, data: bytes, name: str = "upload") -> RawDocument:
+        """Extract text from DOCX bytes held in memory.
 
         Raises:
             ExtractionError: If the file is not a readable DOCX. Legacy ``.doc``
                 is a different, unsupported binary format.
         """
         try:
-            document = docx.Document(str(path))
+            document = docx.Document(io.BytesIO(data))
             lines = _iter_block_text(document)
         except Exception as exc:
-            raise ExtractionError(f"could not read DOCX {path.name!r}: {exc}") from exc
+            raise ExtractionError(f"could not read DOCX {name!r}: {exc}") from exc
 
         return RawDocument(
             text="\n".join(lines),
