@@ -261,3 +261,27 @@ def test_partition_treats_cleared_documents_as_sendable() -> None:
     cleared.provenance.human_cleared = True
     sendable, local = partition_sendable([blocked, cleared])
     assert len(sendable) == 1 and len(local) == 1
+
+
+# --- D25 regression: the guard must protect every alias ----------------------
+
+
+def test_guard_protects_every_alias_the_map_resolves(guard, alias_map) -> None:
+    """The guard read display_forms_for() and left 29 of 108 aliases exposed."""
+    missing = [a for a in alias_map.matching_forms() if a not in guard]
+    assert missing == []
+
+
+def test_matching_only_alias_is_protected_from_substitution(taxonomy, alias_map) -> None:
+    """A matching_only spelling must be shielded like any other skill surface.
+
+    "CSharp" is in the matching_only section, which display_forms_for() never
+    returns, so before D25 nothing stopped NER replacing it as an ORG.
+    """
+    from app.parsing.surrogate import build_skill_index
+
+    document = "Wrote CSharp services and maintained the CPP toolchain."
+    spans = protected_spans(document, build_skill_index(taxonomy, alias_map))
+    covered = {document[s:e] for s, e in spans}
+    assert "CSharp" in covered
+    assert "CPP" in covered

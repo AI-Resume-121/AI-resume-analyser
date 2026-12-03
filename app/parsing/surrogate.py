@@ -39,6 +39,7 @@ from typing import Final
 
 from app.parsing.pii_scrubber import _EMAIL_RE, _PHONE_RE, _URL_RE
 from app.skills.evidence import find_evidence
+from app.skills.matcher import SurfaceIndex
 from app.skills.normalizer import AliasMap
 from app.skills.schema import Taxonomy
 
@@ -186,20 +187,46 @@ def build_skill_guard(taxonomy: Taxonomy, alias_map: AliasMap) -> list[str]:
     surfaces: set[str] = set(_STRUCTURAL_GUARD)
     for skill in taxonomy.skills:
         surfaces.update(label for label in skill.all_labels if len(label) >= 2)
-        surfaces.update(alias_map.display_forms_for(skill.preferred_label))
+    # Every alias the map resolves, not display_forms_for(): that view is for
+    # generation, omits matching_only aliases and anything keyed off a
+    # non-preferred label, and left 29 of 108 aliases unprotected (D25) -
+    # free for NER to substitute as if they were names.
+    surfaces.update(alias_map.matching_forms())
     return sorted(surfaces, key=len, reverse=True)
 
 
-def protected_spans(document: str, skill_guard: list[str]) -> list[tuple[int, int]]:
+def build_skill_index(taxonomy: Taxonomy, alias_map: AliasMap) -> SurfaceIndex:
+    """A reusable index over every protected surface.
+
+    Build this once and pass it to :func:`protected_spans` and
+    :func:`substitute`. Rebuilding per document is what made the ESCO-sized
+    guard unusable.
+    """
+    return SurfaceIndex.build(build_skill_guard(taxonomy, alias_map))
+
+
+def protected_spans(
+    document: str, skill_guard: list[str] | SurfaceIndex
+) -> list[tuple[int, int]]:
     """Character ranges holding a known skill, which substitution must not touch.
 
-    Uses the project's canonical matching rule, so a span shielded here is
-    exactly a span the extractor would match.
+    Still decided by the project's canonical matching rule - the index proposes
+    candidates and ``find_evidence`` confirms each one - so a span shielded here
+    is exactly a span the extractor would match.
+
+    Args:
+        document: Text to scan.
+        skill_guard: A :class:`SurfaceIndex`, or a list of surfaces which will
+            be indexed on the spot. Pass the index when scanning more than one
+            document: scanning per surface took 175 seconds per document
+            against ESCO's 99,762 surfaces, roughly 24 hours for the train
+            split, versus 5.6 milliseconds through the index.
     """
-    spans: list[tuple[int, int]] = []
-    for surface in skill_guard:
-        spans.extend(find_evidence(document, surface))
-    return spans
+    index = (
+        skill_guard if isinstance(skill_guard, SurfaceIndex)
+        else SurfaceIndex.build(skill_guard)
+    )
+    return index.spans(document)
 
 
 def _overlaps(start: int, end: int, spans: list[tuple[int, int]]) -> bool:
@@ -263,7 +290,7 @@ def shift_years(document: str, offset: int, protected: list[tuple[int, int]]) ->
 
 def substitute(
     document: str,
-    skill_guard: list[str],
+    skill_guard: list[str] | SurfaceIndex,
     *,
     nlp=None,
 ) -> SurrogateResult:
@@ -279,6 +306,12 @@ def substitute(
         A :class:`SurrogateResult`.
     """
     seed = _document_seed(document)
+    # Indexed once here: this function scans for protected spans twice, before
+    # and after the date shift moves character offsets.
+    skill_guard = (
+        skill_guard if isinstance(skill_guard, SurfaceIndex)
+        else SurfaceIndex.build(skill_guard)
+    )
     protected = protected_spans(document, skill_guard)
     counts: dict[str, int] = {}
     mapping: dict[str, str] = {}
