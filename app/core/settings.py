@@ -45,12 +45,25 @@ class AppSettings(BaseSettings):
     llm_timeout_seconds: float = Field(default=30.0, gt=0)
     llm_max_output_tokens: int = Field(default=2048, gt=0)
 
-    #: The app's own spend ledger, separate from the data-generation ledger,
-    #: and its cumulative cap in INR. Stage 2 adds the daily and per-session
-    #: caps on top; until then this cap is the only spend limit.
-    app_ledger_path: Path = Path(__file__).resolve().parents[2] / "data" / "private" / "app_spend_ledger.json"
-    app_spend_cap_inr: float = Field(default=5.0, ge=0)
+    #: The app's own spend ledgers (one file per UTC day, separate from the
+    #: data-generation ledger) and the daily INR cap they and the in-memory
+    #: count enforce (app/llm/guard.py).
+    app_ledger_dir: Path = Path(__file__).resolve().parents[2] / "data" / "private" / "app_ledger"
+    daily_cap_inr: float = Field(default=5.0, ge=0)
+    #: LLM calls one session (UI session or API request) may make.
+    session_call_cap: int = Field(default=8, ge=0)
+    #: LLM calls allowed in flight at once; more are refused, not queued.
+    llm_concurrency: int = Field(default=2, ge=1)
 
+    #: Input limits.
+    max_upload_bytes: int = Field(default=5 * 1024 * 1024, gt=0)
+    max_pages: int = Field(default=10, gt=0)
+    max_resume_chars: int = Field(default=40_000, gt=0)
+    max_jd_chars: int = Field(default=20_000, gt=0)
+
+    #: Suggestions: output cap per call and maximum number of gaps sent.
+    suggest_max_output_tokens: int = Field(default=1024, gt=0)
+    suggest_max_gaps: int = Field(default=8, gt=0)
 
 @lru_cache(maxsize=1)
 def get_app_settings() -> AppSettings:

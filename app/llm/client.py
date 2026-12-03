@@ -1,4 +1,4 @@
-"""Chat client and spend budget for the LLM extractor.
+"""Chat client and budget protocol for the app's LLM calls (guards: app/llm/guard.py).
 
 Unlike the data-generation client, this one keeps **no disk cache** (a cache
 would persist a user's resume), makes **one attempt** with a short timeout
@@ -10,8 +10,6 @@ body, so nothing the user sent can be echoed into logs or warnings.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import Decimal
-from pathlib import Path
 from typing import Protocol
 
 #: The model the few-shot prompt was frozen with (D26). Fixed, not read from
@@ -90,33 +88,3 @@ class GatewayChatClient:
         return ChatReply(text=text, prompt_tokens=usage.get("prompt_tokens"),
                          completion_tokens=usage.get("completion_tokens"),
                          served_model=str(payload.get("model") or self.settings.model))
-
-
-class LedgerBudget:
-    """The project's ledger logic over the app's own ledger file.
-
-    Stop-before-breach: a call is refused unless its worst case (prompt at two
-    characters per token, the full output cap) fits under the cap.
-    """
-
-    def __init__(self, path: Path, cap_inr: float) -> None:
-        from data.gen.spend_ledger import (
-            CALIBRATED_COMPLETION_INR_PER_MTOK,
-            CALIBRATED_PROMPT_INR_PER_MTOK,
-            ModelPrice,
-            SpendLedger,
-        )
-
-        path.parent.mkdir(parents=True, exist_ok=True)
-        self.ledger = SpendLedger(path=path, cap_inr=Decimal(str(cap_inr)))
-        self.price = ModelPrice.from_inr_per_mtok(CALIBRATED_PROMPT_INR_PER_MTOK,
-                                                  CALIBRATED_COMPLETION_INR_PER_MTOK)
-
-    def reserve(self, worst_prompt_tokens: int, max_output_tokens: int) -> None:
-        self.ledger.assert_room_for(self.price, max_prompt_tokens=worst_prompt_tokens,
-                                    max_output_tokens=max_output_tokens)
-
-    def record(self, prompt_tokens, completion_tokens, model, max_output_tokens) -> None:
-        self.ledger.record(script="app_llm_fewshot", model=model, price=self.price,
-                           prompt_tokens=prompt_tokens, completion_tokens=completion_tokens,
-                           max_output_tokens=max_output_tokens)
