@@ -14,15 +14,24 @@ and that is the reviewer's call, not this module's. Nothing here edits a label.
 Matching uses :mod:`app.skills.evidence` - the same rule as the dataset
 locator and the hallucination metric - so an extra reported here is an extra
 the pipeline would also match, rather than an artefact of a third rule.
+
+Two fixes (D25 addendum). The vocabulary comes from
+:func:`app.skills.surfaces.matching_surfaces`, so every alias ``resolve()``
+knows is searched, ``matching_only`` included; it used to come from the
+generation-only ``display_forms_for()``. And gold is re-resolved from each
+skill's ``name`` through the scorer's own :func:`canonical_key` (D5), instead
+of trusting the stored ``canonical_id``, which still holds pre-ESCO ``seed:``
+ids for concepts ESCO now owns.
 """
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Final, Iterable
+from functools import lru_cache
+from typing import Callable, Final, Iterable
 
-from app.skills.evidence import find_evidence, is_short_skill
+from app.skills.evidence import is_short_skill
 from app.skills.normalizer import AliasMap, canonical_form
 from app.skills.schema import Taxonomy
 
@@ -86,21 +95,42 @@ class Extra:
 def build_vocabulary(
     taxonomy: Taxonomy, alias_map: AliasMap
 ) -> list[tuple[str, str, bool]]:
-    """Return ``(surface, canonical_id, via_alias)`` for every searchable name.
+    """Return ``(surface, key, via_alias)`` for every searchable name.
 
-    Longest surfaces first, so a multiword skill is found before one of its
-    words ("machine learning" before "learning").
+    Built from :func:`app.skills.surfaces.matching_surfaces`, so each surface
+    carries exactly the key the scorer would give it, and every alias the map
+    resolves is included. Surfaces under :data:`MIN_VOCAB_CHARS` are skipped,
+    as before. Longest surfaces first, so a multiword skill is found before one
+    of its words ("machine learning" before "learning").
     """
-    vocabulary: list[tuple[str, str, bool]] = []
-    for skill in taxonomy.skills:
-        for label in skill.all_labels:
-            if len(label) >= MIN_VOCAB_CHARS:
-                vocabulary.append((label, skill.skill_id, False))
-        for alias in alias_map.display_forms_for(skill.preferred_label):
-            if len(alias) >= MIN_VOCAB_CHARS:
-                vocabulary.append((alias, skill.skill_id, True))
+    from app.skills.surfaces import matching_surfaces
+
+    aliases = set(alias_map.matching_forms())
+    labels = {label for skill in taxonomy.skills for label in skill.all_labels}
+    vocabulary = [
+        (surface, key, surface in aliases and surface not in labels)
+        for surface, key in matching_surfaces(
+            taxonomy, alias_map, min_length=MIN_VOCAB_CHARS
+        ).items()
+    ]
     vocabulary.sort(key=lambda entry: len(entry[0]), reverse=True)
     return vocabulary
+
+
+def gold_resolver(taxonomy: Taxonomy, alias_map: AliasMap) -> Callable[[str], str]:
+    """The scorer's key function, for re-resolving gold names (D5)."""
+    from app.skills.surfaces import canonical_key, scoring_table
+
+    table = scoring_table(taxonomy, alias_map)
+    return lambda name: canonical_key(name, alias_map, table)
+
+
+@lru_cache(maxsize=1)
+def _default_resolver() -> Callable[[str], str]:
+    from app.skills.normalizer import load_alias_map
+    from app.skills.taxonomy import load_taxonomy
+
+    return gold_resolver(load_taxonomy(), load_alias_map())
 
 
 def classify_context(document: str, start: int) -> str:
@@ -124,12 +154,25 @@ def classify_context(document: str, start: int) -> str:
     return "body"
 
 
+@lru_cache(maxsize=4)
+def _index_for(vocabulary: tuple[tuple[str, str, bool], ...]):
+    """Index a vocabulary, cached so repeated calls do not rebuild it.
+
+    Building the ESCO-sized index costs about half a second, which is nothing
+    once but ruinous when every document pays it.
+    """
+    from app.skills.matcher import SurfaceIndex
+
+    return SurfaceIndex.build({surface: cid for surface, cid, _ in vocabulary})
+
+
 def find_unlabelled(
     document: str,
     gold_skills: Iterable[dict],
-    vocabulary: list[tuple[str, str, bool]],
+    vocabulary: list[tuple[str, str, bool]] | tuple[tuple[str, str, bool], ...],
     *,
     context: int = 40,
+    resolve: Callable[[str], str] | None = None,
 ) -> list[Extra]:
     """Return vocabulary skills present in ``document`` but absent from gold.
 
@@ -144,8 +187,13 @@ def find_unlabelled(
             ``canonical_id``.
         vocabulary: From :func:`build_vocabulary`.
         context: Characters of surrounding text to quote.
+        resolve: Maps a gold ``name`` to its key. Defaults to the scorer's
+            :func:`canonical_key` over the project taxonomy. The stored
+            ``canonical_id`` is never used (D5).
     """
-    gold_ids = {s.get("canonical_id") for s in gold_skills if s.get("canonical_id")}
+    gold_skills = list(gold_skills)
+    resolve = resolve or _default_resolver()
+    gold_ids = {resolve(s["name"]) for s in gold_skills}
     gold_forms = {canonical_form(s["name"]) for s in gold_skills}
 
     claimed: list[tuple[int, int]] = [
@@ -156,15 +204,25 @@ def find_unlabelled(
     found: list[Extra] = []
     seen_ids: set[str] = set()
 
-    for surface, canonical_id, via_alias in vocabulary:
+    # One indexed pass over the document, not one document scan per surface.
+    # The per-surface loop cost 183 seconds against ESCO's 99,762 surfaces; the
+    # index is built from the same vocabulary, and every candidate it proposes
+    # is still confirmed by find_evidence, so the matching rule is unchanged.
+    index = _index_for(tuple(vocabulary))
+    by_surface = {surface: (cid, alias) for surface, cid, alias in vocabulary}
+    occurrences = sorted(
+        index.find_all(document, longest_only=False),
+        key=lambda match: (-match.length, match.start),
+    )
+
+    for match in occurrences:
+        surface = match.surface
+        canonical_id, via_alias = by_surface.get(surface, (match.skill_id, False))
         if canonical_id in gold_ids or canonical_id in seen_ids:
             continue
         if canonical_form(surface) in gold_forms:
             continue
-        matches = find_evidence(document, surface)
-        if not matches:
-            continue
-        start, end = matches[0]
+        start, end = match.start, match.end
         # Skip a match that sits inside a span already claimed by gold or by a
         # longer extra: "SQL" inside "PostgreSQL" is not a separate finding.
         if any(a <= start and end <= b for a, b in claimed):

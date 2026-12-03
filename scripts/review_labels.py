@@ -2,6 +2,7 @@
 
     python scripts/review_labels.py export     # splits/test.jsonl -> review/*.json + *.txt
     python scripts/review_labels.py status     # how many are reviewed
+    python scripts/review_labels.py refresh-hints  # re-run the finder, keep all review work
     python scripts/review_labels.py apply      # validate + write back as human_verified
 
 Each example becomes two files in the review directory:
@@ -75,6 +76,8 @@ DEFAULT_REVIEW_DIR = PROJECT_ROOT / "data" / "instruct" / "review"
 def to_editable(
     example: InstructExample,
     vocabulary: list[tuple[str, str, bool]] | None = None,
+    *,
+    resolve=None,
 ) -> dict[str, Any]:
     """Convert a stored label into the human-editable form."""
     output = dict(example.output)
@@ -113,7 +116,8 @@ def to_editable(
     # entries sort first: the rest sit in a degree field, a job title or a
     # header, where a skill word names a qualification or a role.
     if vocabulary is not None:
-        extras = find_unlabelled(example.input, example.output["skills"], vocabulary)
+        extras = find_unlabelled(example.input, example.output["skills"], vocabulary,
+                                 resolve=resolve)
         if extras:
             editable["MAYBE_MISSING_FROM_GOLD"] = [
                 {
@@ -223,6 +227,71 @@ def _print_unlabelled_summary(review_dir: Path) -> None:
     print('  Set "add_to_gold": true on any you accept, and add it to label.skills.')
 
 
+HINTS = "MAYBE_MISSING_FROM_GOLD"
+
+
+def _hint_keys(editable: dict[str, Any]) -> set[tuple[str, str]]:
+    return {(h["skill"], h["where"]) for h in editable.get(HINTS, [])}
+
+
+def is_pristine(existing: dict[str, Any], fresh: dict[str, Any]) -> tuple[bool, str]:
+    """True when a review file carries no human work, so its hints may be redone.
+
+    Anything a person can change counts as work: ``reviewed``, ``drop``,
+    ``notes``, any ``add_to_gold`` tick, and any edit to the label or other
+    fields. Only the hint list itself may differ from a fresh export.
+    """
+    if existing.get("reviewed"):
+        return False, "reviewed"
+    if existing.get("drop"):
+        return False, "drop"
+    if existing.get("notes"):
+        return False, "notes"
+    if any(h.get("add_to_gold") for h in existing.get(HINTS, [])):
+        return False, "add_to_gold ticked"
+    strip = lambda d: {k: v for k, v in d.items() if k != HINTS}  # noqa: E731
+    if strip(existing) != strip(fresh):
+        return False, "edited"
+    return True, ""
+
+
+def refresh_hints(labels: Path, review_dir: Path) -> list[dict[str, Any]]:
+    """Re-run the finder and rewrite hints only in files with no human work.
+
+    ``export --overwrite`` would replace every file, reviewed ones included;
+    plain ``export`` skips every existing file. This is the narrow middle: a
+    file is rewritten only when :func:`is_pristine` holds, and otherwise left
+    byte-for-byte as it is. Returns one record per example, counts only.
+    """
+    from app.skills.unlabelled import gold_resolver
+
+    taxonomy, alias_map = load_taxonomy(), load_alias_map()
+    vocabulary = build_vocabulary(taxonomy, alias_map)
+    resolve = gold_resolver(taxonomy, alias_map)
+    records = []
+    for example in read_jsonl(labels):
+        fresh = to_editable(example, vocabulary, resolve=resolve)
+        path = review_dir / f"{example.id}.json"
+        new_keys = _hint_keys(fresh)
+        if not path.exists():
+            existing, pristine, reason = {}, True, ""
+        else:
+            existing = json.loads(path.read_text(encoding="utf-8"))
+            pristine, reason = is_pristine(existing, fresh)
+        old_keys = _hint_keys(existing)
+        record = {"id": example.id, "old": len(old_keys), "new": len(new_keys),
+                  "added": len(new_keys - old_keys), "removed": len(old_keys - new_keys),
+                  "action": "refreshed" if pristine else f"kept ({reason})"}
+        if pristine and (not path.exists() or existing != fresh):
+            (review_dir / f"{example.id}.txt").write_text(example.input, encoding="utf-8")
+            path.write_text(json.dumps(fresh, indent=2, ensure_ascii=False) + "\n",
+                            encoding="utf-8")
+        elif pristine:
+            record["action"] = "unchanged"
+        records.append(record)
+    return records
+
+
 def status(labels: Path, review_dir: Path) -> None:
     """Report review progress."""
     examples = read_jsonl(labels)
@@ -325,7 +394,7 @@ def _refresh_manifest(labels: Path, examples: list[InstructExample], dropped: li
 def main() -> int:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["export", "status", "apply"])
+    parser.add_argument("command", choices=["export", "status", "apply", "refresh-hints"])
     parser.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
     parser.add_argument("--review-dir", type=Path, default=DEFAULT_REVIEW_DIR)
     parser.add_argument("--overwrite", action="store_true", help="export: replace existing files")
@@ -338,6 +407,16 @@ def main() -> int:
         export(args.labels, args.review_dir, overwrite=args.overwrite)
     elif args.command == "status":
         status(args.labels, args.review_dir)
+    elif args.command == "refresh-hints":
+        records = refresh_hints(args.labels, args.review_dir)
+        print(f"{'id':48} {'old':>4} {'new':>4} {'+':>3} {'-':>3}  action")
+        for r in records:
+            print(f"{r['id']:48} {r['old']:4} {r['new']:4} {r['added']:3} "
+                  f"{r['removed']:3}  {r['action']}")
+        changed = sum(1 for r in records if r["added"] or r["removed"])
+        kept = sum(1 for r in records if r["action"].startswith("kept"))
+        print(f"\n{changed} example(s) with changed hints; {kept} kept untouched "
+              "because they carry review work")
     else:
         return apply(args.labels, args.review_dir)
     return 0
