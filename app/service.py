@@ -1,30 +1,36 @@
 """The analysis service: one call from a resume and a JD to a typed result.
 
-    analyze(resume, jd_text, extractor="llm_fewshot" | "tagger" | "rule")
+    analyze(resume, jd_text, extractor="llm_fewshot" | "tagger" | "rule",
+            consent_external=..., tools=session_tools())
 
-Pipeline: parse the resume (PDF/DOCX/TXT bytes in memory, or text) and
-normalise both documents; extract skills from **both** with one backend;
-weight the JD's skills (required 1.0 / preferred 0.5); compute coverage and
-MiniLM semantic similarity; build matched, missing (ranked) and extra skills,
-each with a verbatim evidence quote.
+Pipeline: check input limits; parse the resume (PDF/DOCX/TXT bytes in memory,
+or text) and normalise both documents; extract skills from **both** with one
+backend; weight the JD's skills (required 1.0 / preferred 0.5); compute
+coverage and MiniLM semantic similarity; build matched, missing (ranked) and
+extra skills, each with a verbatim evidence quote; write a suggestion per gap.
 
 Fallback: llm_fewshot -> tagger -> rule. A backend is abandoned when it raises
 :class:`ExtractorUnavailable` on either document, and the next one redoes
 *both*, so a resume and its JD are never compared across two extractors.
 ``fallback_used`` is set and a warning says why, in words that never quote
-the documents.
+the documents. Without ``consent_external`` no LLM call is made at all.
 
-Suggestions are Stage 2; the field is present and empty.
+Nothing is persisted. The one log line per analysis carries an id, counts and
+timings only (:func:`log_analysis`).
 """
 
 from __future__ import annotations
 
+import io
+import threading
 import time
+import uuid
 from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.core.logging import get_logger
 from app.core.settings import AppSettings, get_app_settings
 from app.extract.base import Extractor, ExtractorUnavailable, Mention
 from app.jd.requirements import weigh
@@ -33,6 +39,7 @@ from app.parsing.base import ExtractionError
 from app.parsing.dispatch import extract_bytes
 from app.parsing.normalizer import normalize_text
 from app.scoring import Embedder, EmbedderUnavailable, combine, coverage, semantic_similarity
+from app.suggest import Evidence, Gap, Suggester, TemplateSuggester
 
 ExtractorName = Literal["llm_fewshot", "tagger", "rule"]
 FALLBACK_CHAIN: dict[str, tuple[str, ...]] = {
@@ -40,10 +47,11 @@ FALLBACK_CHAIN: dict[str, tuple[str, ...]] = {
     "tagger": ("tagger", "rule"),
     "rule": ("rule",),
 }
+log = get_logger("app.service")
 
 
 class DocumentError(ValueError):
-    """The resume could not be read, or holds no text (e.g. a scanned PDF)."""
+    """The input could not be used: unreadable, empty, scanned or too large."""
 
 
 @dataclass(frozen=True)
@@ -66,7 +74,8 @@ class Components(BaseModel):
 
 class MatchedSkill(BaseModel):
     skill_id: str
-    name: str
+    name: str = Field(description="As written in the JD")
+    canonical_label: str = Field(description="Taxonomy label, for a tooltip")
     requirement: Requirement
     weight: float
     resume_quote: str
@@ -76,7 +85,8 @@ class MatchedSkill(BaseModel):
 class MissingSkill(BaseModel):
     rank: int
     skill_id: str
-    name: str
+    name: str = Field(description="As written in the JD")
+    canonical_label: str
     requirement: Requirement
     weight: float
     jd_quote: str
@@ -84,7 +94,8 @@ class MissingSkill(BaseModel):
 
 class ExtraSkill(BaseModel):
     skill_id: str
-    name: str
+    name: str = Field(description="As written in the resume")
+    canonical_label: str
     resume_quote: str
 
 
@@ -95,12 +106,14 @@ class Suggestion(BaseModel):
 
 
 class AnalysisResult(BaseModel):
+    request_id: str
     score: float | None = Field(description="S = alpha*coverage + beta*semantic, 0-1")
     components: Components
     matched: list[MatchedSkill]
     missing: list[MissingSkill]
     extra: list[ExtraSkill]
     suggestions: list[Suggestion] = Field(default_factory=list)
+    suggestions_source: Literal["llm", "template", "none"] = "none"
     warnings: list[str] = Field(default_factory=list)
     extractor_requested: ExtractorName
     extractor_used: ExtractorName
@@ -111,24 +124,72 @@ class AnalysisResult(BaseModel):
 # --- wiring -------------------------------------------------------------------
 
 
-def default_extractors(settings: AppSettings | None = None) -> dict[str, Extractor]:
-    """The three backends, built lazily; nothing is loaded until first use."""
+@dataclass
+class SessionTools:
+    """Backends for one session: they share that session's LLM call budget."""
+
+    extractors: dict[str, Extractor]
+    suggester: Suggester
+
+
+_GUARD = None
+_GUARD_LOCK = threading.Lock()
+
+
+def spend_guard(settings: AppSettings | None = None):
+    """The process-wide :class:`~app.llm.guard.SpendGuard`."""
+    global _GUARD
+    from app.llm.guard import SpendGuard
+
+    settings = settings or get_app_settings()
+    with _GUARD_LOCK:
+        if _GUARD is None:
+            _GUARD = SpendGuard(settings.app_ledger_dir, settings.daily_cap_inr,
+                                settings.llm_concurrency)
+        return _GUARD
+
+
+def session_tools(settings: AppSettings | None = None) -> SessionTools:
+    """Fresh backends for one UI session or one API request.
+
+    Models are not loaded here: the tagger and MiniLM load on first use and are
+    shared; only the LLM call budget is per session.
+    """
     from app.extract.llm import LlmExtractor
     from app.extract.rule import RuleExtractor
-    from app.extract.tagger import TaggerExtractor
-    from app.llm.client import GatewayChatClient, LedgerBudget
+    from app.llm.client import GatewayChatClient
+    from app.llm.guard import GuardedClient, SessionBudget
+    from app.suggest import LlmSuggester
 
     settings = settings or get_app_settings()
     try:
-        client = GatewayChatClient(timeout=settings.llm_timeout_seconds)
-        budget = LedgerBudget(settings.app_ledger_path, settings.app_spend_cap_inr)
-    except Exception:  # unconfigured gateway or unreadable ledger: LLM unavailable
-        client = budget = None
-    return {
-        "llm_fewshot": LlmExtractor(client, budget),
-        "tagger": TaggerExtractor(settings.tagger_checkpoint),
-        "rule": RuleExtractor(),
-    }
+        guard = spend_guard(settings)
+        client = GuardedClient(GatewayChatClient(timeout=settings.llm_timeout_seconds), guard)
+        budget = SessionBudget(guard, settings.session_call_cap)
+        extract_budget, suggest_budget = budget.labelled("app_llm_fewshot"), budget.labelled("app_suggest")
+    except Exception:  # unconfigured gateway or unusable ledger directory
+        client = extract_budget = suggest_budget = None
+    return SessionTools(
+        extractors={
+            "llm_fewshot": LlmExtractor(client, extract_budget),
+            "tagger": _shared_tagger(settings),
+            "rule": RuleExtractor(),
+        },
+        suggester=LlmSuggester(client, suggest_budget,
+                               settings.suggest_max_output_tokens, settings.suggest_max_gaps),
+    )
+
+
+_TAGGER = None
+
+
+def _shared_tagger(settings: AppSettings):
+    global _TAGGER
+    from app.extract.tagger import TaggerExtractor
+
+    if _TAGGER is None:
+        _TAGGER = TaggerExtractor(settings.tagger_checkpoint)
+    return _TAGGER
 
 
 _DEFAULT_EMBEDDER: Embedder | None = None
@@ -143,15 +204,36 @@ def default_embedder(settings: AppSettings | None = None) -> Embedder:
     return _DEFAULT_EMBEDDER
 
 
-def read_resume(resume: ResumeFile | str) -> str:
-    """Normalised resume text. Raises :class:`DocumentError`."""
+# --- inputs -------------------------------------------------------------------
+
+
+def _pdf_pages(data: bytes) -> int:
+    import pdfplumber
+
+    try:
+        with pdfplumber.open(io.BytesIO(data)) as pdf:
+            return len(pdf.pages)
+    except Exception:
+        raise DocumentError("the PDF could not be opened") from None
+
+
+def read_resume(resume: ResumeFile | str, settings: AppSettings | None = None) -> str:
+    """Normalised resume text within the input limits. Raises :class:`DocumentError`."""
+    settings = settings or get_app_settings()
     if isinstance(resume, str):
         text = resume
     else:
+        if len(resume.data) > settings.max_upload_bytes:
+            raise DocumentError(f"the file is larger than "
+                                f"{settings.max_upload_bytes // (1024 * 1024)} MB")
+        if resume.data[:5] == b"%PDF-":
+            pages = _pdf_pages(resume.data)
+            if pages > settings.max_pages:
+                raise DocumentError(f"the PDF has {pages} pages; the limit is {settings.max_pages}")
         try:
             raw = extract_bytes(resume.data, resume.filename)
-        except ExtractionError as exc:
-            raise DocumentError(f"the resume could not be read: {exc}") from None
+        except ExtractionError:
+            raise DocumentError("the resume could not be read; upload a PDF, DOCX or TXT file") from None
         if raw.is_empty:
             if raw.meta.get("likely_scanned"):
                 raise DocumentError("the PDF has no text layer (it looks scanned); "
@@ -161,6 +243,8 @@ def read_resume(resume: ResumeFile | str) -> str:
     text = normalize_text(text)
     if not text.strip():
         raise DocumentError("the resume is empty")
+    if len(text) > settings.max_resume_chars:
+        raise DocumentError(f"the resume is longer than {settings.max_resume_chars} characters")
     return text
 
 
@@ -171,24 +255,61 @@ def _first_by_key(mentions: list[Mention]) -> dict[str, Mention]:
     return first
 
 
+def _canonical(key: str, fallback: str) -> str:
+    try:
+        from app.skills.resources import get_resources
+
+        return get_resources().display_name(key, fallback)
+    except Exception:
+        return fallback
+
+
+def log_analysis(result: AnalysisResult, ungrounded: int) -> None:
+    """The only log line an analysis writes: an id, counts and timings."""
+    log.info(
+        "analysis request_id=%s extractor=%s fallback=%s matched=%d missing=%d extra=%d "
+        "suggestions=%d suggestions_source=%s warnings=%d ungrounded=%d total_ms=%.1f",
+        result.request_id, result.extractor_used, result.fallback_used, len(result.matched),
+        len(result.missing), len(result.extra), len(result.suggestions),
+        result.suggestions_source, len(result.warnings), ungrounded,
+        result.timings_ms.get("total", 0.0),
+    )
+
+
 def analyze(
     resume: ResumeFile | str,
     jd_text: str,
     extractor: ExtractorName = "llm_fewshot",
     *,
+    consent_external: bool = False,
+    tools: SessionTools | None = None,
     extractors: dict[str, Extractor] | None = None,
+    suggester: Suggester | None = None,
     embedder: Embedder | None = None,
     settings: AppSettings | None = None,
 ) -> AnalysisResult:
     """Analyse one resume against one job description.
 
+    Args:
+        consent_external: The user agreed to a PII-scrubbed copy being sent to
+            the LLM API. Without it no LLM call is made.
+        tools: The session's backends; built fresh when omitted.
+        extractors, suggester: Overrides, for tests. Given ``extractors`` and no
+            ``suggester``, suggestions are templates.
+
     Raises:
-        DocumentError: If the resume or JD holds no usable text.
+        DocumentError: If an input is unusable or over a limit.
         ValueError: If ``extractor`` is not a known backend.
     """
     if extractor not in FALLBACK_CHAIN:
         raise ValueError(f"unknown extractor {extractor!r}")
     settings = settings or get_app_settings()
+    if extractors is not None:
+        suggester = suggester or TemplateSuggester()
+    else:
+        tools = tools or session_tools(settings)
+        extractors, suggester = tools.extractors, suggester or tools.suggester
+    request_id = uuid.uuid4().hex[:12]
     timings: dict[str, float] = {}
     warnings: list[str] = []
     clock = time.perf_counter()
@@ -199,27 +320,35 @@ def analyze(
         timings[name] = round((now - clock) * 1000, 1)
         clock = now
 
-    resume_text = read_resume(resume)
+    resume_text = read_resume(resume, settings)
     jd = normalize_text(jd_text or "")
     if not jd.strip():
         raise DocumentError("the job description is empty")
+    if len(jd) > settings.max_jd_chars:
+        raise DocumentError(f"the job description is longer than {settings.max_jd_chars} characters")
     lap("parse")
 
-    backends = extractors if extractors is not None else default_extractors(settings)
+    chain = FALLBACK_CHAIN[extractor]
+    if not consent_external and "llm_fewshot" in chain:
+        if extractor == "llm_fewshot":
+            warnings.append("llm_fewshot not used: no consent to send a scrubbed copy to the LLM API")
+        chain = tuple(n for n in chain if n != "llm_fewshot")
     used: str | None = None
-    for name in FALLBACK_CHAIN[extractor]:
-        backend = backends.get(name)
+    ungrounded = 0
+    for name in chain:
+        backend = extractors.get(name)
         if backend is None:
             warnings.append(f"{name} extractor is not installed")
             continue
         try:
             resume_mentions = backend.extract(resume_text, "resume")
+            resume_ungrounded = getattr(backend, "last_ungrounded", 0)
             jd_mentions = backend.extract(jd, "job")
         except ExtractorUnavailable as exc:
             warnings.append(f"{name} extractor unavailable: {exc}")
             continue
         used = name
-        ungrounded = getattr(backend, "last_ungrounded", 0)
+        ungrounded = resume_ungrounded + getattr(backend, "last_ungrounded", 0)
         if ungrounded:
             warnings.append(f"{ungrounded} LLM item(s) dropped: their quote was not in the text")
         break
@@ -247,35 +376,47 @@ def analyze(
     score = combine(cov, sem, settings.score_alpha, settings.score_beta)
     warnings.extend(score.warnings)
 
-    def label(mention: Mention) -> str:
-        # As written in the document: ESCO preferred labels read oddly in a UI
-        # ("Python (computer programming)"); identity is carried by skill_id.
-        return mention.name
-
+    # Names as written in the document; the taxonomy label goes in a tooltip.
     matched = [
-        MatchedSkill(skill_id=key, name=label(m), requirement=levels[key][0],
-                     weight=levels[key][1], resume_quote=resume_first[key].quote, jd_quote=m.quote)
+        MatchedSkill(skill_id=key, name=m.name, canonical_label=_canonical(key, m.name),
+                     requirement=levels[key][0], weight=levels[key][1],
+                     resume_quote=resume_first[key].quote, jd_quote=m.quote)
         for key, m in jd_first.items() if key in resume_first
     ]
     gaps = sorted((m for key, m in jd_first.items() if key not in resume_first),
                   key=lambda m: (-levels[m.key][1], m.start))
     missing = [
-        MissingSkill(rank=i, skill_id=m.key, name=label(m), requirement=levels[m.key][0],
-                     weight=levels[m.key][1], jd_quote=m.quote)
+        MissingSkill(rank=i, skill_id=m.key, name=m.name, canonical_label=_canonical(m.key, m.name),
+                     requirement=levels[m.key][0], weight=levels[m.key][1], jd_quote=m.quote)
         for i, m in enumerate(gaps, start=1)
     ]
-    extra = [ExtraSkill(skill_id=key, name=label(m), resume_quote=m.quote)
+    extra = [ExtraSkill(skill_id=key, name=m.name, canonical_label=_canonical(key, m.name),
+                        resume_quote=m.quote)
              for key, m in resume_first.items() if key not in jd_first]
     lap("assemble")
+
+    suggested = suggester.suggest(
+        [Gap(m.skill_id, m.name, m.requirement.value, m.jd_quote) for m in missing],
+        [Evidence(m.name, m.resume_quote) for m in matched],
+        use_llm=consent_external and extractor == "llm_fewshot")
+    if suggested.warning:
+        warnings.append(suggested.warning)
+    lap("suggest")
     timings["total"] = round(sum(timings.values()), 1)
 
-    return AnalysisResult(
+    result = AnalysisResult(
+        request_id=request_id,
         score=None if score.value is None else round(score.value, 4),
         components=Components(
             coverage=None if cov is None else round(cov, 4),
             semantic=None if sem is None else round(sem, 4),
             alpha=settings.score_alpha, beta=settings.score_beta),
-        matched=matched, missing=missing, extra=extra, warnings=warnings,
+        matched=matched, missing=missing, extra=extra,
+        suggestions=[Suggestion(skill_id=s.skill_id, action=s.action, text=s.text)
+                     for s in suggested.items],
+        suggestions_source=suggested.source, warnings=warnings,
         extractor_requested=extractor, extractor_used=used,  # type: ignore[arg-type]
         fallback_used=used != extractor, timings_ms=timings,
     )
+    log_analysis(result, ungrounded)
+    return result

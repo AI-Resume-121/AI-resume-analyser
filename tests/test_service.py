@@ -84,16 +84,19 @@ def backends(client=None, budget=None, tagger=None):
             "rule": RuleExtractor()}
 
 
-def run(extractor="rule", **kw) -> AnalysisResult:
-    return analyze(RESUME, JD, extractor, extractors=backends(**kw), embedder=StubEmbedder())
+def run(extractor="rule", consent=True, **kw) -> AnalysisResult:
+    return analyze(RESUME, JD, extractor, consent_external=consent,
+                   extractors=backends(**kw), embedder=StubEmbedder())
 
 
 def test_result_is_typed_and_complete() -> None:
     result = run()
     assert isinstance(result, AnalysisResult)
     assert result.extractor_used == "rule" and not result.fallback_used
-    assert {"parse", "extract", "coverage", "semantic", "assemble", "total"} <= set(result.timings_ms)
-    assert result.suggestions == []
+    assert {"parse", "extract", "coverage", "semantic", "assemble", "suggest",
+            "total"} <= set(result.timings_ms)
+    assert result.suggestions_source == "template"
+    assert {s.skill_id for s in result.suggestions} == {m.skill_id for m in result.missing}
     AnalysisResult.model_validate_json(result.model_dump_json())
 
 
@@ -166,20 +169,17 @@ def test_docx_upload_is_parsed_in_memory() -> None:
     assert {m.name for m in result.matched} == {"Python", "SQL", "Docker"}
 
 
+#: A one-page PDF with no text layer, as a scanner produces (minus the image).
+BLANK_PDF = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
+             b"2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
+             b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]>>endobj\n"
+             b"trailer<</Root 1 0 R>>\n%%EOF\n")
+
+
 def test_pdf_without_text_layer_is_a_clear_error() -> None:
-    from app.parsing.base import RawDocument, SourceFormat
-
-    scanned = RawDocument("", SourceFormat.PDF, 2, {"empty_pages": 2, "likely_scanned": True})
-    import app.service as service
-
-    original = service.extract_bytes
-    service.extract_bytes = lambda data, name: scanned
-    try:
-        with pytest.raises(DocumentError, match="no text layer"):
-            analyze(ResumeFile(b"%PDF-1.4", "scan.pdf"), JD, "rule",
-                    extractors=backends(), embedder=StubEmbedder())
-    finally:
-        service.extract_bytes = original
+    with pytest.raises(DocumentError, match="no text layer"):
+        analyze(ResumeFile(BLANK_PDF, "scan.pdf"), JD, "rule",
+                extractors=backends(), embedder=StubEmbedder())
 
 
 def test_empty_inputs_are_errors() -> None:
@@ -212,3 +212,57 @@ def test_warnings_never_quote_the_documents() -> None:
     result = run("llm_fewshot", client=FakeClient(error=LlmCallFailed("x")), budget=FakeBudget())
     text = " ".join(result.warnings)
     assert "Asha" not in text and "Airflow" not in text
+
+
+def test_without_consent_no_llm_call_is_made() -> None:
+    client = FakeClient()
+    result = run("llm_fewshot", consent=False, client=client, budget=FakeBudget())
+    assert client.calls == 0
+    assert result.extractor_used == "rule" and result.fallback_used
+    assert any("no consent" in w for w in result.warnings)
+
+
+def test_names_as_written_with_canonical_label_for_the_tooltip() -> None:
+    result = run()
+    python = next(m for m in result.matched if m.name == "Python")
+    assert python.canonical_label and python.skill_id
+    assert all(m.canonical_label for m in [*result.matched, *result.missing, *result.extra])
+
+
+def test_input_limits() -> None:
+    from app.core.settings import AppSettings
+
+    small = AppSettings(max_upload_bytes=10, max_jd_chars=20, max_resume_chars=30)
+    with pytest.raises(DocumentError, match="larger than"):
+        analyze(ResumeFile(RESUME.encode(), "r.txt"), JD, "rule", extractors=backends(),
+                embedder=StubEmbedder(), settings=small)
+    with pytest.raises(DocumentError, match="job description is longer"):
+        analyze("Skills\nPython", JD, "rule", extractors=backends(),
+                embedder=StubEmbedder(), settings=small)
+    with pytest.raises(DocumentError, match="resume is longer"):
+        analyze(RESUME, "Python", "rule", extractors=backends(),
+                embedder=StubEmbedder(), settings=small)
+
+
+def test_pdf_page_cap(monkeypatch) -> None:
+    import app.service as service
+    from app.core.settings import AppSettings
+
+    monkeypatch.setattr(service, "_pdf_pages", lambda data: 40)
+    with pytest.raises(DocumentError, match="40 pages"):
+        analyze(ResumeFile(b"%PDF-1.4 ...", "r.pdf"), JD, "rule", extractors=backends(),
+                embedder=StubEmbedder(), settings=AppSettings(max_pages=10))
+
+
+def test_logs_carry_no_resume_or_jd_text(caplog) -> None:
+    import logging
+
+    secret_resume = RESUME + "Unique marker zebracorn-4471 lives in Pune.\n"
+    with caplog.at_level(logging.DEBUG):
+        result = analyze(secret_resume, JD, "llm_fewshot", consent_external=True,
+                         extractors=backends(client=FakeClient(), budget=FakeBudget()),
+                         embedder=StubEmbedder())
+    logged = " ".join(r.getMessage() for r in caplog.records)
+    assert result.request_id in logged
+    for fragment in ("zebracorn", "Pune", "Asha", "Verma", "Airflow", "ETL", "Kafka"):
+        assert fragment not in logged
