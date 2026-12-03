@@ -525,6 +525,30 @@ ESCO CSV is gitignored and pinned by its hash alone).
 | `training/train_bio.py` | `a24859355305175d` |
 | `training/bio_dataset.py` | `9080491b248a9753` |
 | `training/llm_baseline.py` | `6eae8c00477dc7c9` |
+
+**Verifiable from a clean clone.** The table above is raw bytes of the Windows
+working tree. The table below pins the same content with CRLF read as LF, so
+it is identical on any OS and on the committed blobs. Recompute it with
+`python scripts/verify_freeze.py`. It was produced by
+`scripts/verify_freeze.py --derive-lf`, which refuses unless every file's raw
+bytes still give the hash recorded above; all 14 did on 2026-12-03.
+
+| file | sha256 (16), CRLF normalised to LF |
+|---|---|
+| `app/skills/rule_baseline.py` | `9d461b54d5e72be5` |
+| `app/skills/surfaces.py` | `22a4831a87dd4d75` |
+| `app/skills/matcher.py` | `36631d6e62a6fadf` |
+| `app/skills/evidence.py` | `5f7b540242313702` |
+| `app/skills/normalizer.py` | `6ea1e52067b07918` |
+| `app/skills/taxonomy.py` | `319b501d92c11302` |
+| `data/taxonomy/aliases.yaml` | `dde4bc77b07101e8` |
+| `data/taxonomy/dev_seed_skills.csv` | `2a2eb76129846e39` |
+| `data/taxonomy/esco/skills_en.csv` | `2270e4ac5deedf1a` |
+| `data/instruct/splits/train.jsonl` | `d40510d03a1a8ea4` |
+| `data/instruct/splits/val.jsonl` | `d3680adc4c56f6cc` |
+| `training/train_bio.py` | `cfc10e4d6deed481` |
+| `training/bio_dataset.py` | `9080491b248a9753` |
+| `training/llm_baseline.py` | `6eae8c00477dc7c9` |
 **Rule baseline.** Union taxonomy (14,086 concepts), `matching_surfaces()`
 with every alias, `min_length=1`, longest match wins, canonical locator rule.
 The oracle-vocabulary variant is a diagnostic only and is never a comparator.
