@@ -9,9 +9,27 @@
   ],
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "history",
+      "where": "body",
+      "quote": " Serverless computing, Adobe XD /  / Career History / Applied NLP Engineer, Tandem Ironworks ",
+      "add_to_gold": false
+    },
+    {
+      "skill": "report",
+      "where": "body",
+      "quote": "rojects / Harbour Watch (pytest) - it cut report preparation from a day to an hour. /  / Aca",
+      "add_to_gold": false
+    },
+    {
       "skill": "NLP",
       "where": "header",
       "quote": "ple.com | +91 08710 95817 / Staff Applied NLP Engineer /  / Areas of Expertise / Languages:",
+      "add_to_gold": false
+    },
+    {
+      "skill": "logistics",
+      "where": "title",
+      "quote": "release. / Applied NLP Engineer, Mirepoix Logistics (2019 - 2022) / Brought Serverless comput",
       "add_to_gold": false
     },
     {

@@ -9,6 +9,24 @@
   ],
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "history",
+      "where": "body",
+      "quote": "s, Algorithms, Power BI, TS /  / Employment History / Platform Reliability Engineer, Quillon ",
+      "add_to_gold": false
+    },
+    {
+      "skill": "report",
+      "where": "body",
+      "quote": " Notes (Large language models) - it cut report preparation from a day to an hour. /  / Aca",
+      "add_to_gold": false
+    },
+    {
+      "skill": "logistics",
+      "where": "title",
+      "quote": "Platform Reliability Engineer, Mirepoix Logistics (2021 - 2022) / Brought TS into the relea",
+      "add_to_gold": false
+    },
+    {
       "skill": "Artificial intelligence",
       "where": "education",
       "quote": " hour. /  / Academic Qualifications / M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, ",

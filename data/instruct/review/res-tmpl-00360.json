@@ -6,6 +6,18 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "history",
+      "where": "body",
+      "quote": "latform, Agile, C++, Blockchain /  / Career History / Applied NLP Engineer, Quillon Research ",
+      "add_to_gold": false
+    },
+    {
+      "skill": "lead",
+      "where": "header",
+      "quote": "sana.iyer@example.com | +91 02293 52014 / Lead Applied NLP Engineer /  / Tech Stack / Debugg",
+      "add_to_gold": false
+    },
+    {
       "skill": "NLP",
       "where": "header",
       "quote": "mple.com | +91 02293 52014 / Lead Applied NLP Engineer /  / Tech Stack / Debugging, Google ",

@@ -6,6 +6,18 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "history",
+      "where": "body",
+      "quote": "osoft SQL Server, Selenium, CSS /  / Career History / Platform Reliability Engineer, Mirepoix",
+      "add_to_gold": false
+    },
+    {
+      "skill": "logistics",
+      "where": "title",
+      "quote": "Platform Reliability Engineer, Mirepoix Logistics (2021 - 2024) / Standardised on Core Java",
+      "add_to_gold": false
+    },
+    {
       "skill": "Artificial intelligence",
       "where": "education",
       "quote": "eties. /  / Academic Qualifications / M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, ",

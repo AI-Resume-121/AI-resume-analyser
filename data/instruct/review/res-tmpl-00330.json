@@ -6,9 +6,21 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "history",
+      "where": "body",
+      "quote": "it, Laravel, Bash scripting /  / Employment History / Applied NLP Engineer, Mirepoix Logistic",
+      "add_to_gold": false
+    },
+    {
       "skill": "NLP",
       "where": "header",
       "quote": "ple.com | +91 03929 54524 / Staff Applied NLP Engineer /  / Areas of Expertise / Languages:",
+      "add_to_gold": false
+    },
+    {
+      "skill": "logistics",
+      "where": "title",
+      "quote": " History / Applied NLP Engineer, Mirepoix Logistics (2022 - 2025) / Standardised on Bash scri",
       "add_to_gold": false
     }
   ],

@@ -9,9 +9,21 @@
   ],
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "history",
+      "where": "body",
+      "quote": " Data analysis, Ansible, JS /  / Employment History / Applied NLP Engineer, Tandem Ironworks ",
+      "add_to_gold": false
+    },
+    {
       "skill": "NLP",
       "where": "header",
       "quote": "ple.com | +91 05571 53669 / Staff Applied NLP Engineer /  / Tech Stack / Languages: Unit te",
+      "add_to_gold": false
+    },
+    {
+      "skill": "logistics",
+      "where": "title",
+      "quote": "compute. / Applied NLP Engineer, Mirepoix Logistics (2019 - 2021) / Standardised on Ansible a",
       "add_to_gold": false
     },
     {

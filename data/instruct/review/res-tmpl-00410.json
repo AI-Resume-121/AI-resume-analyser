@@ -6,6 +6,24 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "history",
+      "where": "body",
+      "quote": "o4j, Data analytics, API design /  / Career History / Applied NLP Engineer, Tandem Ironworks ",
+      "add_to_gold": false
+    },
+    {
+      "skill": "report",
+      "where": "body",
+      "quote": "arbour Watch (Compiler design) - it cut report preparation from a day to an hour. /  / Aca",
+      "add_to_gold": false
+    },
+    {
+      "skill": "lead",
+      "where": "header",
+      "quote": "eera.iyer@example.com | +91 04301 29842 / Lead Applied NLP Engineer /  / Areas of Expertis",
+      "add_to_gold": false
+    },
+    {
       "skill": "NLP",
       "where": "header",
       "quote": "mple.com | +91 04301 29842 / Lead Applied NLP Engineer /  / Areas of Expertise / Languages:",
