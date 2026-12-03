@@ -4,6 +4,14 @@
   "reviewed": false,
   "drop": false,
   "notes": "",
+  "MAYBE_MISSING_FROM_GOLD": [
+    {
+      "skill": "design",
+      "where": "body",
+      "quote": "Reliability Engineer. /  / What you will do / Design, build and maintain production systems ",
+      "add_to_gold": false
+    }
+  ],
   "label": {
     "skills": [
       {

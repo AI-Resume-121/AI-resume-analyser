@@ -6,6 +6,12 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "design",
+      "where": "body",
+      "quote": "Applied NLP Engineer. /  / Responsibilities / Design, build and maintain production systems ",
+      "add_to_gold": false
+    },
+    {
       "skill": "NLP",
       "where": "header",
       "quote": "oin Tandem Ironworks as a Staff Applied NLP Engineer. /  / Responsibilities / Design, bui",

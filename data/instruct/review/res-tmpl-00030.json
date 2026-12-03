@@ -6,6 +6,24 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "history",
+      "where": "body",
+      "quote": "oid development, Leadership /  / Employment History / Platform Reliability Engineer, Mirepoix",
+      "add_to_gold": false
+    },
+    {
+      "skill": "report",
+      "where": "body",
+      "quote": "Projects / Harbour Watch (Keras) - it cut report preparation from a day to an hour. /  / Aca",
+      "add_to_gold": false
+    },
+    {
+      "skill": "logistics",
+      "where": "title",
+      "quote": "Platform Reliability Engineer, Mirepoix Logistics (2023 - 2026) / Standardised on TDD acros",
+      "add_to_gold": false
+    },
+    {
       "skill": "Artificial intelligence",
       "where": "education",
       "quote": " hour. /  / Academic Qualifications / M.Sc in Artificial Intelligence, Bhadrachalam University of Technology,",

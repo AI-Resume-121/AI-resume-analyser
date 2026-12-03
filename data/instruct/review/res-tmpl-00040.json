@@ -9,6 +9,18 @@
   ],
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "history",
+      "where": "body",
+      "quote": "ervices, Stakeholder management /  / Career History / Platform Reliability Engineer, Sablefis",
+      "add_to_gold": false
+    },
+    {
+      "skill": "logistics",
+      "where": "title",
+      "quote": "Platform Reliability Engineer, Mirepoix Logistics (2022 - 2024) / Standardised on MongoDB a",
+      "add_to_gold": false
+    },
+    {
       "skill": "Artificial intelligence",
       "where": "education",
       "quote": "eties. /  / Academic Qualifications / M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, ",

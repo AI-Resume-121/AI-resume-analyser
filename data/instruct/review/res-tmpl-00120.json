@@ -6,9 +6,33 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "history",
+      "where": "body",
+      "quote": " networks, Time series analysis /  / Career History / Applied NLP Engineer, Mirepoix Logistic",
+      "add_to_gold": false
+    },
+    {
+      "skill": "report",
+      "where": "body",
+      "quote": "arbour Watch (Problem solving) - it cut report preparation from a day to an hour. /  / Aca",
+      "add_to_gold": false
+    },
+    {
+      "skill": "lead",
+      "where": "header",
+      "quote": "an.chawla@example.com | +91 08087 44250 / Lead Applied NLP Engineer /  / Areas of Expertis",
+      "add_to_gold": false
+    },
+    {
       "skill": "NLP",
       "where": "header",
       "quote": "mple.com | +91 08087 44250 / Lead Applied NLP Engineer /  / Areas of Expertise / Languages:",
+      "add_to_gold": false
+    },
+    {
+      "skill": "logistics",
+      "where": "title",
+      "quote": " History / Applied NLP Engineer, Mirepoix Logistics (2025 - 2026) / Brought SciPy into the re",
       "add_to_gold": false
     },
     {

@@ -6,6 +6,24 @@
   "notes": "",
   "MAYBE_MISSING_FROM_GOLD": [
     {
+      "skill": "history",
+      "where": "body",
+      "quote": "etheus, Scala, Unit testing /  / Employment History / Platform Reliability Engineer, Mirepoix",
+      "add_to_gold": false
+    },
+    {
+      "skill": "report",
+      "where": "body",
+      "quote": "atch (Technical documentation) - it cut report preparation from a day to an hour. /  / Aca",
+      "add_to_gold": false
+    },
+    {
+      "skill": "logistics",
+      "where": "title",
+      "quote": "Platform Reliability Engineer, Mirepoix Logistics (2023 - 2025) / Standardised on Technical",
+      "add_to_gold": false
+    },
+    {
       "skill": "Artificial intelligence",
       "where": "education",
       "quote": " hour. /  / Academic Qualifications / M.Sc in Artificial Intelligence, Konark Institute of Applied Sciences, ",
