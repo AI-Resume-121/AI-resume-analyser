@@ -697,6 +697,39 @@ are design choices, stated as such, overridable through `APP_*` environment
 variables (`app/core/settings.py`). No figure in this project reports S as
 validated: the measured component is skill extraction (D26).
 
+**Limitations, stated with the defaults.**
+
+1. **The semantic component has not been validated.** It is MiniLM
+   (`all-MiniLM-L6-v2`), a general-purpose sentence model, used as is with no
+   tuning on resumes or job descriptions. Its similarity has not been checked
+   against any judgement of fit, so S as a whole is not a validated measure of
+   fit. It is a guide whose two parts can each be inspected. The page says so
+   next to the score.
+2. **Requirement levels come from cue phrases and headings, not from
+   understanding.** The normaliser strips bullet markers, so a JD's list
+   items reach the parser as short lines indistinguishable from headings. The
+   parser therefore skips such lines while looking for a cue-bearing heading.
+   A skill with no cue in its clause, its line or a heading above it is
+   treated as required, which overstates requirements in JDs that do not
+   signal them. `scripts/jd_requirements_sanity.py` counts how often each
+   rule decides on real Djinni JDs.
+
+**Suggestions (Stage 2).** The suggestion prompt is `suggest-v1`
+(`app/suggest.py`, fingerprint `bfe555202297e5a9`). It is a new prompt, not
+part of D26, and was not evaluated.
+
+- **Input.** The LLM receives only the gap skills, each with the scrubbed JD
+  line asking for it, plus the matched skills with their scrubbed resume
+  quotes.
+- **Output.** One item per gap: `skill_id`, `action` (`add_if_true` or
+  `learn`) and `text`.
+- **Validation.** The id must be a known gap, used once, and the action must
+  be known. The text must be 20 to 280 characters, begin with a condition
+  ("If you have..."), and contain no figures or percentages.
+- **Retries.** A reply with any invalid item is regenerated once, with the
+  problems listed. Items still invalid are then dropped and counted. If the
+  LLM cannot be used, every gap gets a conditional template instead.
+
 Degradation is explicit. With no semantic model, S is the coverage alone;
 with no JD skills, S is the semantic part alone; each case adds a warning to
 the result. The extractor chain is llm_fewshot, then tagger, then rule. A
@@ -710,3 +743,38 @@ fingerprints, and tests pin both those fingerprints and the equality with the
 training builder. The served tagger reproduces the evaluated inference path
 (windows of 200 with overlap 40, the same span decoding and merging); a test
 compares its spans with the training code on a validation document.
+
+## D28. Tagger-v2 with masked unlabelled lexicon mentions (descriptive, pre-registered)
+
+Registered on 2026-12-03, before tagger-v2 was trained and before any test
+run. **Tagger-v2 is descriptive only. It is not part of the D26 rule**, which
+keeps the frozen v1 tagger (`training/train_bio.py`, seeds 11/22/33) as its
+system. v1's code, checkpoints and results are not changed.
+
+Motivation: the v1 conversion labels every token outside a gold evidence span
+`O`, including lexicon mentions the gold does not list (train: 846 templated
+and 986 freeform mentions of concepts absent from gold) and repeat mentions
+of gold concepts (18 templated, 443 freeform). Those tokens teach "this skill
+string is not a skill", which the labels do not actually say.
+
+Training labels (train split only; `training/train_bio_v2.py`). Lexicon
+mentions are found by the union rule matcher (every label and alias), and a
+mention's concept is its canonical key:
+
+1. a mention overlapping a gold span: unchanged from v1;
+2. a mention of a gold concept of the same document whose normalised surface
+   (`canonical_form`) equals the normalised surface of a gold span of that
+   concept in the same document: labelled positive (B-/I-), as a repeat;
+3. every other lexicon mention overlapping no gold span: `-100` (no loss).
+
+Positive labels are applied before masks, and a mask touches only tokens that
+are still `O`. Everything else is identical to D26: distilbert-base-uncased,
+seeds 11/22/33, 5 epochs, batch 16, learning rate 5e-5, weight decay 0.01,
+warm-up 0.1, chunks of 200 overlapping by 40, fp16, the validation split
+unchanged.
+
+Report: validation only, macro skill-set P/R/F1 over all keys, for all
+documents and the freeform slice, 3-seed mean, next to v1 recomputed by the
+same code, plus the number of training tokens whose label changed (O to -100,
+O to B/I). On test, if ever run, tagger-v2 is a descriptive row outside the
+rule, and no statement of the form "v2 is better" is drawn from validation.

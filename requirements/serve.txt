@@ -1,16 +1,21 @@
-# Production serving environment. LINUX / DOCKER ONLY.
+# Production serving environment (the Docker image / HF Space). CPU only.
 #
-# Do NOT install this in the Windows development venv: llama-cpp-python builds
-# native code and is only exercised inside the container image.
+# Install with the CPU wheel index, so pip takes the 196 MB CPU torch wheel and
+# not the multi-GB CUDA build:
 #
-# Production runs llama-cpp against a quantised GGUF adapter-merged model and
-# carries NO torch/transformers/peft - that is the whole point of the split.
+#   python -m pip install -r requirements/serve.txt \
+#       --extra-index-url https://download.pytorch.org/whl/cpu
+#
+# The served tagger is the fine-tuned distilbert token classifier (D26), so
+# serving needs torch + transformers; MiniLM (D27) needs sentence-transformers.
+# Versions are those the tagger checkpoint was trained with: its config.json
+# records transformers 5.23.0, and it was trained under torch 2.14.1. (The
+# earlier llama-cpp-python plan, a quantised GGUF model, was dropped: the
+# served models are the tagger and an API LLM, not a local generative model.)
 
 -r base.txt
 
-# Pin verified against PyPI (latest release at time of writing: 0.3.37).
-# Unlike every other pin in this project, this one has NOT been exercised in a
-# real install yet - it is first built in the Phase 9 Docker image. If the build
-# fails there, this pin is the thing to adjust.
-llama-cpp-python==0.3.37
+torch==2.14.1+cpu
+transformers==5.23.0
+sentence-transformers==6.3.0
 streamlit==1.67.0
