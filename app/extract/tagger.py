@@ -115,9 +115,11 @@ class TaggerExtractor:
 
     def spans(self, text: str) -> set[tuple[int, int]]:
         """Predicted character spans, merged across windows."""
-        import torch
-
         model, tokenizer = self._load()
+        try:
+            import torch
+        except ImportError as exc:
+            raise ExtractorUnavailable("tagger requires PyTorch") from exc
         encoding = tokenizer(text, add_special_tokens=False, return_offsets_mapping=True,
                              truncation=False)
         ids = encoding["input_ids"]

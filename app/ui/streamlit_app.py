@@ -65,9 +65,16 @@ def render(result: AnalysisResult) -> None:
     cols[0].metric("Match score", "n/a" if result.score is None else f"{result.score:.0%}")
     cols[1].metric("Skill coverage", "n/a" if c.coverage is None else f"{c.coverage:.0%}")
     cols[2].metric("Semantic similarity", "n/a" if c.semantic is None else f"{c.semantic:.0%}")
-    st.caption(f"Score = {c.alpha} x coverage + {c.beta} x semantic similarity. The weights are "
-               "untuned design choices (D27); the score is a guide, not a validated measure "
-               "of fit. Hover a skill to see its taxonomy label.")
+    if c.coverage is not None and c.semantic is not None:
+        formula = f"Score = {c.alpha} x coverage + {c.beta} x semantic similarity."
+    elif c.coverage is not None:
+        formula = "Score = weighted skill coverage only."
+    elif c.semantic is not None:
+        formula = "Score = semantic similarity only."
+    else:
+        formula = "No score is available for these inputs."
+    st.caption(f"{formula} A guide, not a validated measure of fit. "
+               "Hover a skill to see its taxonomy label.")
     used = EXTRACTORS[result.extractor_used].split(" (")[0]
     if result.fallback_used:
         st.warning(f"Skills were extracted with the {used} (fallback).")
@@ -125,6 +132,10 @@ def main() -> None:
     st.write("Every matched and missing skill is shown with the line it was found in, "
              "so you can check each one.")
 
+    if settings.offline_demo:
+        st.info("Offline demo: rule-based skills and template suggestions only. "
+                "No model downloads or external analysis calls.")
+
     with st.form("analyze"):
         source = st.radio("Resume", ["Upload a file", "Paste text"], horizontal=True)
         upload = st.file_uploader(
@@ -132,11 +143,14 @@ def main() -> None:
             f"and {settings.max_pages} pages", type=["pdf", "docx", "txt"])
         pasted = st.text_area("Resume text", height=150, max_chars=settings.max_resume_chars)
         jd = st.text_area("Job description", height=220, max_chars=settings.max_jd_chars)
-        extractor = st.radio("Skill extractor", list(EXTRACTORS), format_func=EXTRACTORS.get)
+        extractor = ("rule" if settings.offline_demo else
+                     st.radio("Skill extractor", list(EXTRACTORS), format_func=EXTRACTORS.get))
         consent = st.checkbox("I agree to my resume being processed for this analysis. "
                               "Nothing is stored: the file is held in memory and discarded.")
-        consent_llm = st.checkbox("Also allow a copy with contact details removed to be sent to "
-                                  "the LLM API for skill extraction and suggestions.")
+        consent_llm = False
+        if not settings.offline_demo:
+            consent_llm = st.checkbox("Also allow a copy with contact details removed to be sent to "
+                                      "the LLM API for skill extraction and suggestions.")
         submitted = st.form_submit_button("Analyse")
 
     if not submitted:
