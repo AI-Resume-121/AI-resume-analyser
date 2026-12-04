@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from codecs import BOM_UTF16_BE, BOM_UTF16_LE, BOM_UTF32_BE, BOM_UTF32_LE
 from pathlib import Path
 
 from app.parsing.base import ExtractionError, RawDocument, SourceFormat
@@ -31,11 +32,21 @@ class TxtExtractor:
     def extract_bytes(self, data: bytes, name: str = "upload") -> RawDocument:
         """Decode text bytes held in memory."""
 
-        for encoding in ENCODINGS:
+        # UTF-32 LE shares its leading two bytes with UTF-16 LE.
+        if data.startswith((BOM_UTF32_LE, BOM_UTF32_BE)):
+            encodings = ("utf-32",)
+        elif data.startswith((BOM_UTF16_LE, BOM_UTF16_BE)):
+            encodings = ("utf-16",)
+        else:
+            encodings = ENCODINGS
+
+        for encoding in encodings:
             try:
                 text = data.decode(encoding)
             except UnicodeDecodeError:
                 continue
+            if "\x00" in text:
+                raise ExtractionError("the TXT file contains binary data")
             return RawDocument(
                 text=text,
                 source_format=self.source_format,

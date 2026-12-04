@@ -8,6 +8,7 @@ from pathlib import Path
 import docx
 from docx.document import Document
 from docx.table import Table
+from docx.text.paragraph import Paragraph
 
 from app.parsing.base import ExtractionError, RawDocument, SourceFormat
 
@@ -43,8 +44,8 @@ def _iter_block_text(document: Document) -> list[str]:
     for child in document.element.body.iterchildren():
         tag = child.tag.rsplit("}", 1)[-1]
         if tag == "p":
-            # Rebuild the paragraph from its runs via the public API.
-            text = "".join(node.text or "" for node in child.iter() if node.tag.endswith("}t"))
+            # The public API preserves inline breaks and tabs as separators.
+            text = Paragraph(child, document).text
             if text.strip():
                 lines.append(text)
         elif tag == "tbl":
