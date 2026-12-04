@@ -11,62 +11,45 @@ did not write?**
 
 ---
 
-## Status
+## What works now
 
-**Phase 1 of 10 — data foundation.** Work happens on `phase-1-data`; `main`
-holds merged phases.
+The Streamlit app accepts pasted text or PDF/DOCX/TXT, extracts skills, shows
+matched and missing evidence, and offers suggestions. The full app combines
+weighted skill coverage and optional MiniLM similarity (0.7 / 0.3 by default);
+required and preferred skills weigh 1.0 and 0.5. These weights are design
+choices, not a validated hiring score. See [D27](docs/decisions.md#d27-app-scoring-and-weighting-defaults-are-untuned-design-choices).
 
-| Phase | Scope | State |
-|---|---|---|
-| 0 | Environment, model/dataset licence recon | ✅ merged |
-| 1 | Parsing, taxonomy, schema, dataset generation | 🔄 in progress |
-| 2 | Evaluation harness | ⬜ |
-| 3 | Rule and prompting baselines | ⬜ |
-| 4 | QLoRA fine-tuning, size ablation | ⬜ |
-| 5–6 | Matching, gap analysis, suggestions | ⬜ |
-| 7–9 | API, frontend, deployment | ⬜ |
-| 10 | Write-up and final AI disclosure | ⬜ |
+The extractor comparison and tagger-v2 validation are recorded separately
+from serving. D26 is the frozen test protocol; D28 is a validation-only
+tagger variant, outside that rule. This README does not claim a held-out
+test result or a public deployment.
 
-**Implemented today:** document parsing with PII scrubbing, the skill taxonomy
-and alias resolver, the extraction schema, and the dataset generators.
-349 tests pass.
+### Run the local demo (PowerShell)
 
-**Not built yet:** the model itself, the evaluation harness, matching, the API
-and the frontend. `app/api/`, `app/db/`, `app/matching/`, `app/gap/`,
-`app/suggestions/` and `eval/` are empty placeholders. No scores are reported
-anywhere in this repository yet, by design — the splits are not frozen.
+From a full checkout, with Python 3.11 installed:
 
----
-
-## How it is meant to work
-
-```
-resume / JD  →  parse + scrub PII  →  segment sections
-                                            ↓
-                              fine-tuned LLM → strict JSON
-                                            ↓
-                      skills resolved against the taxonomy
-                                            ↓
-              match score = 0.6 · weighted skill overlap
-                          + 0.4 · section-embedding cosine
-                                            ↓
-                              gap analysis + suggestions
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements/demo.txt
+$env:APP_OFFLINE_DEMO = "true"
+.venv\Scripts\python.exe -m streamlit run app/ui/streamlit_app.py --server.address 127.0.0.1
 ```
 
-Two properties are deliberate:
+The initial package install needs internet access. After that, the demo uses
+the checked-in rule taxonomy and conditional suggestion templates. It does
+not need a gateway key, checkpoint, training corpus, or MiniLM download.
+Keep `data/taxonomy/dev_seed_skills.csv` and `data/taxonomy/aliases.yaml` in
+the checkout. The rule vocabulary is limited; this is not an evaluation run.
 
-- **The score never depends on an LLM.** Extraction is learned; scoring is
-  arithmetic over resolved skill IDs and embeddings. A model outage degrades
-  extraction quality, not the score's existence. LLM extraction is opt-in and
-  off by default (`APP_LLM_ENABLED=false`).
-- **Must-have and nice-to-have skills are weighted differently** (1.0 vs 0.4),
-  because missing a required skill is not the same as missing a bonus one.
+Select **Paste text**. Try a résumé containing `Skills: Python, SQL, Docker`
+and a job description with separate lines for `Required: Python, SQL, Kafka`
+and `Nice to have: Docker`. Tick local processing consent and choose
+**Analyse**. On the checked-in seed vocabulary, Kafka is missing and the
+weighted coverage is 2.5 / 3.5 (about 71%). The score is explicitly labelled
+as skill coverage only; semantic similarity displays “n/a”.
 
-Target models are Qwen2.5-0.5B and 1.5B — Apache-2.0, unlike the 3B in the same
-family — trained with 4-bit QLoRA on a free Colab/Kaggle GPU and quantised to
-GGUF so they can be served on a free CPU host. Embeddings use
-`all-MiniLM-L6-v2`, chunked by section because its 256-token limit silently
-truncates a whole resume.
+To return to the full app, stop Streamlit, remove the flag with
+`Remove-Item Env:APP_OFFLINE_DEMO`, and restart from the full serving setup.
 
 ---
 
@@ -112,7 +95,7 @@ of them with the alternative that was rejected and why.
 | Djinni real — job descriptions | 141,897 rows | not needed yet |
 | Djinni real — CVs | 25 sampled | awaiting hand labels |
 
-Splits are **not yet frozen**; hand verification of the test half comes first.
+This table describes the early dataset plan. See D26 in [decisions](docs/decisions.md) for the frozen evaluation protocol and pinned artifacts.
 Every record carries a `provenance` block naming its generation method, its
 label source, and whether a human has verified it. Nothing is implicitly
 trusted. Full detail in [`data/DATASET.md`](data/DATASET.md).
@@ -147,8 +130,8 @@ inert until you enable it per clone.
 
 Dependencies are split by environment because the needs are incompatible:
 `requirements/base.txt` (shared, no torch), `dev.txt`, `eval.txt`, and
-`serve.txt` (Linux/Docker, `llama-cpp-python`). GPU training dependencies live
-in `training/requirements.txt` and are never installed locally.
+`serve.txt` (CPU tagger and MiniLM), and `demo.txt` (rule-only Streamlit).
+GPU training dependencies live in `training/requirements.txt`.
 
 ### Tests
 
@@ -168,16 +151,19 @@ app/
   core/        settings (validated: alpha + beta must equal 1.0), logging
   parsing/     PDF/DOCX/TXT extraction, normalisation, PII scrubbing, segmentation
   skills/      taxonomy, alias map, concept resolver, evidence matching
+  ui/          Streamlit interface
+  service.py  extraction orchestration, scoring and suggestions
   llm/         extraction schema - the contract between both students' tracks
 data/
   gen/         generators (templated, free-form, paired), splits, spend ledger
   instruct/    generated examples and review checklist
   taxonomy/    curated IT seed list and aliases
 docs/
-  decisions.md       18 design decisions, each with the rejected alternative
+  decisions.md       design decisions and experiment protocols
   viva/              examiner Q&A per phase
+training/            tagger training and evaluation code
 scripts/             repo audit, PII scan, label review tool, spend planning
-tests/               349 tests
+tests/               unit and integration tests
 ```
 
 ---
@@ -203,8 +189,8 @@ in code rather than by convention:
   pessimistically and rounded up, so re-running a script after a crash cannot
   restart the count from zero. Ceiling: INR 50 for the whole project.
 
-In development, only synthetic text is ever sent to an API, and no real
-resume leaves the machine.
+During this demo nothing is sent to a model API. In full-app mode a separate
+consent control governs sending scrubbed inputs to the API.
 
 ### In the running app
 
