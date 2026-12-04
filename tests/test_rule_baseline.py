@@ -11,6 +11,7 @@ from __future__ import annotations
 import pytest
 
 from app.skills.rule_baseline import MIN_SURFACE_LENGTH, RuleBaseline
+from app.skills.taxonomy import ESCO_CSV_PATH
 
 RESUME = (
     "Backend Developer with six years of experience.\n"
@@ -161,6 +162,8 @@ def test_baseline_is_deterministic(baseline) -> None:
     assert baseline.predict_ids(RESUME) == baseline.predict_ids(RESUME)
 
 
+@pytest.mark.needs_esco
+@pytest.mark.skipif(not ESCO_CSV_PATH.is_file(), reason="full ESCO vocabulary not installed")
 def test_baseline_sees_a_large_surface_vocabulary(baseline) -> None:
     """A comparison against a crippled baseline would prove nothing."""
     assert baseline.surfaces > 50_000

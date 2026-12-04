@@ -46,7 +46,8 @@ def test_index_agrees_with_the_slow_canonical_scan(taxonomy, alias_map) -> None:
 
     full = build_skill_guard(taxonomy, alias_map)
     present = [s for s in full if s.lower() in PARAGRAPH.lower()]
-    guard = sorted(set(present + random.Random(11).sample(full, 2000)))
+    # A seed-only checkout has fewer than 2,000 surfaces. Test all of them.
+    guard = sorted(set(present + random.Random(11).sample(full, min(2000, len(full)))))
     index = SurfaceIndex.build(guard)
     fast = {(m.start, m.end) for m in index.find_all(PARAGRAPH, longest_only=False)}
     slow = slow_spans(PARAGRAPH, guard)
