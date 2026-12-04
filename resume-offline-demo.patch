@@ -1,0 +1,381 @@
+diff --git a/README.md b/README.md
+index dc05490..b8a791c 100644
+--- a/README.md
++++ b/README.md
+@@ -11,62 +11,45 @@ did not write?**
+ 
+ ---
+ 
+-## Status
++## What works now
+ 
+-**Phase 1 of 10 — data foundation.** Work happens on `phase-1-data`; `main`
+-holds merged phases.
++The Streamlit app accepts pasted text or PDF/DOCX/TXT, extracts skills, shows
++matched and missing evidence, and offers suggestions. The full app combines
++weighted skill coverage and optional MiniLM similarity (0.7 / 0.3 by default);
++required and preferred skills weigh 1.0 and 0.5. These weights are design
++choices, not a validated hiring score. See [D27](docs/decisions.md#d27-app-scoring-and-weighting-defaults-are-untuned-design-choices).
+ 
+-| Phase | Scope | State |
+-|---|---|---|
+-| 0 | Environment, model/dataset licence recon | ✅ merged |
+-| 1 | Parsing, taxonomy, schema, dataset generation | 🔄 in progress |
+-| 2 | Evaluation harness | ⬜ |
+-| 3 | Rule and prompting baselines | ⬜ |
+-| 4 | QLoRA fine-tuning, size ablation | ⬜ |
+-| 5–6 | Matching, gap analysis, suggestions | ⬜ |
+-| 7–9 | API, frontend, deployment | ⬜ |
+-| 10 | Write-up and final AI disclosure | ⬜ |
+-
+-**Implemented today:** document parsing with PII scrubbing, the skill taxonomy
+-and alias resolver, the extraction schema, and the dataset generators.
+-349 tests pass.
+-
+-**Not built yet:** the model itself, the evaluation harness, matching, the API
+-and the frontend. `app/api/`, `app/db/`, `app/matching/`, `app/gap/`,
+-`app/suggestions/` and `eval/` are empty placeholders. No scores are reported
+-anywhere in this repository yet, by design — the splits are not frozen.
++The extractor comparison and tagger-v2 validation are recorded separately
++from serving. D26 is the frozen test protocol; D28 is a validation-only
++tagger variant, outside that rule. This README does not claim a held-out
++test result or a public deployment.
+ 
+----
++### Run the local demo (PowerShell)
+ 
+-## How it is meant to work
++From a full checkout, with Python 3.11 installed:
+ 
+-```
+-resume / JD  →  parse + scrub PII  →  segment sections
+-                                            ↓
+-                              fine-tuned LLM → strict JSON
+-                                            ↓
+-                      skills resolved against the taxonomy
+-                                            ↓
+-              match score = 0.6 · weighted skill overlap
+-                          + 0.4 · section-embedding cosine
+-                                            ↓
+-                              gap analysis + suggestions
++```powershell
++py -3.11 -m venv .venv
++.venv\Scripts\python.exe -m pip install -r requirements/demo.txt
++$env:APP_OFFLINE_DEMO = "true"
++.venv\Scripts\python.exe -m streamlit run app/ui/streamlit_app.py --server.address 127.0.0.1
+ ```
+ 
+-Two properties are deliberate:
++The initial package install needs internet access. After that, the demo uses
++the checked-in rule taxonomy and conditional suggestion templates. It does
++not need a gateway key, checkpoint, training corpus, or MiniLM download.
++Keep `data/taxonomy/dev_seed_skills.csv` and `data/taxonomy/aliases.yaml` in
++the checkout. The rule vocabulary is limited; this is not an evaluation run.
+ 
+-- **The score never depends on an LLM.** Extraction is learned; scoring is
+-  arithmetic over resolved skill IDs and embeddings. A model outage degrades
+-  extraction quality, not the score's existence. LLM extraction is opt-in and
+-  off by default (`APP_LLM_ENABLED=false`).
+-- **Must-have and nice-to-have skills are weighted differently** (1.0 vs 0.4),
+-  because missing a required skill is not the same as missing a bonus one.
++Select **Paste text**. Try a résumé containing `Skills: Python, SQL, Docker`
++and a job description with separate lines for `Required: Python, SQL, Kafka`
++and `Nice to have: Docker`. Tick local processing consent and choose
++**Analyse**. On the checked-in seed vocabulary, Kafka is missing and the
++weighted coverage is 2.5 / 3.5 (about 71%). The score is explicitly labelled
++as skill coverage only; semantic similarity displays “n/a”.
+ 
+-Target models are Qwen2.5-0.5B and 1.5B — Apache-2.0, unlike the 3B in the same
+-family — trained with 4-bit QLoRA on a free Colab/Kaggle GPU and quantised to
+-GGUF so they can be served on a free CPU host. Embeddings use
+-`all-MiniLM-L6-v2`, chunked by section because its 256-token limit silently
+-truncates a whole resume.
++To return to the full app, stop Streamlit, remove the flag with
++`Remove-Item Env:APP_OFFLINE_DEMO`, and restart from the full serving setup.
+ 
+ ---
+ 
+@@ -112,7 +95,7 @@ of them with the alternative that was rejected and why.
+ | Djinni real — job descriptions | 141,897 rows | not needed yet |
+ | Djinni real — CVs | 25 sampled | awaiting hand labels |
+ 
+-Splits are **not yet frozen**; hand verification of the test half comes first.
++This table describes the early dataset plan. See D26 in [decisions](docs/decisions.md) for the frozen evaluation protocol and pinned artifacts.
+ Every record carries a `provenance` block naming its generation method, its
+ label source, and whether a human has verified it. Nothing is implicitly
+ trusted. Full detail in [`data/DATASET.md`](data/DATASET.md).
+@@ -147,8 +130,8 @@ inert until you enable it per clone.
+ 
+ Dependencies are split by environment because the needs are incompatible:
+ `requirements/base.txt` (shared, no torch), `dev.txt`, `eval.txt`, and
+-`serve.txt` (Linux/Docker, `llama-cpp-python`). GPU training dependencies live
+-in `training/requirements.txt` and are never installed locally.
++`serve.txt` (CPU tagger and MiniLM), and `demo.txt` (rule-only Streamlit).
++GPU training dependencies live in `training/requirements.txt`.
+ 
+ ### Tests
+ 
+@@ -168,16 +151,19 @@ app/
+   core/        settings (validated: alpha + beta must equal 1.0), logging
+   parsing/     PDF/DOCX/TXT extraction, normalisation, PII scrubbing, segmentation
+   skills/      taxonomy, alias map, concept resolver, evidence matching
++  ui/          Streamlit interface
++  service.py  extraction orchestration, scoring and suggestions
+   llm/         extraction schema - the contract between both students' tracks
+ data/
+   gen/         generators (templated, free-form, paired), splits, spend ledger
+   instruct/    generated examples and review checklist
+   taxonomy/    curated IT seed list and aliases
+ docs/
+-  decisions.md       18 design decisions, each with the rejected alternative
++  decisions.md       design decisions and experiment protocols
+   viva/              examiner Q&A per phase
++training/            tagger training and evaluation code
+ scripts/             repo audit, PII scan, label review tool, spend planning
+-tests/               349 tests
++tests/               unit and integration tests
+ ```
+ 
+ ---
+@@ -203,8 +189,8 @@ in code rather than by convention:
+   pessimistically and rounded up, so re-running a script after a crash cannot
+   restart the count from zero. Ceiling: INR 50 for the whole project.
+ 
+-In development, only synthetic text is ever sent to an API, and no real
+-resume leaves the machine.
++During this demo nothing is sent to a model API. In full-app mode a separate
++consent control governs sending scrubbed inputs to the API.
+ 
+ ### In the running app
+ 
+diff --git a/app/core/settings.py b/app/core/settings.py
+index eab1644..5dad4d1 100644
+--- a/app/core/settings.py
++++ b/app/core/settings.py
+@@ -30,6 +30,9 @@ class AppSettings(BaseSettings):
+     score_alpha: float = Field(default=0.7, ge=0)
+     score_beta: float = Field(default=0.3, ge=0)
+ 
++    #: Use only the rule matcher and template suggestions; never load model weights.
++    offline_demo: bool = False
++
+     #: Semantic similarity: MiniLM over section chunks of at most
+     #: ``chunk_tokens`` word-pieces, consecutive chunks sharing ``chunk_overlap``.
+     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+diff --git a/app/extract/tagger.py b/app/extract/tagger.py
+index a2ebb07..b2c8e7b 100644
+--- a/app/extract/tagger.py
++++ b/app/extract/tagger.py
+@@ -115,9 +115,11 @@ class TaggerExtractor:
+ 
+     def spans(self, text: str) -> set[tuple[int, int]]:
+         """Predicted character spans, merged across windows."""
+-        import torch
+-
+         model, tokenizer = self._load()
++        try:
++            import torch
++        except ImportError as exc:
++            raise ExtractorUnavailable("tagger requires PyTorch") from exc
+         encoding = tokenizer(text, add_special_tokens=False, return_offsets_mapping=True,
+                              truncation=False)
+         ids = encoding["input_ids"]
+diff --git a/app/service.py b/app/service.py
+index 3a44346..4f9a81d 100644
+--- a/app/service.py
++++ b/app/service.py
+@@ -162,6 +162,9 @@ def session_tools(settings: AppSettings | None = None) -> SessionTools:
+     from app.suggest import LlmSuggester
+ 
+     settings = settings or get_app_settings()
++    if settings.offline_demo:
++        return SessionTools(extractors={"rule": RuleExtractor()},
++                            suggester=TemplateSuggester())
+     try:
+         guard = spend_guard(settings)
+         client = GuardedClient(GatewayChatClient(timeout=settings.llm_timeout_seconds), guard)
+@@ -304,6 +307,10 @@ def analyze(
+     if extractor not in FALLBACK_CHAIN:
+         raise ValueError(f"unknown extractor {extractor!r}")
+     settings = settings or get_app_settings()
++    if settings.offline_demo:
++        extractor = "rule"
++        consent_external = False
++        suggester = TemplateSuggester()
+     if extractors is not None:
+         suggester = suggester or TemplateSuggester()
+     else:
+@@ -366,11 +373,12 @@ def analyze(
+     lap("coverage")
+ 
+     sem = None
+-    try:
+-        sem = semantic_similarity(resume_text, jd, embedder or default_embedder(settings),
+-                                  settings.chunk_tokens, settings.chunk_overlap)
+-    except EmbedderUnavailable as exc:
+-        warnings.append(str(exc))
++    if not settings.offline_demo:
++        try:
++            sem = semantic_similarity(resume_text, jd, embedder or default_embedder(settings),
++                                      settings.chunk_tokens, settings.chunk_overlap)
++        except EmbedderUnavailable as exc:
++            warnings.append(str(exc))
+     lap("semantic")
+ 
+     score = combine(cov, sem, settings.score_alpha, settings.score_beta)
+diff --git a/app/ui/streamlit_app.py b/app/ui/streamlit_app.py
+index ee0f9ac..3f520c7 100644
+--- a/app/ui/streamlit_app.py
++++ b/app/ui/streamlit_app.py
+@@ -65,9 +65,16 @@ def render(result: AnalysisResult) -> None:
+     cols[0].metric("Match score", "n/a" if result.score is None else f"{result.score:.0%}")
+     cols[1].metric("Skill coverage", "n/a" if c.coverage is None else f"{c.coverage:.0%}")
+     cols[2].metric("Semantic similarity", "n/a" if c.semantic is None else f"{c.semantic:.0%}")
+-    st.caption(f"Score = {c.alpha} x coverage + {c.beta} x semantic similarity. The weights are "
+-               "untuned design choices (D27); the score is a guide, not a validated measure "
+-               "of fit. Hover a skill to see its taxonomy label.")
++    if c.coverage is not None and c.semantic is not None:
++        formula = f"Score = {c.alpha} x coverage + {c.beta} x semantic similarity."
++    elif c.coverage is not None:
++        formula = "Score = weighted skill coverage only."
++    elif c.semantic is not None:
++        formula = "Score = semantic similarity only."
++    else:
++        formula = "No score is available for these inputs."
++    st.caption(f"{formula} A guide, not a validated measure of fit. "
++               "Hover a skill to see its taxonomy label.")
+     used = EXTRACTORS[result.extractor_used].split(" (")[0]
+     if result.fallback_used:
+         st.warning(f"Skills were extracted with the {used} (fallback).")
+@@ -125,6 +132,10 @@ def main() -> None:
+     st.write("Every matched and missing skill is shown with the line it was found in, "
+              "so you can check each one.")
+ 
++    if settings.offline_demo:
++        st.info("Offline demo: rule-based skills and template suggestions only. "
++                "No model downloads or external analysis calls.")
++
+     with st.form("analyze"):
+         source = st.radio("Resume", ["Upload a file", "Paste text"], horizontal=True)
+         upload = st.file_uploader(
+@@ -132,11 +143,14 @@ def main() -> None:
+             f"and {settings.max_pages} pages", type=["pdf", "docx", "txt"])
+         pasted = st.text_area("Resume text", height=150, max_chars=settings.max_resume_chars)
+         jd = st.text_area("Job description", height=220, max_chars=settings.max_jd_chars)
+-        extractor = st.radio("Skill extractor", list(EXTRACTORS), format_func=EXTRACTORS.get)
++        extractor = ("rule" if settings.offline_demo else
++                     st.radio("Skill extractor", list(EXTRACTORS), format_func=EXTRACTORS.get))
+         consent = st.checkbox("I agree to my resume being processed for this analysis. "
+                               "Nothing is stored: the file is held in memory and discarded.")
+-        consent_llm = st.checkbox("Also allow a copy with contact details removed to be sent to "
+-                                  "the LLM API for skill extraction and suggestions.")
++        consent_llm = False
++        if not settings.offline_demo:
++            consent_llm = st.checkbox("Also allow a copy with contact details removed to be sent to "
++                                      "the LLM API for skill extraction and suggestions.")
+         submitted = st.form_submit_button("Analyse")
+ 
+     if not submitted:
+diff --git a/requirements/demo.txt b/requirements/demo.txt
+new file mode 100644
+index 0000000..406568d
+--- /dev/null
++++ b/requirements/demo.txt
+@@ -0,0 +1,8 @@
++# Streamlit rule-only demo. No model runtime or model downloads.
++pydantic==2.14.3
++pydantic-settings==2.16.3
++pdfplumber==0.11.10
++python-docx==1.2.0
++PyYAML==6.0.3
++httpx==0.28.1
++streamlit==1.67.0
+diff --git a/tests/test_offline_demo.py b/tests/test_offline_demo.py
+new file mode 100644
+index 0000000..a8e39a4
+--- /dev/null
++++ b/tests/test_offline_demo.py
+@@ -0,0 +1,83 @@
++"""Exercise the actual rule-only path without weights or gateway access."""
++
++from pathlib import Path
++
++import pytest
++
++from app.core.settings import AppSettings, get_app_settings
++from app.extract.tagger import TaggerExtractor
++from app.extract.base import ExtractorUnavailable
++from app.llm.client import GatewayChatClient
++from app.skills import resources, taxonomy
++from app import service
++
++
++RESUME = "Skills: Python, SQL, Docker"
++JD = "Required: Python, SQL, Kafka\nNice to have: Docker"
++
++
++@pytest.fixture(autouse=True)
++def use_seed_taxonomy(monkeypatch, tmp_path):
++    monkeypatch.setattr(taxonomy, "ESCO_CSV_PATH", tmp_path / "unused-esco.csv")
++    resources.get_resources.cache_clear()
++    try:
++        yield
++    finally:
++        resources.get_resources.cache_clear()
++
++
++def forbidden(*args, **kwargs):
++    pytest.fail("A model or gateway was opened in the offline demo")
++
++
++def test_offline_service_ignores_external_extractor_and_consent(monkeypatch):
++    monkeypatch.setattr(service, "default_embedder", forbidden)
++    monkeypatch.setattr(service, "spend_guard", forbidden)
++    monkeypatch.setattr(service, "_shared_tagger", forbidden)
++    monkeypatch.setattr(GatewayChatClient, "__init__", forbidden)
++    result = service.analyze(RESUME, JD, "llm_fewshot", consent_external=True,
++                             settings=AppSettings(offline_demo=True))
++    assert result.extractor_used == "rule"
++    assert not result.fallback_used
++    assert result.components.semantic is None
++    assert result.score == pytest.approx(0.7143)
++    assert [gap.name for gap in result.missing] == ["Kafka"]
++    assert result.suggestions_source == "template"
++
++
++def test_demo_ui_uses_real_pipeline(monkeypatch):
++    testing = pytest.importorskip("streamlit.testing.v1")
++    monkeypatch.setenv("APP_OFFLINE_DEMO", "true")
++    monkeypatch.setattr(service, "default_embedder", forbidden)
++    monkeypatch.setattr(service, "spend_guard", forbidden)
++    get_app_settings.cache_clear()
++    try:
++        entry = Path(__file__).resolve().parents[1] / "app/ui/streamlit_app.py"
++        page = testing.AppTest.from_file(str(entry)).run()
++        assert not page.exception
++        assert len(page.radio) == 1 and len(page.checkbox) == 1
++        page.radio[0].set_value("Paste text")
++        page.text_area[0].input(RESUME)
++        page.text_area[1].input(JD)
++        page.checkbox[0].set_value(True)
++        page.button[0].click().run()
++        assert not page.exception
++        assert [metric.value for metric in page.metric] == ["71%", "71%", "n/a"]
++        assert any("skill coverage only" in line.value for line in page.caption)
++    finally:
++        get_app_settings.cache_clear()
++
++
++def test_absent_checkpoint_is_reported_before_importing_torch(monkeypatch, tmp_path):
++    import builtins
++
++    import_module = builtins.__import__
++
++    def checked_import(name, *args, **kwargs):
++        if name == "torch":
++            pytest.fail("PyTorch was imported before checking for a checkpoint")
++        return import_module(name, *args, **kwargs)
++
++    monkeypatch.setattr(builtins, "__import__", checked_import)
++    with pytest.raises(ExtractorUnavailable, match="checkpoint"):
++        TaggerExtractor(checkpoint=tmp_path / "missing").spans("Python")
