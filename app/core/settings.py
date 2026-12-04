@@ -11,9 +11,10 @@ docs/decisions.md (D27). They were not fitted to any split.
 from __future__ import annotations
 
 from functools import lru_cache
+from math import isclose
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -23,12 +24,15 @@ class AppSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="APP_", env_file=None, extra="ignore")
 
     #: Weight of a JD skill marked required / preferred (D27).
-    weight_required: float = Field(default=1.0, ge=0)
-    weight_preferred: float = Field(default=0.5, ge=0)
+    weight_required: float = Field(default=1.0, ge=0, allow_inf_nan=False)
+    weight_preferred: float = Field(default=0.5, ge=0, allow_inf_nan=False)
 
     #: S = alpha * coverage + beta * semantic (D27).
     score_alpha: float = Field(default=0.7, ge=0)
     score_beta: float = Field(default=0.3, ge=0)
+
+    #: Use only the rule matcher and template suggestions; never load model weights.
+    offline_demo: bool = False
 
     #: Semantic similarity: MiniLM over section chunks of at most
     #: ``chunk_tokens`` word-pieces, consecutive chunks sharing ``chunk_overlap``.
@@ -64,6 +68,15 @@ class AppSettings(BaseSettings):
     #: Suggestions: output cap per call and maximum number of gaps sent.
     suggest_max_output_tokens: int = Field(default=1024, gt=0)
     suggest_max_gaps: int = Field(default=8, gt=0)
+
+    @model_validator(mode="after")
+    def validate_scoring_configuration(self) -> "AppSettings":
+        if not isclose(self.score_alpha + self.score_beta, 1.0, rel_tol=0, abs_tol=1e-9):
+            raise ValueError("APP_SCORE_ALPHA and APP_SCORE_BETA must sum to 1")
+        if self.chunk_overlap >= self.chunk_tokens:
+            raise ValueError("APP_CHUNK_OVERLAP must be smaller than APP_CHUNK_TOKENS")
+        return self
+
 
 @lru_cache(maxsize=1)
 def get_app_settings() -> AppSettings:

@@ -162,6 +162,9 @@ def session_tools(settings: AppSettings | None = None) -> SessionTools:
     from app.suggest import LlmSuggester
 
     settings = settings or get_app_settings()
+    if settings.offline_demo:
+        return SessionTools(extractors={"rule": RuleExtractor()},
+                            suggester=TemplateSuggester())
     try:
         guard = spend_guard(settings)
         client = GuardedClient(GatewayChatClient(timeout=settings.llm_timeout_seconds), guard)
@@ -304,6 +307,10 @@ def analyze(
     if extractor not in FALLBACK_CHAIN:
         raise ValueError(f"unknown extractor {extractor!r}")
     settings = settings or get_app_settings()
+    if settings.offline_demo:
+        extractor = "rule"
+        consent_external = False
+        suggester = TemplateSuggester()
     if extractors is not None:
         suggester = suggester or TemplateSuggester()
     else:
@@ -366,11 +373,12 @@ def analyze(
     lap("coverage")
 
     sem = None
-    try:
-        sem = semantic_similarity(resume_text, jd, embedder or default_embedder(settings),
-                                  settings.chunk_tokens, settings.chunk_overlap)
-    except EmbedderUnavailable as exc:
-        warnings.append(str(exc))
+    if not settings.offline_demo:
+        try:
+            sem = semantic_similarity(resume_text, jd, embedder or default_embedder(settings),
+                                      settings.chunk_tokens, settings.chunk_overlap)
+        except EmbedderUnavailable as exc:
+            warnings.append(str(exc))
     lap("semantic")
 
     score = combine(cov, sem, settings.score_alpha, settings.score_beta)
