@@ -1,0 +1,9 @@
+# Keep this list aligned with requirements/demo.txt. Community Cloud selects
+# requirements next to the entry point before the root development requirements.
+pydantic==2.14.3
+pydantic-settings==2.16.3
+pdfplumber==0.11.10
+python-docx==1.2.0
+PyYAML==6.0.3
+httpx==0.28.1
+streamlit==1.67.0
