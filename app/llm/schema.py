@@ -50,6 +50,7 @@ class EvidenceSpan(BaseModel):
 
     @model_validator(mode="after")
     def _end_after_start(self) -> EvidenceSpan:
+        """Reject an evidence span whose end does not follow its start."""
         if self.end <= self.start:
             raise ValueError(f"end ({self.end}) must be greater than start ({self.start})")
         return self

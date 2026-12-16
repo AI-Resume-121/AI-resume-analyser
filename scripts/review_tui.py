@@ -69,10 +69,12 @@ def _read_key() -> str:
 
 
 def _clear() -> None:
+    """Clear the terminal before drawing the next review screen."""
     print("\033[2J\033[H", end="")
 
 
 def _rule(char: str = "-") -> str:
+    """Build a full-width separator line for the review screen."""
     return char * WIDTH
 
 
@@ -130,6 +132,7 @@ def render(example, data: dict, position: str) -> None:
 
 
 def save(path: Path, data: dict) -> None:
+    """Write the current review record as formatted JSON."""
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 

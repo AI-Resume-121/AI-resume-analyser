@@ -34,6 +34,7 @@ RAW_DIR = PROJECT_ROOT / "data" / "instruct" / "raw"
      "q@anything.invalid", "r@foo.test", "s@bar.example"],
 )
 def test_reserved_email_domains_are_accepted(address: str) -> None:
+    """Verify reserved email domains are accepted."""
     assert email_violations(f"Contact: {address}") == []
 
 
@@ -42,6 +43,7 @@ def test_reserved_email_domains_are_accepted(address: str) -> None:
     ["a@gmail.com", "b@outlook.com", "c@company.co.in", "d@example.company.com"],
 )
 def test_registrable_email_domains_are_rejected(address: str) -> None:
+    """Verify registrable email domains are rejected."""
     assert email_violations(f"Contact: {address}") == [address]
 
 
@@ -49,6 +51,7 @@ def test_registrable_email_domains_are_rejected(address: str) -> None:
 def test_nanp_fiction_numbers_are_accepted(number: str) -> None:
     # 555-0100..555-0199 is the reserved *exchange and line* range, so the 555
     # must sit in the exchange slot: (212) 555-0142, not (555) 014-2000.
+    """Verify nanp fiction numbers are accepted."""
     assert phone_violations(f"Phone: {number}") == []
 
 
@@ -56,6 +59,7 @@ def test_nanp_fiction_numbers_are_accepted(number: str) -> None:
 def test_trunk_prefixed_numbers_are_accepted(number: str) -> None:
     # A leading 0 after a country code is a trunk prefix, never a subscriber
     # digit, so the number cannot be dialled.
+    """Verify trunk prefixed numbers are accepted."""
     assert phone_violations(f"Phone: {number}") == []
 
 
@@ -64,6 +68,7 @@ def test_trunk_prefixed_numbers_are_accepted(number: str) -> None:
     ["+91 98765 43210", "9876543210", "(044) 2345 6789", "555-105-0928", "123 456 7890"],
 )
 def test_dialable_numbers_are_rejected(number: str) -> None:
+    """Verify dialable numbers are rejected."""
     assert phone_violations(f"Phone: {number}") == [number]
 
 
@@ -77,15 +82,18 @@ def test_nanp_three_three_four_numbers_are_detected() -> None:
 
 
 def test_a_document_with_no_contact_details_is_clean() -> None:
+    """Verify a document with no contact details is clean."""
     assert violations("SKILLS\nPython, Docker\n\nEDUCATION\nB.Tech, 2024") == {}
 
 
 def test_dates_and_metrics_are_not_mistaken_for_numbers() -> None:
+    """Verify dates and metrics are not mistaken for numbers."""
     text = "Backend Developer (2022 - 2024). Raised coverage to 95% across 1,200 users."
     assert violations(text) == {}
 
 
 def test_describe_violations_is_readable() -> None:
+    """Verify describe violations is readable."""
     found = violations("a@gmail.com and +91 98765 43210")
     assert "email" in describe_violations(found)
     assert "phone" in describe_violations(found)
@@ -95,6 +103,7 @@ def test_describe_violations_is_readable() -> None:
 
 
 def test_templated_generator_emits_only_placeholders() -> None:
+    """Verify templated generator emits only placeholders."""
     for example in generate(60, seed=99):
         found = violations(example.input)
         assert not found, f"{example.id}: {describe_violations(found)}"
@@ -136,6 +145,7 @@ def test_subdomains_of_reserved_domains_are_accepted(address: str) -> None:
     "address", ["a@notexample.com", "b@example.com.attacker.net", "c@myexample.com"],
 )
 def test_lookalike_domains_are_still_rejected(address: str) -> None:
+    """Verify lookalike domains are still rejected."""
     assert email_violations(f"Contact: {address}") == [address]
 
 
@@ -154,6 +164,7 @@ def test_local_only_examples_are_refused_by_the_guard() -> None:
 
 
 def test_ordinary_examples_pass_the_guard() -> None:
+    """Verify ordinary examples pass the guard."""
     from app.llm.guards import assert_no_local_only
     from data.gen.generate_templated import generate
 
@@ -173,6 +184,7 @@ def test_guard_raises_rather_than_filtering() -> None:
 
 
 def test_partition_separates_sendable_from_local_only() -> None:
+    """Verify partition separates sendable from local only."""
     from app.llm.guards import partition_sendable
     from data.gen.generate_templated import generate
 

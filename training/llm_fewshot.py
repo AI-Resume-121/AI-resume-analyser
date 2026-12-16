@@ -95,6 +95,7 @@ class System:
 
     @property
     def result_path(self) -> Path:
+        """Return the output path for this evaluation system."""
         return RESULTS / f"llm_{self.name}_v2_val.json"
 
 
@@ -140,6 +141,7 @@ def build_messages_fewshot(instruction: str, document: str, exemplars) -> list[d
 
 
 def messages_for(system: System, row, exemplars) -> list[dict[str, str]]:
+    """Build zero-shot or few-shot messages for an example."""
     if not system.few_shot:
         return build_messages_v2(row.instruction, row.input)
     kind = "job" if is_job(row.instruction) else "resume"
@@ -155,6 +157,7 @@ def fingerprint(messages: list[dict[str, str]], document: str) -> str:
 
 
 def fingerprints(system: System, exemplars) -> dict[str, str]:
+    """Fingerprint the resume and job prompt variants."""
     probe = "<<PLACEHOLDER-DOCUMENT>>"
     out = {}
     for kind, instruction in (("resume", "ResumeExtraction"), ("job", "JobExtraction")):
@@ -241,6 +244,7 @@ def run_system(system, rows, gold, freeform, key_of, exemplars, ledger, price,
 
 
 def main() -> int:
+    """Run the llm fewshot command-line workflow."""
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true", help="Plan and fingerprint; no call.")

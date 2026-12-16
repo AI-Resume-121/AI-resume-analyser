@@ -102,6 +102,7 @@ def load_esco_taxonomy(path: Path = ESCO_CSV_PATH) -> Taxonomy:
                 f"conceptUri and preferredLabel columns, found {header}"
             )
 
+        # Exclude retired or incomplete concepts before constructing skill records.
         for row in reader:
             if status_column and row.get(status_column, "").strip().lower() not in (
                 "",
@@ -217,6 +218,7 @@ def load_combined_taxonomy(
         for label in skill.all_labels
         if canonical_form(label)
     }
+    # ESCO takes precedence when a seed label collides with an ESCO label.
     extra = tuple(
         skill for skill in seed.skills
         if not any(canonical_form(label) in covered for label in skill.all_labels)

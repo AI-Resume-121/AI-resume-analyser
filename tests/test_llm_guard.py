@@ -17,15 +17,18 @@ MODEL = "deepseek/deepseek-v4.1-flash-1017"
 
 
 def guard(tmp_path, cap=1.0, concurrency=2, today=lambda: DAY) -> SpendGuard:
+    """Provide guard for this test."""
     return SpendGuard(tmp_path, cap, concurrency, today=today)
 
 
 def spend(g: SpendGuard, prompt=10_000, completion=2_000) -> None:
+    """Provide spend for this test."""
     g.reserve(prompt, completion)
     g.record(prompt, completion, MODEL, completion, "test")
 
 
 def test_daily_cap_holds_in_memory_when_the_ledger_is_lost(tmp_path) -> None:
+    """Verify daily cap holds in memory when the ledger is lost."""
     g = guard(tmp_path, cap=0.5)
     while True:
         try:
@@ -40,6 +43,7 @@ def test_daily_cap_holds_in_memory_when_the_ledger_is_lost(tmp_path) -> None:
 
 
 def test_daily_cap_holds_in_the_ledger_across_a_restart(tmp_path) -> None:
+    """Verify daily cap holds in the ledger across a restart."""
     first = guard(tmp_path, cap=0.5)
     while True:
         try:
@@ -52,6 +56,7 @@ def test_daily_cap_holds_in_the_ledger_across_a_restart(tmp_path) -> None:
 
 
 def test_cap_is_per_utc_day(tmp_path) -> None:
+    """Verify cap is per utc day."""
     today = [DAY]
     g = guard(tmp_path, cap=0.5, today=lambda: today[0])
     while True:
@@ -66,6 +71,7 @@ def test_cap_is_per_utc_day(tmp_path) -> None:
 
 
 def test_ledger_records_counts_only(tmp_path) -> None:
+    """Verify ledger records counts only."""
     g = guard(tmp_path)
     spend(g)
     entry = json.loads(next(tmp_path.glob("*.json")).read_text(encoding="utf-8"))["entries"][0]
@@ -74,6 +80,7 @@ def test_ledger_records_counts_only(tmp_path) -> None:
 
 
 def test_session_call_cap_is_shared_between_labels(tmp_path) -> None:
+    """Verify session call cap is shared between labels."""
     session = SessionBudget(guard(tmp_path), call_cap=3)
     extract, suggest = session.labelled("a"), session.labelled("b")
     extract.reserve(10, 10)
@@ -85,11 +92,13 @@ def test_session_call_cap_is_shared_between_labels(tmp_path) -> None:
 
 
 def test_concurrency_cap_refuses_rather_than_queues(tmp_path) -> None:
+    """Verify concurrency cap refuses rather than queues."""
     g = guard(tmp_path, concurrency=1)
     entered, release = threading.Event(), threading.Event()
 
     class Slow:
         def chat(self, messages, *, max_tokens):
+            """Provide chat for this test."""
             entered.set()
             release.wait(5)
             return ChatReply("{}", 1, 1, MODEL)
@@ -106,6 +115,7 @@ def test_concurrency_cap_refuses_rather_than_queues(tmp_path) -> None:
 
 
 def test_cost_anomaly_trips_the_guard(tmp_path) -> None:
+    """Verify cost anomaly trips the guard."""
     g = guard(tmp_path, cap=100.0)
     g.reserve(10, 10)
     g.record(10_000_000, 10_000_000, MODEL, 10, "test")  # far over the single-call ceiling
@@ -127,6 +137,7 @@ def test_spend_cap_makes_analysis_fall_back(tmp_path) -> None:
         calls = 0
 
         def chat(self, messages, *, max_tokens):
+            """Provide chat for this test."""
             Never.calls += 1
             raise AssertionError("no call may be made")
 

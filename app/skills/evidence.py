@@ -116,6 +116,7 @@ def find_evidence(document: str, quote: str) -> list[tuple[int, int]]:
     quote = normalize_text(quote).strip()
     if not quote:
         return []
+    # Stop at the first matching strategy to avoid weaker matches overriding exact ones.
     for tolerant, ignore_case in _strategies(quote):
         pattern = _compile(quote, tolerant=tolerant, ignore_case=ignore_case)
         matches = [(m.start(), m.end()) for m in pattern.finditer(document)]
@@ -138,6 +139,7 @@ def locate_evidence(document: str, quote: str, *, near: int | None = None) -> tu
         raise EvidenceNotFound(f"quote not found in document: {quote.strip()[:60]!r}")
     if near is None:
         return matches[0]
+    # Repeated quotations are disambiguated by the caller's approximate offset.
     return min(matches, key=lambda span: abs(span[0] - near))
 
 

@@ -59,6 +59,7 @@ def main() -> int:  # noqa: C901
     ids = {skill.skill_id for skill in taxonomy.skills}
 
     def key_of(text: str) -> str:
+        """Map a skill surface to its canonical key."""
         return canonical_key(text, alias_map, table)
 
     train_rows = read_jsonl(SPLIT_DIR / "train.jsonl")
@@ -83,6 +84,7 @@ def main() -> int:  # noqa: C901
     union_sets = {doc: union.predict_ids(by_id[doc].input) for doc in gold}
 
     def only_taxonomy(sets: dict[str, set[str]]) -> dict[str, set[str]]:
+        """Filter predicted skills to taxonomy-backed IDs."""
         return {doc: {k for k in keys if k in ids} for doc, keys in sets.items()}
 
     views = {

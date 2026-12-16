@@ -18,6 +18,7 @@ JD = "Required: Python, SQL, Kafka\nNice to have: Docker"
 
 @pytest.fixture(autouse=True)
 def use_seed_taxonomy(monkeypatch, tmp_path):
+    """Provide use seed taxonomy for this test."""
     monkeypatch.setattr(taxonomy, "ESCO_CSV_PATH", tmp_path / "unused-esco.csv")
     resources.get_resources.cache_clear()
     try:
@@ -27,10 +28,12 @@ def use_seed_taxonomy(monkeypatch, tmp_path):
 
 
 def forbidden(*args, **kwargs):
+    """Provide forbidden for this test."""
     pytest.fail("A model or gateway was opened in the offline demo")
 
 
 def test_offline_service_ignores_external_extractor_and_consent(monkeypatch):
+    """Verify offline service ignores external extractor and consent."""
     monkeypatch.setattr(service, "default_embedder", forbidden)
     monkeypatch.setattr(service, "spend_guard", forbidden)
     monkeypatch.setattr(service, "_shared_tagger", forbidden)
@@ -46,6 +49,7 @@ def test_offline_service_ignores_external_extractor_and_consent(monkeypatch):
 
 
 def test_demo_ui_uses_real_pipeline(monkeypatch):
+    """Verify demo ui uses real pipeline."""
     testing = pytest.importorskip("streamlit.testing.v1")
     monkeypatch.setenv("APP_OFFLINE_DEMO", "true")
     monkeypatch.setattr(service, "default_embedder", forbidden)
@@ -69,11 +73,13 @@ def test_demo_ui_uses_real_pipeline(monkeypatch):
 
 
 def test_absent_checkpoint_is_reported_before_importing_torch(monkeypatch, tmp_path):
+    """Verify absent checkpoint is reported before importing torch."""
     import builtins
 
     import_module = builtins.__import__
 
     def checked_import(name, *args, **kwargs):
+        """Provide checked import for this test."""
         if name == "torch":
             pytest.fail("PyTorch was imported before checking for a checkpoint")
         return import_module(name, *args, **kwargs)

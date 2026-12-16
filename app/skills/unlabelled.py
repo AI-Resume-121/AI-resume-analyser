@@ -127,6 +127,7 @@ def gold_resolver(taxonomy: Taxonomy, alias_map: AliasMap) -> Callable[[str], st
 
 @lru_cache(maxsize=1)
 def _default_resolver() -> Callable[[str], str]:
+    """Build the default gold-label skill resolver from local resources."""
     from app.skills.normalizer import load_alias_map
     from app.skills.taxonomy import load_taxonomy
 

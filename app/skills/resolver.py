@@ -29,6 +29,7 @@ class ConceptIndex:
     def resolve(self, surface: str) -> str | None:
         """Return the taxonomy ID for ``surface``, or None if unresolved."""
         key = canonical_form(surface)
+        # Direct taxonomy labels take precedence over alias resolution.
         if key in self.by_canonical_label:
             return self.by_canonical_label[key]
 
@@ -38,6 +39,7 @@ class ConceptIndex:
         return None
 
     def __len__(self) -> int:
+        """Return the number of indexed canonical labels."""
         return len(self.by_canonical_label)
 
 

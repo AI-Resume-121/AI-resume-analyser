@@ -41,11 +41,13 @@ def target_turn(kind: DocumentKind, document: str) -> dict[str, str]:
 
 
 def load_asset(path: Path = ASSET_PATH) -> dict[str, Any]:
+    """Load the fixed few-shot examples from an asset file."""
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 @lru_cache(maxsize=1)
 def default_asset() -> dict[str, Any]:
+    """Load and cache the default few-shot asset."""
     return load_asset()
 
 
@@ -54,6 +56,7 @@ def build_messages(kind: DocumentKind, document: str,
     """System prompt, one user/assistant pair per exemplar, then the target."""
     asset = asset or default_asset()
     turns: list[dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
+    # Each exemplar contributes a user turn followed by its expected assistant answer.
     for exemplar in asset["exemplars"][kind]:
         turns.append(target_turn(kind, exemplar["document"]))
         turns.append({"role": "assistant", "content": exemplar["answer"]})
@@ -70,6 +73,7 @@ def fingerprint(messages: list[dict[str, str]], document: str) -> str:
 
 
 def fingerprints(asset: dict[str, Any] | None = None) -> dict[str, str]:
+    """Return fingerprints identifying the few-shot prompt assets."""
     probe = "<<PLACEHOLDER-DOCUMENT>>"
     return {kind: fingerprint(build_messages(kind, probe, asset), probe)
             for kind in ("resume", "job")}

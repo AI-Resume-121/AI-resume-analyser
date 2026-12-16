@@ -17,6 +17,7 @@ from app.parsing.pii_scrubber import PLACEHOLDER, contains_pii, scrub
 
 
 def test_email_is_removed() -> None:
+    """Verify email is removed."""
     result = scrub("Contact: priya.nair@example.com")
     assert "priya.nair@example.com" not in result.text
     assert result.counts["email"] == 1
@@ -27,6 +28,7 @@ def test_email_is_removed() -> None:
     ["+91 98765 43210", "+91-98765-43210", "(044) 2345 6789", "9876543210"],
 )
 def test_phone_formats_are_removed(phone: str) -> None:
+    """Verify phone formats are removed."""
     result = scrub(f"Phone: {phone}")
     assert phone not in result.text
 
@@ -34,6 +36,7 @@ def test_phone_formats_are_removed(phone: str) -> None:
 def test_short_number_runs_are_not_treated_as_phones() -> None:
     # Years, versions and percentages must survive - they are the quantified
     # achievements the suggestion rules look for.
+    """Verify short number runs are not treated as phones."""
     text = "Raised coverage to 95% in 2024 using Python 3.11"
     assert "2024" in scrub(text).text
     assert "95" in scrub(text).text
@@ -88,6 +91,7 @@ def test_nanp_three_three_four_numbers_are_scrubbed(number: str) -> None:
     ],
 )
 def test_protected_attributes_are_removed(line: str) -> None:
+    """Verify protected attributes are removed."""
     result = scrub(line)
     assert PLACEHOLDER in result.text
     assert result.counts.get("protected_attribute") == 1
@@ -95,30 +99,36 @@ def test_protected_attributes_are_removed(line: str) -> None:
 
 @pytest.mark.parametrize("line", ["Age: 23", "I am 23 years old"])
 def test_age_is_removed(line: str) -> None:
+    """Verify age is removed."""
     assert scrub(line).counts.get("age") == 1
 
 
 @pytest.mark.parametrize("line", ["Photo: attached", "Passport size photo", "Headshot below"])
 def test_photo_references_are_removed(line: str) -> None:
+    """Verify photo references are removed."""
     assert scrub(line).counts.get("photo") == 1
 
 
 @pytest.mark.parametrize("skill", ["Photo editing", "photo retouching", "Adobe Photoshop"])
 def test_photo_skills_survive(skill: str) -> None:
     # Regression: found by the Djinni PII scan - design CVs list these as skills.
+    """Verify photo skills survive."""
     assert scrub(f"Skills: {skill}").text == f"Skills: {skill}"
 
 
 def test_date_of_birth_is_removed() -> None:
+    """Verify date of birth is removed."""
     assert scrub("D.O.B: 14/03/2002").counts.get("dob") == 1
 
 
 def test_gendered_pronouns_are_removed() -> None:
+    """Verify gendered pronouns are removed."""
     result = scrub("She led the migration. Mr Rao reviewed it.")
     assert result.counts.get("gendered_term", 0) >= 2
 
 
 def test_urls_and_handles_are_removed() -> None:
+    """Verify urls and handles are removed."""
     result = scrub("github.com/pnair and https://linkedin.com/in/pnair")
     assert "pnair" not in result.text
 
@@ -126,17 +136,20 @@ def test_urls_and_handles_are_removed() -> None:
 def test_known_name_is_removed_when_supplied() -> None:
     # Regexes cannot find arbitrary names, so a known name must be passed in
     # explicitly rather than hoped for.
+    """Verify known name is removed when supplied."""
     result = scrub("Priya Nair built the pipeline.", extra_names=("Priya Nair",))
     assert "Priya Nair" not in result.text
     assert result.counts["name"] == 1
 
 
 def test_name_removal_is_case_insensitive() -> None:
+    """Verify name removal is case insensitive."""
     result = scrub("PRIYA NAIR and priya nair", extra_names=("Priya Nair",))
     assert "nair" not in result.text.lower()
 
 
 def test_scrubbing_reports_whether_offsets_moved() -> None:
+    """Verify scrubbing reports whether offsets moved."""
     unchanged = scrub("No identifiers in this line.")
     assert unchanged.offsets_preserved is True
     changed = scrub("mail me at a@b.com")
@@ -145,6 +158,7 @@ def test_scrubbing_reports_whether_offsets_moved() -> None:
 
 def test_skills_survive_scrubbing(messy_resume_text: str) -> None:
     # Scrubbing must not destroy the signal the whole product depends on.
+    """Verify skills survive scrubbing."""
     result = scrub(normalize_text(messy_resume_text), extra_names=("Priya Nair",))
     for skill in ("Python", "k8s", "scikit-learn", "Tableau"):
         assert skill in result.text
@@ -164,12 +178,14 @@ def test_name_swap_does_not_change_scrubbed_text() -> None:
 
 
 def test_contains_pii_does_not_modify_input() -> None:
+    """Verify contains pii does not modify input."""
     text = "a@b.com"
     assert contains_pii(text) == {"email": 1}
     assert text == "a@b.com"
 
 
 def test_clean_text_reports_no_pii() -> None:
+    """Verify clean text reports no pii."""
     assert contains_pii("SKILLS\nPython, Docker, Kubernetes") == {}
 
 
@@ -177,6 +193,7 @@ def test_clean_text_reports_no_pii() -> None:
 
 
 def test_fingerprint_is_stable_and_non_reversible() -> None:
+    """Verify fingerprint is stable and non reversible."""
     first = text_fingerprint("secret resume text")
     assert first == text_fingerprint("secret resume text")
     assert "secret" not in first
@@ -184,10 +201,12 @@ def test_fingerprint_is_stable_and_non_reversible() -> None:
 
 
 def test_fingerprint_differs_for_different_text() -> None:
+    """Verify fingerprint differs for different text."""
     assert text_fingerprint("a") != text_fingerprint("b")
 
 
 def test_sensitive_extra_fields_are_redacted() -> None:
+    """Verify sensitive extra fields are redacted."""
     record = logging.LogRecord(
         name="t", level=logging.INFO, pathname=__file__, lineno=1,
         msg="parsed resume", args=(), exc_info=None,
@@ -202,6 +221,7 @@ def test_sensitive_extra_fields_are_redacted() -> None:
 
 
 def test_overlong_message_is_truncated() -> None:
+    """Verify overlong message is truncated."""
     record = logging.LogRecord(
         name="t", level=logging.INFO, pathname=__file__, lineno=1,
         msg="X" * 5000, args=(), exc_info=None,

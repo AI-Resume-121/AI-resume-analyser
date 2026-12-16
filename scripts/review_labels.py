@@ -231,6 +231,7 @@ HINTS = "MAYBE_MISSING_FROM_GOLD"
 
 
 def _hint_keys(editable: dict[str, Any]) -> set[tuple[str, str]]:
+    """Collect skill and location pairs from editable hints."""
     return {(h["skill"], h["where"]) for h in editable.get(HINTS, [])}
 
 

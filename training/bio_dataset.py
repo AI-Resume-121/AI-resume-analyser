@@ -99,10 +99,12 @@ class ConversionStats:
 
     @property
     def alignment_rate(self) -> float:
+        """Return the share of gold spans aligned to tokens."""
         return self.aligned_spans / max(self.gold_spans, 1)
 
     @property
     def entity_token_share(self) -> float:
+        """Return the share of tokens labelled as skill entities."""
         total = sum(self.label_counts.values())
         positive = self.label_counts["B-SKILL"] + self.label_counts["I-SKILL"]
         return positive / max(total, 1)

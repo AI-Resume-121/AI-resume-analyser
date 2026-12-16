@@ -24,6 +24,7 @@ def test_t_quantile_for_three_seeds_is_the_published_value() -> None:
 
 
 def test_t_interval_is_wider_than_the_normal_interval() -> None:
+    """Verify t interval is wider than the normal interval."""
     values = [0.8979, 0.8973, 0.8913]
     interval = t_interval(values)
     deviation = statistics.stdev(values)
@@ -34,12 +35,14 @@ def test_t_interval_is_wider_than_the_normal_interval() -> None:
 
 
 def test_t_interval_brackets_the_mean() -> None:
+    """Verify t interval brackets the mean."""
     interval = t_interval([0.80, 0.85, 0.90])
     assert interval["low"] < interval["mean"] < interval["high"]
     assert interval["mean"] == pytest.approx(0.85)
 
 
 def test_t_interval_degrades_safely_on_one_value() -> None:
+    """Verify t interval degrades safely on one value."""
     assert t_interval([0.5]) == {"mean": 0.5, "n": 1}
 
 
@@ -47,6 +50,7 @@ def test_t_interval_degrades_safely_on_one_value() -> None:
 
 
 def test_paired_bootstrap_is_reproducible_under_a_fixed_seed() -> None:
+    """Verify paired bootstrap is reproducible under a fixed seed."""
     first = {f"d{i}": 0.9 for i in range(30)}
     second = {f"d{i}": 0.8 for i in range(30)}
     a = paired_bootstrap(first, second, resamples=2000, seed=7)
@@ -73,6 +77,7 @@ def test_paired_bootstrap_reports_noise_as_noise() -> None:
 
 
 def test_paired_bootstrap_uses_only_shared_documents() -> None:
+    """Verify paired bootstrap uses only shared documents."""
     result = paired_bootstrap(
         {"a": 0.9, "b": 0.9, "c": 0.9}, {"a": 0.8, "b": 0.8}, resamples=500, seed=1
     )
@@ -80,6 +85,7 @@ def test_paired_bootstrap_uses_only_shared_documents() -> None:
 
 
 def test_paired_bootstrap_on_no_overlap_reports_zero_documents() -> None:
+    """Verify paired bootstrap on no overlap reports zero documents."""
     assert paired_bootstrap({"a": 1.0}, {"b": 1.0})["documents"] == 0
 
 
@@ -87,10 +93,12 @@ def test_paired_bootstrap_on_no_overlap_reports_zero_documents() -> None:
 
 
 def test_set_prf_on_a_perfect_match() -> None:
+    """Verify set prf on a perfect match."""
     assert set_prf({"a", "b"}, {"a", "b"}) == (1.0, 1.0, 1.0)
 
 
 def test_set_prf_counts_an_extra_prediction_against_precision() -> None:
+    """Verify set prf counts an extra prediction against precision."""
     precision, recall, _ = set_prf({"a"}, {"a", "b"})
     assert precision == 0.5 and recall == 1.0
 
@@ -101,6 +109,7 @@ def test_set_prf_treats_two_empty_sets_as_correct() -> None:
 
 
 def test_set_prf_scores_zero_when_nothing_was_predicted() -> None:
+    """Verify set prf scores zero when nothing was predicted."""
     assert set_prf({"a"}, set()) == (0.0, 0.0, 0.0)
 
 
@@ -110,4 +119,5 @@ def test_overlapping_spans_from_adjacent_chunks_collapse() -> None:
 
 
 def test_distinct_spans_are_kept_apart() -> None:
+    """Verify distinct spans are kept apart."""
     assert merge_overlapping({(0, 5), (10, 15)}) == {(0, 5), (10, 15)}

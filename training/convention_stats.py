@@ -43,6 +43,7 @@ SENTENCE_END = re.compile(r"[.!?]\s|\n")
 
 
 def cue_pattern(phrases) -> re.Pattern[str]:
+    """Compile a case-insensitive pattern for cue phrases."""
     return re.compile(r"\b(?:" + "|".join(re.escape(p) for p in phrases) + r")\b", re.I)
 
 
@@ -56,6 +57,7 @@ def sentence_bounds(text: str, offset: int) -> tuple[int, int]:
 
 
 def main() -> int:
+    """Run the convention stats command-line workflow."""
     taxonomy, alias_map = load_taxonomy(), load_alias_map()
     table = scoring_table(taxonomy, alias_map)
     baseline = RuleBaseline(taxonomy, alias_map)
@@ -80,6 +82,7 @@ def main() -> int:
                 first[key] = min(start, first.get(key, start))
 
             def inside_skill(a: int, b: int) -> bool:
+                """Check whether a span overlaps a known skill span."""
                 return any(s < b and a < e for s, e in skill_spans)
 
             for key, start in first.items():
@@ -108,6 +111,7 @@ def main() -> int:
     print("\nDocuments: " + ", ".join(f"{s}/{t} {n}" for (s, t), n in sorted(docs.items())))
 
     def fmt(cell) -> str:
+        """Format a count and denominator as a displayed proportion."""
         k, n = cell
         return f"{k / n:6.3f} (n={n:4})" if n else f"{'-':>6} (n=   0)"
 

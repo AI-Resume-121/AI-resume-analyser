@@ -75,6 +75,7 @@ class RunConfig:
 
     @property
     def effective_batch(self) -> int:
+        """Return batch size after gradient accumulation."""
         return self.batch_size * self.grad_accum
 
 
@@ -82,12 +83,15 @@ class ChunkDataset(Dataset):
     """BIO chunks as tensors, padded by the collate function."""
 
     def __init__(self, chunks: list[BioChunk]) -> None:
+        """Initialize ChunkDataset with its inputs and dependencies."""
         self.chunks = chunks
 
     def __len__(self) -> int:
+        """Return the number of items in ChunkDataset."""
         return len(self.chunks)
 
     def __getitem__(self, index: int) -> BioChunk:
+        """Return the requested item from ChunkDataset."""
         return self.chunks[index]
 
 

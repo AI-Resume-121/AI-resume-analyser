@@ -73,10 +73,12 @@ class PIIRedactingFilter(logging.Filter):
     """
 
     def __init__(self, max_field_chars: int = MAX_FIELD_CHARS) -> None:
+        """Set the maximum length of a logged field."""
         super().__init__()
         self.max_field_chars = max_field_chars
 
     def filter(self, record: logging.LogRecord) -> bool:
+        """Redact sensitive fields and truncate oversized log messages."""
         for key, value in list(record.__dict__.items()):
             if key.lower() in SENSITIVE_FIELDS:
                 record.__dict__[key] = _redact(value)

@@ -33,6 +33,7 @@ def decode_spans(labels: list[int], offsets: list[tuple[int, int]]) -> set[tuple
     spans: set[tuple[int, int]] = set()
     start: int | None = None
     end = 0
+    # Convert BIO transitions to character spans; special tokens have zero offsets.
     for label, (token_start, token_end) in zip(labels, offsets):
         if (token_start, token_end) == (0, 0):
             continue
@@ -60,6 +61,7 @@ def merge_overlapping(spans: set[tuple[int, int]]) -> set[tuple[int, int]]:
         return set()
     ordered = sorted(spans)
     merged = [list(ordered[0])]
+    # Adjacent windows may predict overlapping pieces of the same skill.
     for start, end in ordered[1:]:
         if start <= merged[-1][1]:
             merged[-1][1] = max(merged[-1][1], end)
@@ -87,6 +89,7 @@ class TaggerExtractor:
 
     def __init__(self, checkpoint: Path | None = None,
                  resources: SkillResources | None = None) -> None:
+        """Store the checkpoint and defer loading the tagger model."""
         self.checkpoint = checkpoint if checkpoint is not None else get_app_settings().tagger_checkpoint
         self._resources = resources
         self._model = None
@@ -94,9 +97,11 @@ class TaggerExtractor:
         self._lock = threading.Lock()
 
     def available(self) -> bool:
+        """Check whether a local tagger checkpoint is configured."""
         return self.checkpoint is not None and Path(self.checkpoint).is_dir()
 
     def _load(self):
+        """Load and cache the local tagger model and tokenizer safely."""
         if not self.available():
             raise ExtractorUnavailable("tagger checkpoint not configured or not found")
         with self._lock:
@@ -125,6 +130,7 @@ class TaggerExtractor:
         ids = encoding["input_ids"]
         offsets = [tuple(pair) for pair in encoding["offset_mapping"]]
         found: set[tuple[int, int]] = set()
+        # Mirror training windows and remove special-token offsets before decoding.
         for lo, hi in windows(len(ids)):
             input_ids = [tokenizer.cls_token_id, *ids[lo:hi], tokenizer.sep_token_id]
             window_offsets = [(0, 0), *offsets[lo:hi], (0, 0)]
@@ -135,6 +141,7 @@ class TaggerExtractor:
         return merge_overlapping(found)
 
     def extract(self, text: str, kind: DocumentKind) -> list[Mention]:
+        """Convert decoded tagger spans into grounded skill mentions."""
         resources = self._resources or get_resources()
         mentions = [
             Mention(key=resources.key_of(text[start:end]), name=text[start:end],

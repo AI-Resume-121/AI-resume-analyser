@@ -93,6 +93,7 @@ class Hit:
 
 
 def _git(*args: str) -> str:
+    """Run a Git command and return its captured output."""
     return subprocess.run(
         ["git", *args], check=True, capture_output=True, text=True, encoding="utf-8",
         errors="replace",
@@ -180,6 +181,7 @@ def history_lines() -> tuple[list[str], dict[str, list[str]]]:
 
 
 def main() -> int:
+    """Run the audit repo command-line workflow."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mode", choices=["worktree", "history"], default="worktree")
     parser.add_argument("--names-file", type=Path, help="Name mapping CSV kept OUTSIDE the repo.")
@@ -217,6 +219,7 @@ def main() -> int:
 
     # Always-serious categories, plus anything at all inside a data corpus.
     def serious(hit: Hit) -> bool:
+        """Classify findings that require a nonzero audit result."""
         return (
             hit.category in {"secret", "forbidden-path", "identity"}
             or (hit.is_strict and "REAL?" in hit.category)

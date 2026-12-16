@@ -71,6 +71,7 @@ def get_extractor(source_format: SourceFormat) -> Extractor:
 def sniff_bytes(data: bytes, filename: str) -> SourceFormat:
     """:func:`sniff_format` for bytes held in memory (an upload)."""
     header = data[:2048]
+    # Trust file signatures before the upload's claimed extension.
     if header.startswith(_PDF_MAGIC):
         return SourceFormat.PDF
     if header.startswith(_ZIP_MAGIC):

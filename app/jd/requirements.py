@@ -57,6 +57,7 @@ _CLAUSE_SPLIT: Final[re.Pattern[str]] = re.compile(r"[,;.()]|\s+(?:and|or)\s+")
 
 
 def _pattern(phrases: tuple[str, ...]) -> re.Pattern[str]:
+    """Compile a case-insensitive boundary pattern for cue phrases."""
     ordered = sorted(phrases, key=len, reverse=True)
     return re.compile(r"(?<!\w)(?:" + "|".join(re.escape(p) for p in ordered) + r")(?!\w)",
                       re.IGNORECASE)
@@ -83,6 +84,7 @@ def cue_level(text: str) -> Requirement | None:
 
 
 def _bounds(text: str, offset: int, pattern: re.Pattern[str]) -> tuple[int, int]:
+    """Find the clause boundaries around a skill mention."""
     start = 0
     for match in pattern.finditer(text, 0, offset):
         start = match.end()
@@ -113,6 +115,7 @@ class RequirementReader:
     """Decides the requirement level of a JD mention by its position."""
 
     def __init__(self, jd_text: str) -> None:
+        """Store the job description used to classify skill requirements."""
         self.text = jd_text
 
     def level_at(self, start: int, end: int | None = None) -> LevelDecision:

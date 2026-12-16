@@ -29,6 +29,7 @@ def is_sendable(example: object) -> bool:
     left at least one residual in every document.
     """
     provenance = getattr(example, "provenance", None)
+    # A local-only row is sendable only after a human has cleared it.
     if not getattr(provenance, "local_only", False):
         return True
     return bool(getattr(provenance, "human_cleared", False))

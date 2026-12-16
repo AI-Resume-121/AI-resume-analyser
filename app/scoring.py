@@ -43,12 +43,15 @@ class MiniLMEmbedder:
     """sentence-transformers MiniLM, loaded on first use."""
 
     def __init__(self, model_name: str) -> None:
+        """Store the model name for lazy, thread-safe loading."""
         self.model_name = model_name
         self._model = None
         self._lock = threading.Lock()
 
     def _load(self):
+        """Load and cache the CPU embedding model under a lock."""
         with self._lock:
+            # A single model instance is shared even under concurrent requests.
             if self._model is None:
                 try:
                     from sentence_transformers import SentenceTransformer
@@ -61,9 +64,11 @@ class MiniLMEmbedder:
 
     @property
     def tokenizer(self):
+        """Expose the loaded embedding model's tokenizer."""
         return self._load().tokenizer
 
     def encode(self, texts: Sequence[str]) -> list[list[float]]:
+        """Return normalized embedding vectors for the input texts."""
         vectors = self._load().encode(list(texts), normalize_embeddings=True,
                                       convert_to_numpy=True, show_progress_bar=False)
         return vectors.tolist()
@@ -74,6 +79,7 @@ def chunk_document(text: str, tokenizer, max_tokens: int, overlap: int) -> list[
     if overlap >= max_tokens:
         raise ValueError("overlap must be smaller than max_tokens")
     chunks: list[str] = []
+    # Keep each window within a section so unrelated resume sections do not merge.
     for section in segment_sections(text):
         body = section.text
         if not body.strip():
@@ -90,6 +96,7 @@ def chunk_document(text: str, tokenizer, max_tokens: int, overlap: int) -> list[
                 chunks.append(piece)
             if position + max_tokens >= len(offsets):
                 break
+            # Retain overlap so a skill at a window boundary remains visible.
             position += max_tokens - overlap
     return chunks
 
@@ -104,6 +111,7 @@ def semantic_similarity(resume: str, jd: str, embedder: Embedder,
         return None
     vectors = embedder.encode([*resume_chunks, *jd_chunks])
     r, j = vectors[:len(resume_chunks)], vectors[len(resume_chunks):]
+    # Score each JD chunk against its closest resume chunk, then average.
     best = [max(sum(a * b for a, b in zip(jv, rv)) for rv in r) for jv in j]
     return min(1.0, max(0.0, sum(best) / len(best)))
 
@@ -129,6 +137,7 @@ class Score:
 def combine(cov: float | None, sem: float | None, alpha: float, beta: float) -> Score:
     """S = alpha * coverage + beta * semantic, with the documented fallbacks."""
     warnings = []
+    # A missing component passes through the available score without reweighting.
     if cov is not None and sem is not None:
         value = alpha * cov + beta * sem
     elif cov is not None:

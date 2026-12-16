@@ -34,6 +34,7 @@ class ChatReply:
 
 
 class ChatClient(Protocol):
+    # Contract for sending messages and receiving a chat reply.
     def chat(self, messages: list[dict[str, str]], *, max_tokens: int) -> ChatReply: ...
 
 
@@ -43,6 +44,7 @@ class Budget(Protocol):
     def reserve(self, worst_prompt_tokens: int, max_output_tokens: int) -> None:
         """Raise ``BudgetExceeded`` if the worst case would breach a cap."""
 
+    # Contract for recording token usage after a chat request.
     def record(self, prompt_tokens: int | None, completion_tokens: int | None,
                model: str, max_output_tokens: int) -> None: ...
 
@@ -51,12 +53,14 @@ class GatewayChatClient:
     """OpenAI-compatible ``/chat/completions``, one attempt, no cache."""
 
     def __init__(self, timeout: float, settings=None) -> None:
+        """Store the gateway client and model configuration."""
         from app.core.config import GatewaySettings
 
         self.settings = settings or GatewaySettings(model=MODEL)
         self.timeout = timeout
 
     def chat(self, messages: list[dict[str, str]], *, max_tokens: int) -> ChatReply:
+        """Send messages to the configured chat backend and return its reply."""
         import httpx
 
         try:

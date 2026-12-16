@@ -79,6 +79,7 @@ def cached_pairs(model, messages):
 
 
 def main() -> int:  # noqa: C901
+    """Run the llm comparison command-line workflow."""
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--seeds", type=int, nargs="+", default=[11, 22, 33])
@@ -93,6 +94,7 @@ def main() -> int:  # noqa: C901
     ids = {s.skill_id for s in taxonomy.skills}
 
     def key_of(text: str) -> str:
+        """Map a skill surface to its canonical key."""
         return canonical_key(text, alias_map, table)
 
     rows = read_jsonl(VAL)
@@ -203,6 +205,7 @@ def main() -> int:  # noqa: C901
     print("=" * 100)
 
     def fp(per_doc) -> tuple[Counter, dict[str, set[str]]]:
+        """Count false positives across documents."""
         counts, docs = Counter(), defaultdict(set)
         for d in sorted(freeform):
             for k, starts in per_doc[d].items():

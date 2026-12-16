@@ -230,6 +230,7 @@ def protected_spans(
 
 
 def _overlaps(start: int, end: int, spans: list[tuple[int, int]]) -> bool:
+    """Check whether a span intersects any protected span."""
     return any(start < span_end and span_start < end for span_start, span_end in spans)
 
 
@@ -271,6 +272,7 @@ def shift_years(document: str, offset: int, protected: list[tuple[int, int]]) ->
     new text and the number of years shifted.
     """
     replacements: list[tuple[int, int, str]] = []
+    # Collect offsets first so substitutions cannot invalidate later match positions.
     for match in _YEAR_IN_CONTEXT_RE.finditer(document):
         group = next(
             name for name in ("year", "year2", "year3", "year4") if match.group(name)
@@ -319,6 +321,7 @@ def substitute(
     used: dict[str, set[str]] = {}
 
     def surrogate(kind: str, value: str, pool: tuple[str, ...]) -> str:
+        """Assign a stable replacement for a sensitive value."""
         key = f"{kind}:{value.lower().strip()}"
         if key not in mapping:
             taken = used.setdefault(kind, set())
@@ -344,6 +347,7 @@ def substitute(
     replacements: list[tuple[int, int, str]] = []
 
     def plan(start: int, end: int, new: str, kind: str) -> None:
+        """Queue a nonoverlapping replacement and count its category."""
         if _overlaps(start, end, protected) or _overlaps(start, end,
                                                          [(s, e) for s, e, _ in replacements]):
             return

@@ -75,6 +75,7 @@ class DocxExtractor:
         """
         try:
             document = docx.Document(io.BytesIO(data))
+            # Walk paragraphs and table cells in their document order.
             lines = _iter_block_text(document)
         except Exception as exc:
             raise ExtractionError(f"could not read DOCX {name!r}: {exc}") from exc

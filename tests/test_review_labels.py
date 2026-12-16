@@ -14,28 +14,33 @@ from scripts.review_labels import apply, export
 
 
 def test_locate_exact() -> None:
+    """Verify locate exact."""
     assert locate_span("SKILLS\nPython, Docker", "Docker") == (15, 21)
 
 
 def test_locate_tolerates_reflowed_whitespace() -> None:
+    """Verify locate tolerates reflowed whitespace."""
     document = "Built services\nin Python daily"
     start, end = locate_span(document, "services in Python")
     assert document[start:end] == "services\nin Python"
 
 
 def test_locate_prefers_occurrence_nearest_hint() -> None:
+    """Verify locate prefers occurrence nearest hint."""
     document = "Python here. Later: Python again."
     assert locate_span(document, "Python", near=25)[0] == 20
     assert locate_span(document, "Python", near=0)[0] == 0
 
 
 def test_locate_rejects_absent_quote() -> None:
+    """Verify locate rejects absent quote."""
     with pytest.raises(SpanNotFound):
         locate_span("SKILLS\nPython", "Kubernetes")
 
 
 @pytest.fixture
 def review_setup(tmp_path: Path) -> tuple[Path, Path]:
+    """Provide review setup for this test."""
     labels = tmp_path / "test.jsonl"
     write_jsonl(generate(4, seed=7), labels)
     review_dir = tmp_path / "review"
@@ -44,6 +49,7 @@ def review_setup(tmp_path: Path) -> tuple[Path, Path]:
 
 
 def _edit(review_dir: Path, example_id: str, mutate) -> None:
+    """Provide edit for this test."""
     path = review_dir / f"{example_id}.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     mutate(data)
@@ -52,6 +58,7 @@ def _edit(review_dir: Path, example_id: str, mutate) -> None:
 
 
 def test_export_writes_document_and_label(review_setup) -> None:
+    """Verify export writes document and label."""
     labels, review_dir = review_setup
     first = read_jsonl(labels)[0]
     assert (review_dir / f"{first.id}.txt").read_text(encoding="utf-8") == first.input
@@ -61,6 +68,7 @@ def test_export_writes_document_and_label(review_setup) -> None:
 
 
 def test_export_never_clobbers_work_in_progress(review_setup) -> None:
+    """Verify export never clobbers work in progress."""
     labels, review_dir = review_setup
     first = read_jsonl(labels)[0]
     _edit(review_dir, first.id, lambda d: d.update(notes="my edits"))
@@ -70,6 +78,7 @@ def test_export_never_clobbers_work_in_progress(review_setup) -> None:
 
 
 def test_apply_marks_reviewed_examples_human_verified(review_setup) -> None:
+    """Verify apply marks reviewed examples human verified."""
     labels, review_dir = review_setup
     first = read_jsonl(labels)[0]
     _edit(review_dir, first.id, lambda d: d["label"]["skills"].pop())
@@ -85,10 +94,12 @@ def test_apply_marks_reviewed_examples_human_verified(review_setup) -> None:
 
 
 def test_apply_recomputes_offsets_from_edited_text(review_setup) -> None:
+    """Verify apply recomputes offsets from edited text."""
     labels, review_dir = review_setup
     first = read_jsonl(labels)[0]
 
     def widen(data: dict) -> None:
+        """Provide widen for this test."""
         skill = data["label"]["skills"][0]
         # A human lengthens the quote; offsets must follow automatically.
         document = first.input
@@ -103,6 +114,7 @@ def test_apply_recomputes_offsets_from_edited_text(review_setup) -> None:
 
 
 def test_apply_is_all_or_nothing_on_a_bad_quote(review_setup) -> None:
+    """Verify apply is all or nothing on a bad quote."""
     labels, review_dir = review_setup
     examples = read_jsonl(labels)
     _edit(review_dir, examples[0].id, lambda d: None)  # valid
@@ -118,6 +130,7 @@ def test_apply_is_all_or_nothing_on_a_bad_quote(review_setup) -> None:
 
 
 def test_drop_removes_the_example(review_setup) -> None:
+    """Verify drop removes the example."""
     labels, review_dir = review_setup
     first = read_jsonl(labels)[0]
     _edit(review_dir, first.id, lambda d: d.update(drop=True))
@@ -128,6 +141,7 @@ def test_drop_removes_the_example(review_setup) -> None:
 
 
 def test_apply_ignores_edits_to_the_document_file(review_setup) -> None:
+    """Verify apply ignores edits to the document file."""
     labels, review_dir = review_setup
     first = read_jsonl(labels)[0]
     (review_dir / f"{first.id}.txt").write_text("tampered", encoding="utf-8")
@@ -147,12 +161,14 @@ def test_locate_is_case_insensitive_for_ordinary_skills() -> None:
 
 
 def test_locate_prefers_exact_case_when_both_exist() -> None:
+    """Verify locate prefers exact case when both exist."""
     document = "python scripts, then Python services"
     start, _ = locate_span(document, "Python")
     assert start == document.index("Python")
 
 
 def test_locate_tolerates_hyphenation() -> None:
+    """Verify locate tolerates hyphenation."""
     document = "Strong test-driven development habits."
     start, end = locate_span(document, "Test driven development")
     assert document[start:end] == "test-driven development"
@@ -167,6 +183,7 @@ def test_locate_respects_word_boundaries() -> None:
 
 
 def test_locate_matches_symbol_edged_skills() -> None:
+    """Verify locate matches symbol edged skills."""
     assert locate_span("Languages: C++, C#", "C++") == (11, 14)
     document = "Built ASP.NET services"
     start, end = locate_span(document, ".NET")
@@ -175,6 +192,7 @@ def test_locate_matches_symbol_edged_skills() -> None:
 
 def test_short_quotes_stay_case_sensitive() -> None:
     # Case-insensitive 'r' or 'c' would match far too much.
+    """Verify short quotes stay case sensitive."""
     with pytest.raises(SpanNotFound):
         locate_span("an r-value and a c-string", "R")
     assert locate_span("statistics in R and Python", "R") == (14, 15)
@@ -204,6 +222,7 @@ def test_export_flags_short_skill_spans(tmp_path: Path) -> None:
 
 
 def test_export_omits_the_flag_when_no_short_skills(review_setup) -> None:
+    """Verify export omits the flag when no short skills."""
     labels, review_dir = review_setup
     import json
 

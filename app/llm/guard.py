@@ -33,6 +33,7 @@ from app.llm.client import ChatClient, ChatReply, LlmCallFailed
 
 
 def utc_today() -> date:
+    """Return the current UTC date for daily budget accounting."""
     return datetime.now(timezone.utc).date()
 
 
@@ -41,6 +42,7 @@ class SpendGuard:
 
     def __init__(self, ledger_dir: Path, daily_cap_inr: float, concurrency: int,
                  *, today: Callable[[], date] = utc_today) -> None:
+        """Store the shared spend guard or session budget dependencies."""
         from data.gen.spend_ledger import (
             CALIBRATED_COMPLETION_INR_PER_MTOK,
             CALIBRATED_PROMPT_INR_PER_MTOK,
@@ -58,6 +60,7 @@ class SpendGuard:
         self.tripped: str | None = None
 
     def _ledger(self, day: date):
+        """Open the spend ledger for a given date."""
         from data.gen.spend_ledger import SpendLedger
 
         self.ledger_dir.mkdir(parents=True, exist_ok=True)
@@ -65,10 +68,12 @@ class SpendGuard:
                            cap_inr=self.cap)
 
     def spent_today(self) -> Decimal:
+        """Return the amount charged in this process today."""
         with self._lock:
             return self._spent.get(self._today(), Decimal(0))
 
     def reserve(self, worst_prompt_tokens: int, max_output_tokens: int) -> None:
+        """Check the applicable spend and call caps before an LLM call."""
         from data.gen.spend_ledger import BudgetExceeded
 
         with self._lock:
@@ -81,6 +86,7 @@ class SpendGuard:
                 raise BudgetExceeded("app spend ledger unreadable") from exc
             worst = self.price.cost_inr(worst_prompt_tokens, max_output_tokens,
                                         overhead_inr=ledger.per_call_overhead_inr)
+            # Check both the process-local estimate and the persisted ledger cap.
             if self._spent.get(day, Decimal(0)) + worst > self.cap:
                 raise BudgetExceeded("daily LLM spend cap reached (in-memory count)")
             try:
@@ -91,6 +97,7 @@ class SpendGuard:
 
     def record(self, prompt_tokens: int | None, completion_tokens: int | None,
                model: str, max_output_tokens: int, script: str) -> None:
+        """Charge an LLM call to the applicable ledger."""
         from data.gen.spend_ledger import DEFAULT_PER_CALL_OVERHEAD_INR, CostAnomaly
 
         with self._lock:
@@ -113,6 +120,7 @@ class SpendGuard:
 
     @contextmanager
     def slot(self):
+        """Hold a concurrency slot for the duration of a call."""
         if not self._slots.acquire(blocking=False):
             raise LlmCallFailed("LLM busy: too many concurrent calls")
         try:
@@ -130,6 +138,7 @@ class SessionBudget:
 
     def __init__(self, guard: SpendGuard, call_cap: int, script: str = "app_llm",
                  _counter: list[int] | None = None) -> None:
+        """Store the shared spend guard or session budget dependencies."""
         self.guard = guard
         self.call_cap = call_cap
         self.script = script
@@ -137,12 +146,15 @@ class SessionBudget:
 
     @property
     def calls(self) -> int:
+        """Return the shared count of reserved session calls."""
         return self._counter[0]
 
     def labelled(self, script: str) -> SessionBudget:
+        """Create a budget view with a new ledger label and shared counter."""
         return SessionBudget(self.guard, self.call_cap, script, self._counter)
 
     def reserve(self, worst_prompt_tokens: int, max_output_tokens: int) -> None:
+        """Check the applicable spend and call caps before an LLM call."""
         from data.gen.spend_ledger import BudgetExceeded
 
         if self._counter[0] >= self.call_cap:
@@ -151,6 +163,7 @@ class SessionBudget:
         self._counter[0] += 1
 
     def record(self, prompt_tokens, completion_tokens, model, max_output_tokens) -> None:
+        """Charge an LLM call to the applicable ledger."""
         self.guard.record(prompt_tokens, completion_tokens, model, max_output_tokens,
                           self.script)
 
@@ -159,9 +172,11 @@ class GuardedClient:
     """A :class:`ChatClient` that takes a concurrency slot for each call."""
 
     def __init__(self, client: ChatClient, guard: SpendGuard) -> None:
+        """Store the shared spend guard or session budget dependencies."""
         self.client = client
         self.guard = guard
 
     def chat(self, messages, *, max_tokens: int) -> ChatReply:
+        """Forward a chat request while holding a concurrency slot."""
         with self.guard.slot():
             return self.client.chat(messages, max_tokens=max_tokens)

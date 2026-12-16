@@ -187,6 +187,7 @@ _TAGGER = None
 
 
 def _shared_tagger(settings: AppSettings):
+    """Reuse one tagger extractor across analysis requests."""
     global _TAGGER
     from app.extract.tagger import TaggerExtractor
 
@@ -199,6 +200,7 @@ _DEFAULT_EMBEDDER: Embedder | None = None
 
 
 def default_embedder(settings: AppSettings | None = None) -> Embedder:
+    """Lazily create the process-wide semantic embedder."""
     global _DEFAULT_EMBEDDER
     if _DEFAULT_EMBEDDER is None:
         from app.scoring import MiniLMEmbedder
@@ -211,6 +213,7 @@ def default_embedder(settings: AppSettings | None = None) -> Embedder:
 
 
 def _pdf_pages(data: bytes) -> int:
+    """Count PDF pages, translating open failures into a document error."""
     import pdfplumber
 
     try:
@@ -252,6 +255,7 @@ def read_resume(resume: ResumeFile | str, settings: AppSettings | None = None) -
 
 
 def _first_by_key(mentions: list[Mention]) -> dict[str, Mention]:
+    """Keep the first mention for each canonical skill key."""
     first: dict[str, Mention] = {}
     for mention in mentions:
         first.setdefault(mention.key, mention)
@@ -259,6 +263,7 @@ def _first_by_key(mentions: list[Mention]) -> dict[str, Mention]:
 
 
 def _canonical(key: str, fallback: str) -> str:
+    """Resolve a skill's display name, falling back when resources fail."""
     try:
         from app.skills.resources import get_resources
 
@@ -307,6 +312,7 @@ def analyze(
     if extractor not in FALLBACK_CHAIN:
         raise ValueError(f"unknown extractor {extractor!r}")
     settings = settings or get_app_settings()
+    # Demo mode pins both extraction and suggestions to local, deterministic paths.
     if settings.offline_demo:
         extractor = "rule"
         consent_external = False
@@ -322,6 +328,7 @@ def analyze(
     clock = time.perf_counter()
 
     def lap(name: str) -> None:
+        """Record elapsed milliseconds for the current analysis stage."""
         nonlocal clock
         now = time.perf_counter()
         timings[name] = round((now - clock) * 1000, 1)
@@ -329,6 +336,7 @@ def analyze(
 
     resume_text = read_resume(resume, settings)
     jd = normalize_text(jd_text or "")
+    # Reject unusable inputs before invoking any extraction or model backend.
     if not jd.strip():
         raise DocumentError("the job description is empty")
     if len(jd) > settings.max_jd_chars:
@@ -336,12 +344,14 @@ def analyze(
     lap("parse")
 
     chain = FALLBACK_CHAIN[extractor]
+    # External extraction requires explicit consent even when it is in the fallback chain.
     if not consent_external and "llm_fewshot" in chain:
         if extractor == "llm_fewshot":
             warnings.append("llm_fewshot not used: no consent to send a scrubbed copy to the LLM API")
         chain = tuple(n for n in chain if n != "llm_fewshot")
     used: str | None = None
     ungrounded = 0
+    # Try backends in priority order and retain the first one that can process both texts.
     for name in chain:
         backend = extractors.get(name)
         if backend is None:
@@ -365,6 +375,7 @@ def analyze(
 
     jd_first = _first_by_key(jd_mentions)
     resume_first = _first_by_key(resume_mentions)
+    # Use the JD requirement level as the weight for coverage and gap ranking.
     levels = weigh(jd, ((m.key, m.start, m.end) for m in jd_mentions),
                    weight_required=settings.weight_required,
                    weight_preferred=settings.weight_preferred)
@@ -373,6 +384,7 @@ def analyze(
     lap("coverage")
 
     sem = None
+    # Semantic scoring is optional; coverage can still yield a usable score.
     if not settings.offline_demo:
         try:
             sem = semantic_similarity(resume_text, jd, embedder or default_embedder(settings),
@@ -393,6 +405,7 @@ def analyze(
     ]
     gaps = sorted((m for key, m in jd_first.items() if key not in resume_first),
                   key=lambda m: (-levels[m.key][1], m.start))
+    # Missing skills are ranked by requirement weight, then document order.
     missing = [
         MissingSkill(rank=i, skill_id=m.key, name=m.name, canonical_label=_canonical(m.key, m.name),
                      requirement=levels[m.key][0], weight=levels[m.key][1], jd_quote=m.quote)

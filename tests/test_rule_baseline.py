@@ -22,15 +22,18 @@ RESUME = (
 
 @pytest.fixture(scope="module")
 def baseline(taxonomy, alias_map) -> RuleBaseline:
+    """Provide baseline for this test."""
     return RuleBaseline(taxonomy, alias_map)
 
 
 @pytest.fixture(scope="module")
 def esco_only(taxonomy, alias_map) -> RuleBaseline:
+    """Provide esco only for this test."""
     return RuleBaseline(taxonomy, alias_map, reportable_only=True)
 
 
 def test_baseline_finds_skills_it_knows(baseline) -> None:
+    """Verify baseline finds skills it knows."""
     prediction = baseline.predict(RESUME)
     assert len(prediction) > 0
     found = {surface.lower() for surface in prediction.surfaces}
@@ -46,6 +49,7 @@ def test_spans_point_at_real_text(baseline) -> None:
 
 
 def test_predict_ids_deduplicates_repeated_mentions(baseline) -> None:
+    """Verify predict ids deduplicates repeated mentions."""
     once = baseline.predict_ids("Java experience.")
     twice = baseline.predict_ids("Java experience. More Java experience.")
     assert once == twice
@@ -103,6 +107,7 @@ TWO_LETTER_DOCUMENT = (
 
 
 def _drop_nested(spans: set[tuple[int, int]]) -> set[tuple[int, int]]:
+    """Provide drop nested for this test."""
     return {s for s in spans
             if not any(o != s and o[0] <= s[0] and s[1] <= o[1] for o in spans)}
 
@@ -151,14 +156,17 @@ def test_combined_baseline_recovers_tool_names(baseline, esco_only) -> None:
 
 
 def test_empty_document_predicts_nothing(baseline) -> None:
+    """Verify empty document predicts nothing."""
     assert baseline.predict_ids("") == set()
 
 
 def test_document_with_no_known_skill_predicts_nothing(baseline) -> None:
+    """Verify document with no known skill predicts nothing."""
     assert baseline.predict_ids("Zzzqqx wmbbl vvtth.") == set()
 
 
 def test_baseline_is_deterministic(baseline) -> None:
+    """Verify baseline is deterministic."""
     assert baseline.predict_ids(RESUME) == baseline.predict_ids(RESUME)
 
 

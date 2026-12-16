@@ -58,6 +58,7 @@ class BaselinePrediction:
     surfaces: tuple[str, ...]
 
     def __len__(self) -> int:
+        """Return the number of matched skill IDs."""
         return len(self.skill_ids)
 
 
@@ -91,6 +92,7 @@ class RuleBaseline:
         self.reportable_only = reportable_only
         self.min_length = min_length
         self.allowed_ids = allowed_ids
+        # Restrict the matcher vocabulary before indexing its surface forms.
         self.surface_table = matching_surfaces(
             taxonomy, alias_map, reportable_only=reportable_only,
             allowed_ids=allowed_ids, min_length=min_length,

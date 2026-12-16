@@ -147,6 +147,7 @@ def scrub(text: str, *, extra_names: tuple[str, ...] = ()) -> ScrubResult:
     counts: dict[str, int] = {}
     scrubbed = text
 
+    # Explicitly supplied names are redacted before the generic regex rules.
     for name in extra_names:
         if not name.strip():
             continue

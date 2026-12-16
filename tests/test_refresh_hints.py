@@ -16,6 +16,7 @@ from scripts.review_labels import HINTS, export, is_pristine, refresh_hints
 
 @pytest.fixture
 def review(tmp_path):
+    """Provide review for this test."""
     from data.gen.generate_templated import generate
 
     labels = tmp_path / "labels.jsonl"
@@ -26,10 +27,12 @@ def review(tmp_path):
 
 
 def _files(review_dir):
+    """Provide files for this test."""
     return sorted(review_dir.glob("*.json"))
 
 
 def _edit(path, change):
+    """Provide edit for this test."""
     data = json.loads(path.read_text(encoding="utf-8"))
     change(data)
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -43,6 +46,7 @@ def _poison_hints(path):
 
 
 def test_pristine_file_gets_fresh_hints(review) -> None:
+    """Verify pristine file gets fresh hints."""
     labels, review_dir = review
     target = _files(review_dir)[0]
     _poison_hints(target)
@@ -64,6 +68,7 @@ def test_pristine_file_gets_fresh_hints(review) -> None:
     ],
 )
 def test_file_with_review_work_is_byte_identical(review, reason, change) -> None:
+    """Verify file with review work is byte identical."""
     labels, review_dir = review
     target = _files(review_dir)[0]
     _poison_hints(target)
@@ -75,6 +80,7 @@ def test_file_with_review_work_is_byte_identical(review, reason, change) -> None
 
 
 def test_ticked_hint_is_never_discarded(review) -> None:
+    """Verify ticked hint is never discarded."""
     labels, review_dir = review
     target = _files(review_dir)[0]
     _edit(target, lambda d: d.__setitem__(HINTS, [
@@ -87,6 +93,7 @@ def test_ticked_hint_is_never_discarded(review) -> None:
 
 
 def test_untouched_export_is_not_rewritten(review) -> None:
+    """Verify untouched export is not rewritten."""
     labels, review_dir = review
     before = {p.name: p.read_bytes() for p in _files(review_dir)}
     records = refresh_hints(labels, review_dir)
@@ -95,6 +102,7 @@ def test_untouched_export_is_not_rewritten(review) -> None:
 
 
 def test_missing_file_is_written(review) -> None:
+    """Verify missing file is written."""
     labels, review_dir = review
     target = _files(review_dir)[0]
     target.unlink()
@@ -104,6 +112,7 @@ def test_missing_file_is_written(review) -> None:
 
 
 def test_pristine_rule_ignores_only_the_hint_list() -> None:
+    """Verify pristine rule ignores only the hint list."""
     fresh = {"id": "x", "reviewed": False, "drop": False, "notes": "", "label": {"a": 1},
              HINTS: [{"skill": "A", "where": "body", "add_to_gold": False}]}
     stale = {**fresh, HINTS: []}

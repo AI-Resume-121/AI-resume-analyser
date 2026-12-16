@@ -24,6 +24,7 @@ RESUME = "Skills\nPython, SQL and Docker\nExperience\nBuilt pipelines in Airflow
 # --- tagger: behaviour-identical to the scored configuration -------------------
 
 def test_tagger_decoding_matches_training() -> None:
+    """Verify tagger decoding matches training."""
     from training.eval_bio import merge_overlapping as train_merge
     from training.train_bio import decode_spans as train_decode
 
@@ -38,6 +39,7 @@ def test_tagger_decoding_matches_training() -> None:
 
 
 def test_tagger_windows_match_training_chunks() -> None:
+    """Verify tagger windows match training chunks."""
     from training.bio_dataset import chunk_document
 
     class Tok:
@@ -51,6 +53,7 @@ def test_tagger_windows_match_training_chunks() -> None:
 
 
 def test_tagger_without_checkpoint_is_unavailable(tmp_path) -> None:
+    """Verify tagger without checkpoint is unavailable."""
     for missing in (None, tmp_path / "absent"):
         extractor = TaggerExtractor(checkpoint=missing)
         assert not extractor.available()
@@ -78,6 +81,7 @@ def test_tagger_inference_matches_training_on_a_validation_document() -> None:
 # --- rule ---------------------------------------------------------------------
 
 def test_rule_mentions_are_verbatim_with_quotes() -> None:
+    """Verify rule mentions are verbatim with quotes."""
     mentions = RuleExtractor().extract(RESUME, "resume")
     names = {m.name for m in mentions}
     assert {"Python", "SQL", "Docker"} <= names
@@ -86,6 +90,7 @@ def test_rule_mentions_are_verbatim_with_quotes() -> None:
 
 
 def test_evidence_quote_stays_on_its_line() -> None:
+    """Verify evidence quote stays on its line."""
     text = "first line\nPython here\nlast line"
     start = text.index("Python")
     assert evidence_quote(text, start, start + 6) == "Python here"
@@ -94,10 +99,12 @@ def test_evidence_quote_stays_on_its_line() -> None:
 # --- the frozen few-shot prompt --------------------------------------------------
 
 def test_served_prompt_has_the_d26_fingerprints() -> None:
+    """Verify served prompt has the d26 fingerprints."""
     assert fewshot.fingerprints() == D26_FEWSHOT
 
 
 def test_served_prompt_equals_the_training_builder() -> None:
+    """Verify served prompt equals the training builder."""
     from data.gen.instruct_schema import read_jsonl
     from training.llm_fewshot import TRAIN_PATH, build_messages_fewshot, select_exemplars
 
@@ -111,9 +118,11 @@ def test_served_prompt_equals_the_training_builder() -> None:
 
 class FakeClient:
     def __init__(self, text="", model="deepseek/deepseek-v4.1-flash-1017", error=None):
+        """Initialize FakeClient with its inputs and dependencies."""
         self.text, self.model, self.error, self.sent = text, model, error, []
 
     def chat(self, messages, *, max_tokens):
+        """Provide chat for this test."""
         self.sent.append(messages)
         if self.error:
             raise self.error
@@ -122,22 +131,27 @@ class FakeClient:
 
 class FakeBudget:
     def __init__(self, exceeded=False):
+        """Initialize FakeBudget with its inputs and dependencies."""
         self.exceeded, self.recorded = exceeded, 0
 
     def reserve(self, worst_prompt_tokens, max_output_tokens):
+        """Provide reserve for this test."""
         if self.exceeded:
             from data.gen.spend_ledger import BudgetExceeded
             raise BudgetExceeded("cap")
 
     def record(self, *args):
+        """Provide record for this test."""
         self.recorded += 1
 
 
 def reply(*items) -> str:
+    """Provide reply for this test."""
     return json.dumps({"skills": [{"name": n, "quote": q} for n, q in items]})
 
 
 def test_llm_offsets_come_from_the_locator() -> None:
+    """Verify llm offsets come from the locator."""
     client = FakeClient(reply(("Python", "Python, SQL"), ("Airflow", "pipelines in Airflow")))
     mentions = LlmExtractor(client, FakeBudget()).extract(RESUME, "resume")
     assert [(m.name, RESUME[m.start:m.end]) for m in mentions] == [("Python", "Python"),
@@ -145,6 +159,7 @@ def test_llm_offsets_come_from_the_locator() -> None:
 
 
 def test_llm_ungrounded_items_are_dropped_and_counted() -> None:
+    """Verify llm ungrounded items are dropped and counted."""
     client = FakeClient(reply(("Kubernetes", "ran Kubernetes clusters"), ("SQL", "SQL")))
     extractor = LlmExtractor(client, FakeBudget())
     assert [m.name for m in extractor.extract(RESUME, "resume")] == ["SQL"]
@@ -152,6 +167,7 @@ def test_llm_ungrounded_items_are_dropped_and_counted() -> None:
 
 
 def test_llm_receives_scrubbed_text_only() -> None:
+    """Verify llm receives scrubbed text only."""
     client = FakeClient(reply(("Python", "Python")))
     document = "Jane Roe, jane.roe@example.com, +91 98765 43210\nSkills\nPython"
     LlmExtractor(client, FakeBudget()).extract(document, "resume")
@@ -168,11 +184,13 @@ def test_llm_receives_scrubbed_text_only() -> None:
     (FakeClient(reply(("Python", "Python")), model="other/model"), FakeBudget(), "family"),
 ])
 def test_llm_failures_make_the_backend_unavailable(client, budget, reason) -> None:
+    """Verify llm failures make the backend unavailable."""
     with pytest.raises(ExtractorUnavailable, match=reason):
         LlmExtractor(client, budget).extract(RESUME, "resume")
 
 
 def test_spend_cap_stops_before_the_call() -> None:
+    """Verify spend cap stops before the call."""
     client = FakeClient(reply(("Python", "Python")))
     with pytest.raises(ExtractorUnavailable):
         LlmExtractor(client, FakeBudget(exceeded=True)).extract(RESUME, "resume")
@@ -180,6 +198,7 @@ def test_spend_cap_stops_before_the_call() -> None:
 
 
 def test_parse_reply_accepts_fences_and_bare_lists() -> None:
+    """Verify parse reply accepts fences and bare lists."""
     assert parse_reply('```json\n{"skills": [{"name": "Go", "quote": "Go"}]}\n```') == [("Go", "Go")]
     assert parse_reply('[{"name": "SQL"}]') == [("SQL", "")]
     with pytest.raises(ValueError):
@@ -187,6 +206,7 @@ def test_parse_reply_accepts_fences_and_bare_lists() -> None:
 
 
 def test_locate_prefers_the_name_inside_its_quote() -> None:
+    """Verify locate prefers the name inside its quote."""
     text = "Python first.\nLater: wrote Python daily."
     start, end = locate(text, "Python", "wrote Python daily")
     assert start == text.index("wrote Python") + len("wrote ")

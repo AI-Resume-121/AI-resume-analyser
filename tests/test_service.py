@@ -28,6 +28,7 @@ JD = ("Data Engineer\n"
 
 class WordTokenizer:
     def __call__(self, text, add_special_tokens=False, return_offsets_mapping=True):
+        """Provide call for this test."""
         return {"offset_mapping": [(m.start(), m.end()) for m in re.finditer(r"\S+", text)]}
 
 
@@ -35,14 +36,17 @@ class StubEmbedder:
     tokenizer = WordTokenizer()
 
     def encode(self, texts):
+        """Provide encode for this test."""
         return [[1.0, 0.0] for _ in texts]
 
 
 class FakeClient:
     def __init__(self, error=None):
+        """Initialize FakeClient with its inputs and dependencies."""
         self.error, self.calls = error, 0
 
     def chat(self, messages, *, max_tokens):
+        """Provide chat for this test."""
         self.calls += 1
         if self.error:
             raise self.error
@@ -56,14 +60,17 @@ class FakeClient:
 
 class FakeBudget:
     def __init__(self, exceeded=False):
+        """Initialize FakeBudget with its inputs and dependencies."""
         self.exceeded = exceeded
 
     def reserve(self, *args):
+        """Provide reserve for this test."""
         if self.exceeded:
             from data.gen.spend_ledger import BudgetExceeded
             raise BudgetExceeded("cap")
 
     def record(self, *args):
+        """Provide record for this test."""
         pass
 
 
@@ -73,23 +80,27 @@ class FailingOnJob(RuleExtractor):
     name = "tagger"
 
     def extract(self, text, kind):
+        """Provide extract for this test."""
         if kind == "job":
             raise ExtractorUnavailable("simulated")
         return super().extract(text, kind)
 
 
 def backends(client=None, budget=None, tagger=None):
+    """Provide backends for this test."""
     return {"llm_fewshot": LlmExtractor(client, budget),
             "tagger": tagger or TaggerExtractor(checkpoint=None),
             "rule": RuleExtractor()}
 
 
 def run(extractor="rule", consent=True, **kw) -> AnalysisResult:
+    """Provide run for this test."""
     return analyze(RESUME, JD, extractor, consent_external=consent,
                    extractors=backends(**kw), embedder=StubEmbedder())
 
 
 def test_result_is_typed_and_complete() -> None:
+    """Verify result is typed and complete."""
     result = run()
     assert isinstance(result, AnalysisResult)
     assert result.extractor_used == "rule" and not result.fallback_used
@@ -101,6 +112,7 @@ def test_result_is_typed_and_complete() -> None:
 
 
 def test_matched_missing_extra_and_score() -> None:
+    """Verify matched missing extra and score."""
     result = run()
     matched = {m.name: m for m in result.matched}
     assert set(matched) == {"Python", "SQL", "Docker"}
@@ -114,12 +126,14 @@ def test_matched_missing_extra_and_score() -> None:
 
 
 def test_missing_skills_are_ranked_by_weight() -> None:
+    """Verify missing skills are ranked by weight."""
     missing = run().missing
     assert [(m.rank, m.name, m.weight) for m in missing] == [(1, "Kafka", 1.0), (2, "Kubernetes", 0.5)]
     assert all(m.jd_quote in JD for m in missing)
 
 
 def test_llm_success_uses_the_llm() -> None:
+    """Verify llm success uses the llm."""
     client = FakeClient()
     result = run("llm_fewshot", client=client, budget=FakeBudget())
     assert result.extractor_used == "llm_fewshot" and not result.fallback_used
@@ -133,6 +147,7 @@ def test_llm_success_uses_the_llm() -> None:
     (None, None, "not configured"),
 ])
 def test_llm_failure_falls_back_to_tagger_then_rule(client, budget, reason) -> None:
+    """Verify llm failure falls back to tagger then rule."""
     result = run("llm_fewshot", client=client, budget=budget)
     assert result.extractor_used == "rule" and result.fallback_used
     assert any(reason in w for w in result.warnings)
@@ -140,23 +155,27 @@ def test_llm_failure_falls_back_to_tagger_then_rule(client, budget, reason) -> N
 
 
 def test_spend_cap_fallback_makes_no_call() -> None:
+    """Verify spend cap fallback makes no call."""
     client = FakeClient()
     run("llm_fewshot", client=client, budget=FakeBudget(exceeded=True))
     assert client.calls == 0
 
 
 def test_a_backend_failing_on_the_jd_is_not_mixed_with_another() -> None:
+    """Verify a backend failing on the jd is not mixed with another."""
     result = run("tagger", tagger=FailingOnJob())
     assert result.extractor_used == "rule" and result.fallback_used
 
 
 def test_txt_upload_is_parsed_in_memory() -> None:
+    """Verify txt upload is parsed in memory."""
     upload = ResumeFile(RESUME.encode("utf-8"), "resume.txt")
     result = analyze(upload, JD, "rule", extractors=backends(), embedder=StubEmbedder())
     assert {m.name for m in result.matched} == {"Python", "SQL", "Docker"}
 
 
 def test_docx_upload_is_parsed_in_memory() -> None:
+    """Verify docx upload is parsed in memory."""
     import docx
 
     document = docx.Document()
@@ -177,12 +196,14 @@ BLANK_PDF = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
 
 
 def test_pdf_without_text_layer_is_a_clear_error() -> None:
+    """Verify pdf without text layer is a clear error."""
     with pytest.raises(DocumentError, match="no text layer"):
         analyze(ResumeFile(BLANK_PDF, "scan.pdf"), JD, "rule",
                 extractors=backends(), embedder=StubEmbedder())
 
 
 def test_empty_inputs_are_errors() -> None:
+    """Verify empty inputs are errors."""
     with pytest.raises(DocumentError):
         analyze(RESUME, "   ", "rule", extractors=backends(), embedder=StubEmbedder())
     with pytest.raises(DocumentError):
@@ -192,14 +213,17 @@ def test_empty_inputs_are_errors() -> None:
 
 
 def test_missing_semantic_model_degrades_to_coverage() -> None:
+    """Verify missing semantic model degrades to coverage."""
     from app.scoring import EmbedderUnavailable
 
     class Broken:
         @property
         def tokenizer(self):
+            """Provide tokenizer for this test."""
             raise EmbedderUnavailable("semantic model could not be loaded (OSError)")
 
         def encode(self, texts):
+            """Provide encode for this test."""
             raise AssertionError
 
     result = analyze(RESUME, JD, "rule", extractors=backends(), embedder=Broken())
@@ -209,12 +233,14 @@ def test_missing_semantic_model_degrades_to_coverage() -> None:
 
 
 def test_warnings_never_quote_the_documents() -> None:
+    """Verify warnings never quote the documents."""
     result = run("llm_fewshot", client=FakeClient(error=LlmCallFailed("x")), budget=FakeBudget())
     text = " ".join(result.warnings)
     assert "Asha" not in text and "Airflow" not in text
 
 
 def test_without_consent_no_llm_call_is_made() -> None:
+    """Verify without consent no llm call is made."""
     client = FakeClient()
     result = run("llm_fewshot", consent=False, client=client, budget=FakeBudget())
     assert client.calls == 0
@@ -223,6 +249,7 @@ def test_without_consent_no_llm_call_is_made() -> None:
 
 
 def test_names_as_written_with_canonical_label_for_the_tooltip() -> None:
+    """Verify names as written with canonical label for the tooltip."""
     result = run()
     python = next(m for m in result.matched if m.name == "Python")
     assert python.canonical_label and python.skill_id
@@ -230,6 +257,7 @@ def test_names_as_written_with_canonical_label_for_the_tooltip() -> None:
 
 
 def test_input_limits() -> None:
+    """Verify input limits."""
     from app.core.settings import AppSettings
 
     small = AppSettings(max_upload_bytes=10, max_jd_chars=20, max_resume_chars=30)
@@ -245,6 +273,7 @@ def test_input_limits() -> None:
 
 
 def test_pdf_page_cap(monkeypatch) -> None:
+    """Verify pdf page cap."""
     import app.service as service
     from app.core.settings import AppSettings
 
@@ -255,6 +284,7 @@ def test_pdf_page_cap(monkeypatch) -> None:
 
 
 def test_logs_carry_no_resume_or_jd_text(caplog) -> None:
+    """Verify logs carry no resume or jd text."""
     import logging
 
     secret_resume = RESUME + "Unique marker zebracorn-4471 lives in Pune.\n"

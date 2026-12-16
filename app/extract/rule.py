@@ -12,15 +12,18 @@ class RuleExtractor:
     name = "rule"
 
     def __init__(self, resources: SkillResources | None = None) -> None:
+        """Store optional skill resources for rule-based extraction."""
         self._resources = resources
 
     @property
     def resources(self) -> SkillResources:
+        """Load skill resources on first access."""
         if self._resources is None:
             self._resources = get_resources()
         return self._resources
 
     def extract(self, text: str, kind: DocumentKind) -> list[Mention]:
+        """Convert rule matches into ordered, quoted skill mentions."""
         rule = self.resources.rule
         prediction = rule.predict(text)
         mentions = [

@@ -79,10 +79,12 @@ class SuggestionResult:
 
 class Suggester(Protocol):
     def suggest(self, gaps: list[Gap], matched: list[Evidence], *, use_llm: bool) -> SuggestionResult:
+        """Produce suggestions for skill gaps using the available strategy."""
         ...
 
 
 def build_messages(gaps: list[Gap], matched: list[Evidence]) -> list[dict[str, str]]:
+    """Build a scrubbed prompt from missing skills and matched evidence."""
     payload = {
         "gaps": [{"skill_id": g.skill_id, "name": g.name,
                   "required": g.requirement == "must_have",
@@ -100,6 +102,7 @@ def prompt_fingerprint() -> str:
 
 def validate(reply_text: str, gaps: list[Gap]) -> tuple[list[SuggestionItem], list[str]]:
     """Valid items, and one short problem per invalid item (no reply text)."""
+    # Strip a Markdown fence and decode the first JSON object in the reply.
     cleaned = _FENCE.sub("", reply_text.strip())
     start = cleaned.find("{")
     if start < 0:
@@ -115,6 +118,7 @@ def validate(reply_text: str, gaps: list[Gap]) -> tuple[list[SuggestionItem], li
     valid: list[SuggestionItem] = []
     problems: list[str] = []
     seen: set[str] = set()
+    # Accept only one conditional, nonnumeric suggestion for each known gap.
     for index, item in enumerate(items):
         where = f"item {index}"
         if not isinstance(item, dict):
@@ -152,6 +156,7 @@ def template_for(gap: Gap) -> SuggestionItem:
 
 class TemplateSuggester:
     def suggest(self, gaps, matched, *, use_llm: bool = False) -> SuggestionResult:
+        """Produce suggestions for skill gaps using the available strategy."""
         if not gaps:
             return SuggestionResult((), "none")
         return SuggestionResult(tuple(template_for(g) for g in gaps), "template")
@@ -162,12 +167,14 @@ class LlmSuggester:
 
     def __init__(self, client: ChatClient | None, budget: Budget | None,
                  max_output_tokens: int = 1024, max_gaps: int = 8) -> None:
+        """Store the LLM client, budget, and suggestion limits."""
         self.client = client
         self.budget = budget
         self.max_output_tokens = max_output_tokens
         self.max_gaps = max_gaps
 
     def _call(self, messages) -> str:
+        """Reserve budget, call the LLM, record usage, and verify the model family."""
         worst = sum(len(m["content"]) for m in messages) // WORST_CASE_CHARS_PER_TOKEN
         self.budget.reserve(worst, self.max_output_tokens)
         reply = self.client.chat(messages, max_tokens=self.max_output_tokens)
@@ -178,12 +185,14 @@ class LlmSuggester:
         return reply.text
 
     def suggest(self, gaps, matched, *, use_llm: bool) -> SuggestionResult:
+        """Produce suggestions for skill gaps using the available strategy."""
         from data.gen.spend_ledger import BudgetExceeded
 
         gaps = list(gaps)[: self.max_gaps]
         if not gaps:
             return SuggestionResult((), "none")
         fallback = TemplateSuggester().suggest(gaps, matched)
+        # Always prepare a local fallback before risking a remote call.
         if not use_llm:
             return fallback
         if self.client is None or self.budget is None:
@@ -194,6 +203,7 @@ class LlmSuggester:
             attempts += 1
             valid, problems = validate(self._call(messages), gaps)
             if problems:
+                # Give the model one chance to repair a malformed response.
                 retry = messages + [{"role": "user", "content": (
                     "Your answer had these problems:\n- " + "\n- ".join(problems)
                     + "\nAnswer again with JSON only, one suggestion per gap.")}]
@@ -209,4 +219,5 @@ class LlmSuggester:
 
 
 def _with(result: SuggestionResult, warning: str) -> SuggestionResult:
+    """Copy a suggestion result with an added warning."""
     return SuggestionResult(result.items, result.source, result.attempts, result.dropped, warning)

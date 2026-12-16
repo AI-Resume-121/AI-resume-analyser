@@ -111,6 +111,7 @@ class GatewayClient:
         timeout: float = DEFAULT_TIMEOUT,
         purpose: str = "training",
     ) -> None:
+        """Initialize GatewayClient with its inputs and dependencies."""
         self.settings = settings or get_gateway_settings()
         self.cache_dir = cache_dir
         self.timeout = timeout

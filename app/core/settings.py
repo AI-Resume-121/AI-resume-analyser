@@ -71,6 +71,7 @@ class AppSettings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_scoring_configuration(self) -> "AppSettings":
+        """Validate score weights and chunk overlap constraints."""
         if not isclose(self.score_alpha + self.score_beta, 1.0, rel_tol=0, abs_tol=1e-9):
             raise ValueError("APP_SCORE_ALPHA and APP_SCORE_BETA must sum to 1")
         if self.chunk_overlap >= self.chunk_tokens:

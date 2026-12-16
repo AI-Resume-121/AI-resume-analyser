@@ -48,6 +48,7 @@ def parse_reply(text: str) -> list[tuple[str, str]]:
     if not isinstance(items, list):
         raise ValueError("reply has no skills list")
     pairs = []
+    # Ignore malformed items while preserving valid skill and quote pairs.
     for item in items:
         if not isinstance(item, dict):
             continue
@@ -75,6 +76,7 @@ class LlmExtractor:
     def __init__(self, client: ChatClient | None, budget: Budget | None,
                  resources: SkillResources | None = None,
                  max_output_tokens: int | None = None) -> None:
+        """Store LLM dependencies and extraction output limits."""
         self.client = client
         self.budget = budget
         self._resources = resources
@@ -83,12 +85,14 @@ class LlmExtractor:
         self.last_ungrounded = 0
 
     def extract(self, text: str, kind: DocumentKind) -> list[Mention]:
+        """Extract grounded skill mentions through the budgeted LLM gateway."""
         from data.gen.spend_ledger import BudgetExceeded
 
         if self.client is None:
             raise ExtractorUnavailable("LLM gateway not configured")
         if self.budget is None:
             raise ExtractorUnavailable("no spend budget configured")
+        # Remove detectable personal information before constructing the remote prompt.
         sent = scrub(text).text
         messages = fewshot.build_messages(kind, sent)
         worst = sum(len(m["content"]) for m in messages) // WORST_CASE_CHARS_PER_TOKEN
@@ -111,6 +115,7 @@ class LlmExtractor:
         resources = self._resources or get_resources()
         mentions: dict[tuple[int, int], Mention] = {}
         self.last_ungrounded = 0
+        # Ground every returned item in the original text and deduplicate by span.
         for name, quote in pairs:
             span = locate(text, name, quote)
             if span is None:

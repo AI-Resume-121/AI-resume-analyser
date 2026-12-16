@@ -21,6 +21,7 @@ from data.gen.label_splitter import (
 
 
 def _skill(name: str, document: str, **extra) -> dict:
+    """Provide skill for this test."""
     start = document.index(name)
     return {
         "name": name,
@@ -37,12 +38,14 @@ def _skill(name: str, document: str, **extra) -> dict:
 
 
 def test_two_skill_compound_becomes_two_skills() -> None:
+    """Verify two skill compound becomes two skills."""
     document = "Skills: JavaScript/TypeScript and Docker"
     parts = split_skill(_skill("JavaScript/TypeScript", document))
     assert [p["name"] for p in parts] == ["JavaScript", "TypeScript"]
 
 
 def test_split_spans_still_quote_the_document() -> None:
+    """Verify split spans still quote the document."""
     document = "Skills: JavaScript/TypeScript and Docker"
     for part in split_skill(_skill("JavaScript/TypeScript", document)):
         span = part["evidence_span"]
@@ -50,6 +53,7 @@ def test_split_spans_still_quote_the_document() -> None:
 
 
 def test_split_spans_lie_inside_the_original_span() -> None:
+    """Verify split spans lie inside the original span."""
     document = "Tools: AWS (EC2, S3, Lambda, EKS) in production"
     original = _skill("AWS (EC2, S3, Lambda, EKS)", document)
     o = original["evidence_span"]
@@ -59,6 +63,7 @@ def test_split_spans_lie_inside_the_original_span() -> None:
 
 
 def test_five_way_compound_splits_fully() -> None:
+    """Verify five way compound splits fully."""
     document = "Tools: AWS (EC2, S3, Lambda, EKS) in production"
     parts = split_skill(_skill("AWS (EC2, S3, Lambda, EKS)", document))
     assert [p["name"] for p in parts] == ["AWS", "EC2", "S3", "Lambda", "EKS"]
@@ -96,6 +101,7 @@ def test_canonical_id_is_cleared_for_split_parts() -> None:
 
 
 def test_requirement_and_section_are_inherited() -> None:
+    """Verify requirement and section are inherited."""
     document = "Required: JavaScript/TypeScript"
     original = _skill("JavaScript/TypeScript", document, requirement="must_have",
                       section="requirements", cue="Required:")
@@ -110,6 +116,7 @@ def test_requirement_and_section_are_inherited() -> None:
 
 @pytest.mark.parametrize("name", ["CI/CD", "GNU/Linux", "A/B testing", "TCP/IP"])
 def test_genuine_single_concepts_are_untouched(name: str) -> None:
+    """Verify genuine single concepts are untouched."""
     document = f"Skills: {name} and more"
     assert split_skill(_skill(name, document)) == [_skill(name, document)]
 
@@ -134,6 +141,7 @@ def test_disjunctions_are_never_split(name: str) -> None:
 
 
 def test_unknown_name_is_untouched() -> None:
+    """Verify unknown name is untouched."""
     document = "Skills: Rust and Go"
     assert split_skill(_skill("Rust", document))[0]["name"] == "Rust"
 
@@ -156,6 +164,7 @@ def test_part_absent_from_the_span_is_dropped_not_guessed() -> None:
 
 
 def test_the_two_lists_do_not_overlap() -> None:
+    """Verify the two lists do not overlap."""
     assert not set(SPLITS) & KEEP_WHOLE
 
 
@@ -163,6 +172,7 @@ def test_the_two_lists_do_not_overlap() -> None:
 
 
 def test_split_output_reports_net_growth() -> None:
+    """Verify split output reports net growth."""
     document = "Skills: JavaScript/TypeScript, Git/GitHub, Python"
     output = {
         "schema_version": "1.0",
@@ -208,6 +218,7 @@ def test_corpus_compound_candidates_are_all_classified() -> None:
 
 
 def test_finds_a_skill_the_gold_label_omits(taxonomy, alias_map) -> None:
+    """Verify finds a skill the gold label omits."""
     from app.skills.unlabelled import build_vocabulary, find_unlabelled
 
     vocab = build_vocabulary(taxonomy, alias_map)
@@ -242,6 +253,7 @@ def test_a_concept_already_in_gold_is_never_reported(taxonomy, alias_map) -> Non
 
 
 def test_a_match_inside_a_gold_span_is_not_an_extra(taxonomy, alias_map) -> None:
+    """Verify a match inside a gold span is not an extra."""
     from app.skills.unlabelled import build_vocabulary, find_unlabelled
 
     vocab = build_vocabulary(taxonomy, alias_map)
@@ -291,6 +303,7 @@ def test_job_title_mention_is_marked_not_body(taxonomy, alias_map) -> None:
 
 
 def test_body_mention_is_marked_likely_real(taxonomy, alias_map) -> None:
+    """Verify body mention is marked likely real."""
     from app.skills.unlabelled import build_vocabulary, find_unlabelled
 
     vocab = build_vocabulary(taxonomy, alias_map)
@@ -312,6 +325,7 @@ def test_short_vocabulary_entries_are_skipped(taxonomy, alias_map) -> None:
 
 
 def test_longer_skills_are_searched_first(taxonomy, alias_map) -> None:
+    """Verify longer skills are searched first."""
     from app.skills.unlabelled import build_vocabulary
 
     lengths = [len(s) for s, _, _ in build_vocabulary(taxonomy, alias_map)]

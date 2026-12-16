@@ -134,6 +134,7 @@ def macro_prf(
 def per_document_f1(
     gold_sets: dict[str, set[str]], predicted_sets: dict[str, set[str]]
 ) -> dict[str, float]:
+    """Calculate F1 for each gold document against its predictions."""
     return {
         key: set_prf(gold, predicted_sets.get(key, set()))[2]
         for key, gold in gold_sets.items()
@@ -215,6 +216,7 @@ def main() -> int:  # noqa: C901
 
     def run_config(name: str, note: str, baseline: RuleBaseline,
                    gold_filter=None) -> None:
+        """Evaluate one configuration against filtered gold labels."""
         gold = {
             key: ({identifier for identifier in value if gold_filter(identifier)}
                   if gold_filter else value)

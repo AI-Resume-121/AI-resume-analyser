@@ -198,6 +198,7 @@ class SpendLedger:
     _run_costs: list[Decimal] = field(default_factory=list, repr=False)
 
     def __post_init__(self) -> None:
+        """Initialize derived fields after SpendLedger is created."""
         self.load()
 
     def load(self) -> None:

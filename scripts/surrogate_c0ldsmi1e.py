@@ -155,6 +155,7 @@ def main() -> int:
         write_jsonl(examples, TARGET)
 
     def rate(counter: Counter[str], key: str) -> str:
+        """Format a finding count as a per-document rate."""
         return f"{counter[key] / max(len(examples), 1):.2f}/doc"
 
     print(f"documents: {len(examples)}")

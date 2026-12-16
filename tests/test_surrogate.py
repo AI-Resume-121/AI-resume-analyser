@@ -44,16 +44,19 @@ B.Tech in Computer Science, Anna University, graduated 2019
 
 @pytest.fixture(scope="module")
 def nlp():
+    """Provide nlp for this test."""
     return spacy.load("en_core_web_sm")
 
 
 @pytest.fixture(scope="module")
 def guard(taxonomy, alias_map) -> list[str]:
+    """Provide guard for this test."""
     return build_skill_guard(taxonomy, alias_map)
 
 
 @pytest.fixture(scope="module")
 def result(guard, nlp):
+    """Provide result for this test."""
     return substitute(RESUME, guard, nlp=nlp)
 
 
@@ -75,6 +78,7 @@ def test_skill_mentions_survive_substitution(result, skill: str) -> None:
 
 
 def test_every_skill_in_the_document_survives(guard, result) -> None:
+    """Verify every skill in the document survives."""
     for surface in guard:
         if surface in RESUME:
             assert surface in result.text, f"{surface!r} was substituted away"
@@ -95,6 +99,7 @@ def test_structural_vocabulary_survives(result, structural: str) -> None:
 
 
 def test_protected_spans_cover_the_skills_section(guard) -> None:
+    """Verify protected spans cover the skills section."""
     spans = protected_spans(RESUME, guard)
     assert spans
     covered = {RESUME[s:e] for s, e in spans}
@@ -105,6 +110,7 @@ def test_protected_spans_cover_the_skills_section(guard) -> None:
 
 
 def test_employment_durations_are_unchanged(result) -> None:
+    """Verify employment durations are unchanged."""
     before = [
         (r.start, r.end) for r in find_year_ranges(RESUME) if not r.on_education_line
     ]
@@ -120,7 +126,9 @@ def test_employment_durations_are_unchanged(result) -> None:
 
 
 def test_computed_experience_years_is_unchanged(result) -> None:
+    """Verify computed experience years is unchanged."""
     def total(text: str) -> int:
+        """Provide total for this test."""
         return sum(
             (r.end or 0) - r.start
             for r in find_year_ranges(text)
@@ -144,6 +152,7 @@ def test_every_date_moved_by_the_same_offset(result) -> None:
 
 
 def test_year_shift_is_never_zero_and_is_deterministic() -> None:
+    """Verify year shift is never zero and is deterministic."""
     assert year_shift_for(RESUME) != 0
     assert year_shift_for(RESUME) == year_shift_for(RESUME)
 
@@ -160,6 +169,7 @@ def test_quantities_are_not_shifted_as_dates(guard) -> None:
 
 
 def test_one_real_value_maps_to_one_fake_value(guard, nlp) -> None:
+    """Verify one real value maps to one fake value."""
     text = "Priya Nair\n\nReferences: Priya Nair can be reached via the office.\n"
     out = substitute(text, guard, nlp=nlp).text
     names = re.findall(r"\b[A-Z][a-z]+ [A-Z][a-z]+\b", out)
@@ -174,6 +184,7 @@ def test_distinct_values_get_distinct_surrogates(guard, nlp) -> None:
 
 
 def test_substitution_is_deterministic(guard, nlp) -> None:
+    """Verify substitution is deterministic."""
     assert substitute(RESUME, guard, nlp=nlp).text == substitute(RESUME, guard, nlp=nlp).text
 
 
@@ -194,16 +205,19 @@ def test_surrogates_differ_between_documents(guard, nlp) -> None:
     ["Priya Nair", "priya.nair@realmail.com", "98765", "Brigade Road", "560001"],
 )
 def test_structured_identifiers_are_removed(result, identifier: str) -> None:
+    """Verify structured identifiers are removed."""
     assert identifier not in result.text
 
 
 def test_substituted_email_is_a_reserved_domain(result) -> None:
+    """Verify substituted email is a reserved domain."""
     from data.gen.placeholders import email_violations
 
     assert email_violations(result.text) == []
 
 
 def test_substituted_phone_is_a_placeholder(result) -> None:
+    """Verify substituted phone is a placeholder."""
     from data.gen.placeholders import phone_violations
 
     assert phone_violations(result.text) == []
@@ -219,6 +233,7 @@ def test_counts_are_reported_without_text(result) -> None:
 
 
 def _local_example():
+    """Provide local example for this test."""
     from data.gen.generate_templated import generate
 
     example = generate(1, seed=11)[0]
@@ -227,6 +242,7 @@ def _local_example():
 
 
 def test_local_only_is_blocked_without_human_clearance() -> None:
+    """Verify local only is blocked without human clearance."""
     from app.llm.guards import LocalOnlyViolation, assert_no_local_only, is_sendable
 
     example = _local_example()
@@ -236,6 +252,7 @@ def test_local_only_is_blocked_without_human_clearance() -> None:
 
 
 def test_human_cleared_allows_sending() -> None:
+    """Verify human cleared allows sending."""
     from app.llm.guards import assert_no_local_only, is_sendable
 
     example = _local_example()
@@ -255,6 +272,7 @@ def test_surrogate_substitution_alone_does_not_clear_a_document(guard, nlp) -> N
 
 
 def test_partition_treats_cleared_documents_as_sendable() -> None:
+    """Verify partition treats cleared documents as sendable."""
     from app.llm.guards import partition_sendable
 
     blocked, cleared = _local_example(), _local_example()

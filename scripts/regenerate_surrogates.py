@@ -62,6 +62,7 @@ def text_hashes(path: Path) -> dict[str, str]:
 
 
 def stamp(path: Path) -> str:
+    """Format a file's modification time for the report."""
     return datetime.fromtimestamp(path.stat().st_mtime).isoformat(timespec="minutes")
 
 

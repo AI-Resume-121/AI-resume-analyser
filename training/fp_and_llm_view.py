@@ -81,6 +81,7 @@ def main() -> int:  # noqa: C901
     ids = {s.skill_id for s in taxonomy.skills}
 
     def key_of(text: str) -> str:
+        """Map a skill surface to its canonical key."""
         return canonical_key(text, alias_map, table)
 
     rows = read_jsonl(SPLIT_DIR / "val.jsonl")
@@ -140,6 +141,7 @@ def main() -> int:  # noqa: C901
     print("=" * 76)
 
     def fp_table(hits_by_doc) -> tuple[Counter[str], dict[str, set[str]]]:
+        """Count false positives by skill and affected document."""
         counts: Counter[str] = Counter()
         docs: dict[str, set[str]] = defaultdict(set)
         for doc in sorted(freeform):
@@ -208,6 +210,7 @@ def main() -> int:  # noqa: C901
     print("=" * 76)
 
     def only(sets: dict[str, set[str]]) -> dict[str, set[str]]:
+        """Restrict document skill sets to selected IDs."""
         return {d: {k for k in ks if k in ids} for d, ks in sets.items()}
 
     g = only(gold)

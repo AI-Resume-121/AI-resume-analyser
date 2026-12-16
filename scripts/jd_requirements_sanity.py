@@ -29,6 +29,7 @@ TEXT_COLUMNS = ("Long Description", "description", "Description")
 
 
 def main() -> int:
+    """Run the jd requirements sanity command-line workflow."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--count", type=int, default=30)
     parser.add_argument("--seed", type=int, default=11)

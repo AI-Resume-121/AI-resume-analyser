@@ -76,15 +76,18 @@ class Lexicon:
     """Union rule matcher plus the canonical-key function, built once."""
 
     def __init__(self) -> None:
+        """Initialize Lexicon with its inputs and dependencies."""
         taxonomy, alias_map = load_taxonomy(), load_alias_map()
         self.table = scoring_table(taxonomy, alias_map)
         self.alias_map = alias_map
         self.rule = RuleBaseline(taxonomy, alias_map)
 
     def key_of(self, text: str) -> str:
+        """Map a skill surface to its canonical key."""
         return canonical_key(text, self.alias_map, self.table)
 
     def mentions(self, text: str) -> list[tuple[int, int, str]]:
+        """Return rule-matched skill spans and canonical keys."""
         pred = self.rule.predict(text)
         return [(start, end, self.rule.surface_table[surface])
                 for (start, end), surface in zip(pred.spans, pred.surfaces)]
@@ -159,6 +162,7 @@ def chunk_ids(example_id: str, input_ids, offsets, label_ids, tokenizer,
 
 
 def convert_train_v2(rows, tokenizer, lexicon: Lexicon) -> tuple[list[BioChunk], ChangeCounts]:
+    """Convert training chunks using the revised masking rules."""
     surfaces = build_surface_index()
     counts = ChangeCounts()
     out: list[BioChunk] = []
@@ -186,6 +190,7 @@ def convert_train_v2(rows, tokenizer, lexicon: Lexicon) -> tuple[list[BioChunk],
 
 
 def report_counts(counts: ChangeCounts) -> dict[str, object]:
+    """Print counts of changed token labels and masked mentions."""
     print(f"train documents {counts.documents}, tokens {counts.tokens}")
     print(f"  O -> -100       : {counts.o_to_ignore} tokens "
           f"({counts.o_to_ignore / max(counts.tokens, 1):.2%}); {counts.mentions_masked} mentions")
@@ -201,6 +206,7 @@ def report_counts(counts: ChangeCounts) -> dict[str, object]:
 
 
 def main() -> int:  # noqa: C901
+    """Run the train bio v2 command-line workflow."""
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--seeds", type=int, nargs="+", default=[11, 22, 33])
@@ -227,6 +233,7 @@ def main() -> int:  # noqa: C901
     original = train_bio.load_chunks
 
     def load_chunks(split, tok, config):
+        """Use converted training chunks while preserving other splits."""
         return train_chunks if split == "train" else original(split, tok, config)
 
     val_rows = read_jsonl(SPLIT_DIR / "val.jsonl")

@@ -138,6 +138,7 @@ class Section:
 def _match_heading(line: str) -> tuple[SectionKind, str] | None:
     """Return the section kind if ``line`` is a heading, else None."""
     stripped = line.strip()
+    # Length and sentence punctuation screen out ordinary prose before regex matching.
     if not stripped or len(stripped) > MAX_HEADING_CHARS:
         return None
     if _SENTENCE_END_RE.search(stripped):

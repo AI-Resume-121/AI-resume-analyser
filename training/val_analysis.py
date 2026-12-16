@@ -85,12 +85,14 @@ def tagger_spans(args, val_rows) -> dict[str, dict[str, list[list[int]]]]:
 
 
 def rule(text: str) -> None:
+    """Print a section heading with separator lines."""
     print("=" * 76)
     print(text)
     print("=" * 76)
 
 
 def bootstrap_row(label: str, result: dict) -> None:
+    """Print one bootstrap comparison with its confidence interval."""
     unit_n = result.get("clusters", result.get("documents"))
     print(f"  {label:34} n={unit_n:3}  diff {result['observed_difference']:+.4f}  "
           f"95% CI [{result['low']:+.4f}, {result['high']:+.4f}]  "
@@ -122,6 +124,7 @@ def main() -> int:  # noqa: C901
             surface_to_id.setdefault(canonical_form(display), skill.skill_id)
 
     def key_of(text: str) -> str:
+        """Canonicalize a skill label for evaluation."""
         return canonicalise(text, alias_map, surface_to_id)
 
     val_rows = read_jsonl(SPLIT_DIR / "val.jsonl")
@@ -150,10 +153,12 @@ def main() -> int:  # noqa: C901
     oracle_sets = {doc: oracle.predict_ids(by_id[doc].input) for doc in gold}
 
     def tagger_seed_mean_f1(docs: set[str]) -> dict[str, float]:
+        """Average per-document tagger F1 across seeds."""
         return {doc: statistics.fmean(set_prf(gold[doc], s[doc])[2] for s in tagger_sets)
                 for doc in docs}
 
     def subset(mapping: dict, docs: set[str]) -> dict:
+        """Restrict a mapping to the selected documents."""
         return {k: v for k, v in mapping.items() if k in docs}
 
     results: dict[str, object] = {"split": "val", "seeds": seeds}
@@ -279,6 +284,7 @@ def main() -> int:  # noqa: C901
             group = entries_by_key[(doc, key)]
 
             def invalid(entry: dict) -> bool:
+                """Detect an evidence span outside or inconsistent with its document."""
                 span = entry["evidence_span"]
                 s, e = span["start"], span["end"]
                 return not (0 <= s < e <= len(document)) or document[s:e] != span["text"]

@@ -14,6 +14,7 @@ from app.service import DocumentError, ResumeFile, analyze, read_resume
 
 @pytest.fixture(autouse=True)
 def seed_only(monkeypatch, tmp_path):
+    """Provide seed only for this test."""
     monkeypatch.setattr(taxonomy, "ESCO_CSV_PATH", tmp_path / "not-present.csv")
     resources.get_resources.cache_clear()
     try:
@@ -23,11 +24,13 @@ def seed_only(monkeypatch, tmp_path):
 
 
 def offline(resume, jd):
+    """Provide offline for this test."""
     return analyze(resume, jd, "rule", settings=AppSettings(offline_demo=True))
 
 
 @pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16", "utf-32", "cp1252"])
 def test_text_encodings_use_correct_skill_boundaries(encoding):
+    """Verify text encodings use correct skill boundaries."""
     resume = ResumeFile("Skills: Python — SQL".encode(encoding), "sample.TXT")
     result = offline(resume, "Required: Python, SQL")
     assert result.score == 1
@@ -35,6 +38,7 @@ def test_text_encodings_use_correct_skill_boundaries(encoding):
 
 
 def test_docx_manual_break_and_tab_separate_skills():
+    """Verify docx manual break and tab separate skills."""
     document = docx.Document()
     p = document.add_paragraph()
     p.add_run("Python").add_break()
@@ -47,6 +51,7 @@ def test_docx_manual_break_and_tab_separate_skills():
 
 
 def test_aliases_and_duplicates_do_not_inflate_weighted_coverage():
+    """Verify aliases and duplicates do not inflate weighted coverage."""
     result = offline(
         "Skills: PostgreSQL, K8s, Kubernetes\nExperience: Deployed a Python service to K8s.",
         "Required: PostgreSQL, Python\nNice to have: Kubernetes, Docker",
@@ -65,6 +70,7 @@ def test_aliases_and_duplicates_do_not_inflate_weighted_coverage():
     ],
 )
 def test_offline_score_boundaries(resume, jd, expected, matched, missing):
+    """Verify offline score boundaries."""
     result = offline(resume, jd)
     assert result.score == expected
     assert result.components.semantic is None
@@ -73,6 +79,7 @@ def test_offline_score_boundaries(resume, jd, expected, matched, missing):
 
 
 def test_upload_at_size_limit_and_one_byte_over():
+    """Verify upload at size limit and one byte over."""
     settings = AppSettings(max_upload_bytes=6)
     assert read_resume(ResumeFile(b"Python", "resume.txt"), settings) == "Python"
     with pytest.raises(DocumentError, match="larger than"):
@@ -80,6 +87,7 @@ def test_upload_at_size_limit_and_one_byte_over():
 
 
 def test_pasted_text_at_character_limit_and_one_over():
+    """Verify pasted text at character limit and one over."""
     settings = AppSettings(max_resume_chars=6)
     assert read_resume("Python", settings) == "Python"
     with pytest.raises(DocumentError, match="longer than"):
@@ -87,6 +95,7 @@ def test_pasted_text_at_character_limit_and_one_over():
 
 
 def test_job_text_at_character_limit_and_one_over():
+    """Verify job text at character limit and one over."""
     settings = AppSettings(offline_demo=True, max_jd_chars=6)
     assert analyze("Python", "Python", settings=settings).score == 1
     with pytest.raises(DocumentError, match="job description is longer"):
@@ -103,11 +112,13 @@ def test_job_text_at_character_limit_and_one_over():
     ],
 )
 def test_bad_upload_has_a_friendly_error(data, name, error):
+    """Verify bad upload has a friendly error."""
     with pytest.raises(DocumentError, match=error):
         offline(ResumeFile(data, name), "Required: Python")
 
 
 def test_zip_is_not_treated_as_plain_text():
+    """Verify zip is not treated as plain text."""
     f = BytesIO()
     with ZipFile(f, "w") as z:
         z.writestr("notes.txt", "Python")
@@ -126,16 +137,19 @@ def test_zip_is_not_treated_as_plain_text():
     ],
 )
 def test_invalid_settings_are_rejected_before_analysis(options):
+    """Verify invalid settings are rejected before analysis."""
     with pytest.raises(ValidationError):
         AppSettings(**options)
 
 
 def test_valid_nondefault_settings_and_zero_overlap():
+    """Verify valid nondefault settings and zero overlap."""
     assert AppSettings(score_alpha=0.2, score_beta=0.8, chunk_overlap=0).chunk_overlap == 0
 
 
 def pdf_with_pages(count):
     # Tiny vector PDF with embedded text and no third-party test fixture.
+    """Provide pdf with pages for this test."""
     pages = [4 + i for i in range(count)]
     stream = b"BT /F1 12 Tf 30 700 Td (Skills: Python and SQL) Tj ET"
     kids = " ".join(f"{i} 0 R" for i in pages)
@@ -166,12 +180,14 @@ def pdf_with_pages(count):
 
 
 def test_pdf_text_extraction_at_exact_page_cap():
+    """Verify pdf text extraction at exact page cap."""
     result = offline(ResumeFile(pdf_with_pages(10), "resume.pdf"), "Required: Python, SQL")
     assert result.score == 1
     assert len(result.matched) == 2
 
 
 def test_mislabeled_pdf_still_enforces_page_cap():
+    """Verify mislabeled pdf still enforces page cap."""
     resume = ResumeFile(pdf_with_pages(11), "resume.txt")
     with pytest.raises(DocumentError, match="PDF has 11 pages; the limit is 10"):
         offline(resume, "Required: Python")
@@ -186,6 +202,7 @@ def test_mislabeled_pdf_still_enforces_page_cap():
     ],
 )
 def test_streamlit_form_rejects_incomplete_submissions(monkeypatch, source, resume, jd, error):
+    """Verify streamlit form rejects incomplete submissions."""
     from pathlib import Path
 
     from app.core.settings import get_app_settings

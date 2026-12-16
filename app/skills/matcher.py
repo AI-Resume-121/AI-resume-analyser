@@ -59,6 +59,7 @@ class SurfaceMatch:
 
     @property
     def length(self) -> int:
+        """Return the matched surface span length in characters."""
         return self.end - self.start
 
 
@@ -97,6 +98,7 @@ class SurfaceIndex:
             else ((surface, "") for surface in surfaces)
         )
         index = cls()
+        # Count skipped long surfaces so recall limits remain visible to callers.
         for surface, skill_id in pairs:
             normalised = canonical_form(surface)
             if not normalised:
@@ -162,6 +164,7 @@ def _drop_nested(matches: list[SurfaceMatch]) -> list[SurfaceMatch]:
     ordered = sorted(matches, key=lambda m: (m.start, -m.length))
     kept: list[SurfaceMatch] = []
     reach = -1
+    # Earlier, longer matches own their covered range.
     for match in ordered:
         if match.end <= reach:
             continue

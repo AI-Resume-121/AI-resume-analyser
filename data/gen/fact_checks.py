@@ -65,6 +65,7 @@ class YearRange:
 
     @property
     def is_open_ended(self) -> bool:
+        """Report whether this date range has no end date."""
         return self.end is None
 
 

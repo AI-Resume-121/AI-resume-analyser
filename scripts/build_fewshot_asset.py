@@ -34,6 +34,7 @@ D26_FINGERPRINTS = {"resume": "0e3264948985629c", "job": "37b89a2e7df2dca7"}
 
 
 def main() -> int:
+    """Run the build fewshot asset command-line workflow."""
     chosen = select_exemplars(read_jsonl(TRAIN_PATH))
     payload = {
         "prompt_version": "v2",

@@ -65,6 +65,7 @@ class Stage:
     reducible: bool
 
     def cost(self, price: ModelPrice, overhead: Decimal) -> Decimal:
+        """Estimate this plan's cost from call count and token pricing."""
         return Decimal(self.calls) * price.cost_inr(
             self.prompt_tokens, self.output_tokens, overhead_inr=overhead
         )

@@ -50,6 +50,7 @@ def audit(example: InstructExample, index) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
 
     def add(kind: str, message: str) -> None:
+        """Group an audit message under its finding category."""
         out.setdefault(kind, []).append(message)
 
     document = example.input

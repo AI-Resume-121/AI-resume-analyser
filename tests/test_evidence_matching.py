@@ -52,6 +52,7 @@ def _metric_says_grounded(document: str, quote: str) -> bool:
 
 @pytest.mark.parametrize(("document", "quote", "expected"), CASES)
 def test_locator_and_metric_agree(document: str, quote: str, expected: bool) -> None:
+    """Verify locator and metric agree."""
     located = bool(find_evidence(document, quote))
     assert located is expected
     assert evidence_occurs(document, quote) is expected
@@ -70,6 +71,7 @@ def test_generator_alias_uses_the_same_rule(document: str, quote: str, expected:
 
 
 def test_generator_exception_is_the_canonical_one() -> None:
+    """Verify generator exception is the canonical one."""
     assert SpanNotFound is EvidenceNotFound
 
 
@@ -84,15 +86,18 @@ def test_metric_rejects_evidence_quoting_a_word_fragment() -> None:
 
 def test_reflowed_quote_is_still_grounded() -> None:
     # Penalise invention, not formatting.
+    """Verify reflowed quote is still grounded."""
     assert _metric_says_grounded("Built with\nPython daily", "Built with Python")
 
 
 def test_strictest_strategy_wins_when_several_match() -> None:
+    """Verify strictest strategy wins when several match."""
     document = "python scripts, then Python services"
     assert locate_evidence(document, "Python")[0] == document.index("Python")
 
 
 def test_near_disambiguates_repeated_quotes() -> None:
+    """Verify near disambiguates repeated quotes."""
     document = "Python here. Later: Python again."
     assert locate_evidence(document, "Python", near=25)[0] == 20
     assert locate_evidence(document, "Python", near=0)[0] == 0
@@ -100,21 +105,25 @@ def test_near_disambiguates_repeated_quotes() -> None:
 
 @pytest.mark.parametrize("name", ["C", "R", "Go", " c "])
 def test_short_skills_are_flagged(name: str) -> None:
+    """Verify short skills are flagged."""
     assert is_short_skill(name)
 
 
 @pytest.mark.parametrize("name", ["C++", "SQL", "Python", "C#"])
 def test_normal_skills_are_not_flagged(name: str) -> None:
+    """Verify normal skills are not flagged."""
     assert not is_short_skill(name)
 
 
 def test_short_skills_stay_case_sensitive() -> None:
+    """Verify short skills stay case sensitive."""
     assert len("R") < MIN_CASE_INSENSITIVE_CHARS
     assert not evidence_occurs("an r-value and a c-string", "R")
     assert evidence_occurs("statistics in R and Python", "R")
 
 
 def test_empty_quote_matches_nothing() -> None:
+    """Verify empty quote matches nothing."""
     assert find_evidence("anything", "   ") == []
     with pytest.raises(EvidenceNotFound):
         locate_evidence("anything", "")

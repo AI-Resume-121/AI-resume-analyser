@@ -44,11 +44,13 @@ SEED = 11
 
 
 def nearest_rank(values: list[float], quantile: float) -> float:
+    """Calculate a nearest-rank quantile from latency samples."""
     ordered = sorted(values)
     return ordered[max(1, math.ceil(quantile * len(ordered))) - 1]
 
 
 def describe(seconds: list[float]) -> dict[str, float]:
+    """Summarize latency samples with mean, median, p95, and maximum."""
     return {"documents": len(seconds), "mean_s": statistics.fmean(seconds),
             "median_s": statistics.median(seconds),
             "p95_s": nearest_rank(seconds, 0.95), "max_s": max(seconds)}
@@ -96,6 +98,7 @@ def worker(threads: int) -> dict:
     load_s = time.perf_counter() - began
 
     def infer(document: str, doc_id: str) -> set[tuple[int, int]]:
+        """Tokenize, batch, and run model inference for one document."""
         ids, offsets, labels, _ = label_document(document, [], tokenizer)
         chunks = chunk_document(doc_id, ids, offsets, labels, tokenizer)
         batch = collate(chunks, tokenizer.pad_token_id)
@@ -129,6 +132,7 @@ def worker(threads: int) -> dict:
 
 
 def time_baseline() -> dict[str, float]:
+    """Measure the rule baseline's runtime on the document set."""
     from app.skills.normalizer import load_alias_map
     from app.skills.rule_baseline import RuleBaseline
     from app.skills.taxonomy import load_taxonomy

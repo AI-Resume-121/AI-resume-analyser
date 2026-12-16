@@ -25,6 +25,7 @@ from training.bio_dataset import (
 
 @pytest.fixture(scope="module")
 def tokenizer():
+    """Provide tokenizer for this test."""
     from transformers import AutoTokenizer
 
     return AutoTokenizer.from_pretrained("distilbert-base-uncased")
@@ -80,6 +81,7 @@ def test_unfindable_name_leaves_the_span_unchanged() -> None:
 
 
 def test_labels_follow_bio_scheme(tokenizer) -> None:
+    """Verify labels follow bio scheme."""
     document = "Built services with Java and Kubernetes daily."
     spans = [(20, 24), (29, 39)]
     _, offsets, labels, dropped = label_document(document, spans, tokenizer)
@@ -91,6 +93,7 @@ def test_labels_follow_bio_scheme(tokenizer) -> None:
 
 
 def test_labelled_tokens_cover_the_span_text(tokenizer) -> None:
+    """Verify labelled tokens cover the span text."""
     document = "Experience with scikit-learn and PostgreSQL."
     spans = [(16, 28), (33, 43)]
     _, offsets, labels, _ = label_document(document, spans, tokenizer)
@@ -115,6 +118,7 @@ def test_nested_spans_do_not_half_label_the_longer_one(tokenizer) -> None:
 
 
 def test_chunks_respect_the_token_budget(tokenizer) -> None:
+    """Verify chunks respect the token budget."""
     document = "Python Java Rust Go Kubernetes Docker. " * 40
     input_ids, offsets, labels, _ = label_document(document, [], tokenizer)
     chunks = chunk_document("x", input_ids, offsets, labels, tokenizer,
@@ -126,6 +130,7 @@ def test_chunks_respect_the_token_budget(tokenizer) -> None:
 
 
 def test_special_tokens_are_excluded_from_the_loss(tokenizer) -> None:
+    """Verify special tokens are excluded from the loss."""
     document = "Used Java and Docker."
     input_ids, offsets, labels, _ = label_document(document, [(5, 9)], tokenizer)
     chunk = chunk_document("x", input_ids, offsets, labels, tokenizer)[0]

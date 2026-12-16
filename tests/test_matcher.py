@@ -80,6 +80,7 @@ def test_every_returned_span_passes_the_canonical_rule() -> None:
                 "Docker", "Kubernetes", "Node.js", "C++", "machine learning"]
 )
 def test_known_surfaces_are_found(surface: str) -> None:
+    """Verify known surfaces are found."""
     index = SurfaceIndex.build([surface])
     assert index.find_all(PARAGRAPH), f"{surface!r} not found"
 
@@ -93,6 +94,7 @@ def test_punctuated_surfaces_stay_one_token() -> None:
 
 
 def test_multi_word_surface_is_matched_whole() -> None:
+    """Verify multi word surface is matched whole."""
     index = SurfaceIndex.build(["machine learning"])
     matches = index.find_all("Strong machine learning background.")
     assert len(matches) == 1
@@ -110,23 +112,27 @@ def test_longest_match_wins_at_a_position() -> None:
 
 
 def test_nested_matches_are_dropped_by_default() -> None:
+    """Verify nested matches are dropped by default."""
     index = SurfaceIndex.build(["data", "data science"])
     matches = index.find_all("A data science role.")
     assert [m.surface for m in matches] == ["data science"]
 
 
 def test_longest_only_false_returns_every_match() -> None:
+    """Verify longest only false returns every match."""
     index = SurfaceIndex.build(["data", "data science"])
     every = index.find_all("A data science role.", longest_only=False)
     assert {m.surface for m in every} == {"data", "data science"}
 
 
 def test_absent_surface_is_not_matched() -> None:
+    """Verify absent surface is not matched."""
     index = SurfaceIndex.build(["Fortran", "COBOL"])
     assert index.find_all(PARAGRAPH) == []
 
 
 def test_skill_ids_are_carried_through() -> None:
+    """Verify skill ids are carried through."""
     index = SurfaceIndex.build({"Java": "esco:java", "Spark": "seed:spark"})
     found = {m.surface: m.skill_id for m in index.find_all(PARAGRAPH)}
     assert found == {"Java": "esco:java", "Spark": "seed:spark"}
@@ -144,11 +150,13 @@ def test_surfaces_longer_than_the_cap_are_reported_not_hidden() -> None:
 
 
 def test_empty_surfaces_are_ignored() -> None:
+    """Verify empty surfaces are ignored."""
     index = SurfaceIndex.build(["", "   ", "Java"])
     assert index.surfaces == 1
 
 
 def test_empty_document_yields_nothing() -> None:
+    """Verify empty document yields nothing."""
     assert SurfaceIndex.build(["Java"]).find_all("") == []
 
 

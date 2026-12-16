@@ -112,6 +112,7 @@ class DryRunCounts:
 
     @property
     def mask_share(self) -> float:
+        """Return the share of tokens excluded from training loss."""
         return self.tokens_masked / max(self.tokens_total, 1)
 
 
@@ -185,6 +186,7 @@ def label_with_abstention(
         column_ids.add(canonical_form(surface))
 
     def mark(start: int, end: int, value: int) -> None:
+        """Mark tokens whose offsets overlap an entity span."""
         first = last = None
         for index, (token_start, token_end) in enumerate(offsets):
             if token_end <= token_start:

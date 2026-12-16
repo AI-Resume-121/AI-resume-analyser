@@ -121,6 +121,7 @@ class RenderRejected(ValueError):
         missing: tuple[str, ...] = (),
         fix_instruction: str = "",
     ) -> None:
+        """Initialize RenderRejected with its inputs and dependencies."""
         super().__init__(message)
         self.kinds = kinds
         self.missing = missing
@@ -351,6 +352,7 @@ def generate(
     guard = guard or RunGuard()
 
     def pairs_for(task: str) -> int:
+        """Count accepted pairs for the requested task."""
         return sum(1 for pair in accepted.values() if pair[0].task.value == task)
 
     try:

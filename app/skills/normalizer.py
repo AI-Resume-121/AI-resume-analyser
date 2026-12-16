@@ -124,6 +124,7 @@ class AliasMap:
         )
 
     def __len__(self) -> int:
+        """Return the number of alias mappings."""
         return len(self.mapping)
 
 
@@ -137,6 +138,7 @@ def _flatten_chains(mapping: dict[str, str], *, max_depth: int = 10) -> dict[str
         ValueError: If a cycle is detected.
     """
     flattened: dict[str, str] = {}
+    # Follow each alias until it reaches a terminal target; reject cycles.
     for alias, target in mapping.items():
         seen = {alias}
         current = target

@@ -51,36 +51,43 @@ def test_generation_is_deterministic() -> None:
 
 
 def test_different_seeds_produce_different_data() -> None:
+    """Verify different seeds produce different data."""
     assert generate(8, seed=1)[0].input != generate(8, seed=2)[0].input
 
 
 def test_every_span_is_exact(generated) -> None:
+    """Verify every span is exact."""
     for example in generated:
         assert example.spans_are_consistent(), f"{example.id} has a broken span"
 
 
 def test_every_label_validates_against_the_schema(generated) -> None:
+    """Verify every label validates against the schema."""
     for example in generated:
         parsed = example.parsed_output()
         assert isinstance(parsed, (ResumeExtraction, JobExtraction))
 
 
 def test_templated_labels_are_by_construction(generated) -> None:
+    """Verify templated labels are by construction."""
     for example in generated:
         assert example.provenance.label_source is LabelSource.BY_CONSTRUCTION
         assert example.provenance.method is GenerationMethod.TEMPLATED
 
 
 def test_everything_is_marked_synthetic(generated) -> None:
+    """Verify everything is marked synthetic."""
     assert all(example.provenance.synthetic for example in generated)
 
 
 def test_nothing_is_marked_human_verified_yet(generated) -> None:
     # Only the owner's review may set this, and only on the test split.
+    """Verify nothing is marked human verified yet."""
     assert not any(example.provenance.human_verified for example in generated)
 
 
 def test_both_tasks_are_represented(generated) -> None:
+    """Verify both tasks are represented."""
     tasks = {example.task.value for example in generated}
     assert tasks == {"resume_extraction", "job_extraction"}
 
@@ -114,6 +121,7 @@ def test_synthetic_phone_numbers_are_undialable(generated) -> None:
 
 
 def test_synthetic_phone_numbers_are_caught_by_the_scrubber(generated) -> None:
+    """Verify synthetic phone numbers are caught by the scrubber."""
     from app.parsing.pii_scrubber import scrub
 
     resumes = [e for e in generated if e.task.value == "resume_extraction"]
@@ -121,6 +129,7 @@ def test_synthetic_phone_numbers_are_caught_by_the_scrubber(generated) -> None:
 
 
 def test_graduation_precedes_first_employment(generated) -> None:
+    """Verify graduation precedes first employment."""
     import re
 
     for example in (e for e in generated if e.task.value == "resume_extraction"):
@@ -132,6 +141,7 @@ def test_graduation_precedes_first_employment(generated) -> None:
 
 
 def test_job_skills_are_all_classified(generated) -> None:
+    """Verify job skills are all classified."""
     for example in (e for e in generated if e.task.value == "job_extraction"):
         extraction = example.parsed_output()
         assert extraction.skills
@@ -139,6 +149,7 @@ def test_job_skills_are_all_classified(generated) -> None:
 
 
 def test_job_descriptions_contain_both_requirement_levels(generated) -> None:
+    """Verify job descriptions contain both requirement levels."""
     jobs = [e for e in generated if e.task.value == "job_extraction"]
     levels = {
         skill.requirement
@@ -149,6 +160,7 @@ def test_job_descriptions_contain_both_requirement_levels(generated) -> None:
 
 
 def test_skills_are_attributed_to_real_sections(generated) -> None:
+    """Verify skills are attributed to real sections."""
     sections = {
         skill.section.value
         for example in generated
@@ -170,6 +182,7 @@ def test_no_duplicate_concept_within_one_document(generated) -> None:
 
 
 def test_heldout_examples_use_unseen_vocabulary(generated) -> None:
+    """Verify heldout examples use unseen vocabulary."""
     by_subset: dict[str, list[int]] = {}
     for example in generated:
         by_subset.setdefault(example.tags.subset, []).append(
@@ -187,6 +200,7 @@ def test_heldout_examples_use_unseen_vocabulary(generated) -> None:
 
 
 def test_skill_pool_halves_are_disjoint(taxonomy, alias_map) -> None:
+    """Verify skill pool halves are disjoint."""
     pool = build_skill_pool(taxonomy, alias_map)
     train_ids = {surface.canonical_id for surface in pool.train}
     heldout_ids = {surface.canonical_id for surface in pool.heldout}
@@ -196,6 +210,7 @@ def test_skill_pool_halves_are_disjoint(taxonomy, alias_map) -> None:
 def test_skill_pool_partition_is_stable(taxonomy, alias_map) -> None:
     # Partition is by stable hash, so adding taxonomy concepts cannot move an
     # existing one from held-out into train.
+    """Verify skill pool partition is stable."""
     first = build_skill_pool(taxonomy, alias_map)
     second = build_skill_pool(taxonomy, alias_map)
     assert first.train_canonical_ids == second.train_canonical_ids
@@ -217,6 +232,7 @@ def test_allocation_has_no_content_overlap(generated) -> None:
 
 
 def test_allocation_assigns_every_example_exactly_once(generated) -> None:
+    """Verify allocation assigns every example exactly once."""
     splits = allocate(list(generated), test_size=12, val_size=12, seed=5)
     ids = [example.id for subset in splits.values() for example in subset]
     assert len(ids) == len(set(ids)) == GENERATED_COUNT
@@ -225,12 +241,14 @@ def test_allocation_assigns_every_example_exactly_once(generated) -> None:
 def test_allocation_respects_requested_sizes(mixed_pool) -> None:
     # Needs a pool with enough test-only examples: the allocator no longer tops
     # up a short test split from training templates.
+    """Verify allocation respects requested sizes."""
     splits = allocate(_copy(mixed_pool), test_size=12, val_size=20, seed=5)
     assert len(splits[SplitName.TEST]) == 12
     assert len(splits[SplitName.VAL]) == 20
 
 
 def test_test_split_contains_both_tasks(generated) -> None:
+    """Verify test split contains both tasks."""
     splits = allocate(list(generated), test_size=12, val_size=12, seed=5)
     tasks = {example.task.value for example in splits[SplitName.TEST]}
     assert tasks == {"resume_extraction", "job_extraction"}
@@ -263,6 +281,7 @@ def mixed_pool():
 
 
 def _copy(pool):
+    """Provide copy for this test."""
     return [e.model_copy(deep=True) for e in pool]
 
 
@@ -293,6 +312,7 @@ def test_free_form_test_half_is_only_paired_renderings(mixed_pool) -> None:
 
 
 def test_paired_renderings_never_reach_training(mixed_pool) -> None:
+    """Verify paired renderings never reach training."""
     splits = allocate(_copy(mixed_pool), test_size=20, val_size=20, seed=5)
     assert not [e for e in splits[SplitName.TRAIN] if e.tags.blueprint_id]
 
@@ -329,11 +349,13 @@ def test_heldout_examples_never_reach_training(mixed_pool) -> None:
 
 
 def test_allocation_refuses_to_leak_heldout_into_training(mixed_pool) -> None:
+    """Verify allocation refuses to leak heldout into training."""
     with pytest.raises(ValueError, match="leak into training"):
         allocate(_copy(mixed_pool), test_size=2, val_size=1, seed=5)
 
 
 def test_split_labels_are_written_onto_examples(generated) -> None:
+    """Verify split labels are written onto examples."""
     splits = allocate(list(generated), test_size=12, val_size=12, seed=5)
     for name, subset in splits.items():
         assert all(example.split is name for example in subset)
@@ -355,6 +377,7 @@ def test_frozen_splits_have_no_leakage() -> None:
 
 @pytest.mark.skipif(not MANIFEST_PATH.exists(), reason="splits not yet frozen")
 def test_manifest_hashes_match_the_split_files() -> None:
+    """Verify manifest hashes match the split files."""
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     for name, summary in manifest["splits"].items():
         actual = sorted(
@@ -364,6 +387,7 @@ def test_manifest_hashes_match_the_split_files() -> None:
 
 
 def test_slots_train_and_heldout_pools_are_disjoint() -> None:
+    """Verify slots train and heldout pools are disjoint."""
     import yaml
 
     slots = yaml.safe_load(
@@ -410,6 +434,7 @@ def _fake_pair(blueprint, document_a: str, document_b: str):
 
 @pytest.fixture(scope="module")
 def blueprint(taxonomy, alias_map):
+    """Provide blueprint for this test."""
     from data.gen.blueprints import build_blueprints
     from data.gen.skill_pool import build_skill_pool
 
@@ -441,6 +466,7 @@ def test_blueprint_seniority_matches_experience(taxonomy, alias_map) -> None:
 
 
 def test_blueprints_are_deterministic(taxonomy, alias_map) -> None:
+    """Verify blueprints are deterministic."""
     from data.gen.blueprints import build_blueprints
     from data.gen.skill_pool import build_skill_pool
 
@@ -460,6 +486,7 @@ def test_paired_renderings_share_one_gold_skill_set(blueprint) -> None:
 
 
 def test_paired_renderings_have_their_own_spans(blueprint) -> None:
+    """Verify paired renderings have their own spans."""
     first, second = _fake_pair(blueprint, _render(blueprint, style="terse"),
                                _render(blueprint, style="prose"))
     assert first.spans_are_consistent() and second.spans_are_consistent()
@@ -479,6 +506,7 @@ def test_rendering_missing_a_skill_is_rejected(blueprint) -> None:
 
 
 def test_renderers_are_distinguishable(blueprint) -> None:
+    """Verify renderers are distinguishable."""
     first, second = _fake_pair(blueprint, _render(blueprint, style="terse"),
                                _render(blueprint, style="prose"))
     assert first.provenance.generator.requested_model != second.provenance.generator.requested_model
@@ -502,6 +530,7 @@ def test_pairs_are_never_split_across_splits(generated, blueprint) -> None:
 
 
 def test_split_integrity_check_catches_a_broken_pair(blueprint) -> None:
+    """Verify split integrity check catches a broken pair."""
     from data.gen.make_splits import _assert_pairs_intact
 
     first, second = _fake_pair(blueprint, _render(blueprint, style="terse"),

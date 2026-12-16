@@ -40,6 +40,7 @@ def lf_hash(data: bytes) -> str:
 
 
 def raw_hash(data: bytes) -> str:
+    """Return a short SHA-256 fingerprint of raw bytes."""
     return hashlib.sha256(data).hexdigest()[:16]
 
 
@@ -78,6 +79,7 @@ def check(rows: list[tuple[str, str]], root: Path, hasher) -> tuple[int, int, in
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the verify freeze command-line workflow."""
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--derive-lf", action="store_true")

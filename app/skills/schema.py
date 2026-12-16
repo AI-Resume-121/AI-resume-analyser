@@ -83,9 +83,11 @@ class Taxonomy:
 
     def __post_init__(self) -> None:
         # Bypass frozen= to fill the derived index.
+        """Build the skill ID lookup index after initialization."""
         object.__setattr__(self, "_by_id", {s.skill_id: s for s in self.skills})
 
     def __len__(self) -> int:
+        """Return the number of skills in the taxonomy."""
         return len(self.skills)
 
     def get(self, skill_id: str) -> Skill | None:

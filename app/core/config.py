@@ -94,6 +94,7 @@ class AppSettings(BaseSettings):
 
     @model_validator(mode="after")
     def _overlap_fits_in_chunk(self) -> AppSettings:
+        """Reject chunk overlap settings that would consume the whole chunk."""
         if self.chunk_overlap_tokens >= self.chunk_max_tokens:
             raise ValueError(
                 "chunk_overlap_tokens must be smaller than chunk_max_tokens, "

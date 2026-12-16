@@ -23,6 +23,7 @@ from data.gen.spend_ledger import (
 
 @pytest.fixture
 def ledger_path(tmp_path: Path) -> Path:
+    """Provide ledger path for this test."""
     return tmp_path / "spend_ledger.json"
 
 
@@ -30,12 +31,14 @@ def ledger_path(tmp_path: Path) -> Path:
 def ledger(ledger_path: Path) -> SpendLedger:
     # Overhead pinned explicitly: the arithmetic below must not move when the
     # production default is recalibrated from dashboard measurements.
+    """Provide ledger for this test."""
     return SpendLedger(
         path=ledger_path, cap_inr=Decimal("50"), per_call_overhead_inr=Decimal("0.02")
     )
 
 
 def _price(inr_per_mtok: str = "200") -> ModelPrice:
+    """Provide price for this test."""
     return ModelPrice.from_inr_per_mtok(Decimal(inr_per_mtok), Decimal(inr_per_mtok))
 
 
@@ -43,6 +46,7 @@ def _price(inr_per_mtok: str = "200") -> ModelPrice:
 
 
 def test_usd_converts_at_the_conservative_rate() -> None:
+    """Verify usd converts at the conservative rate."""
     price = ModelPrice.from_usd_per_mtok(Decimal("0.15"), Decimal("0.60"))
     assert price.prompt_inr_per_mtok == Decimal("15.00")
     assert price.completion_inr_per_mtok == Decimal("60.00")
@@ -62,12 +66,14 @@ def test_higher_assumed_rate_gives_a_smaller_usd_allowance() -> None:
 
 
 def test_pessimistic_default_is_used_when_no_price_is_known() -> None:
+    """Verify pessimistic default is used when no price is known."""
     price = ModelPrice.pessimistic()
     assert price.basis == "pessimistic_default"
     assert price.prompt_inr_per_mtok == PESSIMISTIC_INR_PER_MTOK
 
 
 def test_inr_prices_are_not_converted() -> None:
+    """Verify inr prices are not converted."""
     price = ModelPrice.from_inr_per_mtok(Decimal("15"), Decimal("60"))
     assert price.basis == "gateway_inr"
     assert price.usd_to_inr is None
@@ -76,12 +82,14 @@ def test_inr_prices_are_not_converted() -> None:
 def test_cost_is_rounded_up() -> None:
     # 1 token at 200 INR/Mtok = 0.0002 INR, below the 0.0001 quantum boundary
     # only if rounded down. Rounding up keeps the ledger from understating.
+    """Verify cost is rounded up."""
     price = _price()
     assert price.cost_inr(1, 0, overhead_inr=Decimal("0")) == Decimal("0.0002")
     assert price.cost_inr(0, 1, overhead_inr=Decimal("0")) == Decimal("0.0002")
 
 
 def test_per_call_overhead_is_charged() -> None:
+    """Verify per call overhead is charged."""
     price = _price()
     with_overhead = price.cost_inr(100, 100, overhead_inr=Decimal("0.02"))
     without = price.cost_inr(100, 100, overhead_inr=Decimal("0"))
@@ -89,6 +97,7 @@ def test_per_call_overhead_is_charged() -> None:
 
 
 def test_price_describe_names_unit_and_basis() -> None:
+    """Verify price describe names unit and basis."""
     assert "gateway_usd" in ModelPrice.from_usd_per_mtok(
         Decimal("1"), Decimal("2")
     ).describe()
@@ -101,6 +110,7 @@ def test_price_describe_names_unit_and_basis() -> None:
 
 
 def test_spend_accumulates_across_calls(ledger: SpendLedger) -> None:
+    """Verify spend accumulates across calls."""
     price = _price()
     for _ in range(3):
         ledger.record(
@@ -129,6 +139,7 @@ def test_total_survives_a_restart(ledger_path: Path) -> None:
 
 
 def test_remaining_never_goes_negative(ledger_path: Path) -> None:
+    """Verify remaining never goes negative."""
     small = SpendLedger(path=ledger_path, cap_inr=Decimal("0.01"))
     small.record(
         script="t", model="m", price=_price(),
@@ -139,6 +150,7 @@ def test_remaining_never_goes_negative(ledger_path: Path) -> None:
 
 def test_ledger_is_written_immediately(ledger: SpendLedger, ledger_path: Path) -> None:
     # An interrupted run must leave an accurate total, not an understated one.
+    """Verify ledger is written immediately."""
     ledger.record(
         script="t", model="m", price=_price(),
         prompt_tokens=10, completion_tokens=10, max_output_tokens=2048,
@@ -170,6 +182,7 @@ def test_missing_usage_is_charged_at_the_full_output_budget(ledger: SpendLedger)
 
 
 def test_call_is_blocked_before_the_cap_is_breached(ledger_path: Path) -> None:
+    """Verify call is blocked before the cap is breached."""
     ledger = SpendLedger(path=ledger_path, cap_inr=Decimal("1"))
     price = _price()
     with pytest.raises(BudgetExceeded, match="stopping before this call"):
@@ -208,13 +221,16 @@ def test_stop_rule_uses_worst_case_not_average(ledger_path: Path) -> None:
 
 
 def test_an_exhausted_ledger_blocks_every_further_call(ledger_path: Path) -> None:
+    """Verify an exhausted ledger blocks every further call."""
     ledger = SpendLedger(path=ledger_path, cap_inr=Decimal("0.001"))
     with pytest.raises(BudgetExceeded):
         ledger.assert_room_for(_price(), max_prompt_tokens=320, max_output_tokens=1600)
 
 
 def test_cheaper_price_allows_more_calls(ledger_path: Path) -> None:
+    """Verify cheaper price allows more calls."""
     def calls_possible(inr_per_mtok: str) -> int:
+        """Provide calls possible for this test."""
         path = ledger_path.with_name(f"l{inr_per_mtok}.json")
         ledger = SpendLedger(path=path, cap_inr=Decimal("10"))
         price = _price(inr_per_mtok)
@@ -255,12 +271,14 @@ def test_calibrated_prices_overestimate_the_measured_bill() -> None:
 
 
 def test_default_cap_is_one_hundred_rupees() -> None:
+    """Verify default cap is one hundred rupees."""
     from data.gen.spend_ledger import DEFAULT_CAP_INR
 
     assert DEFAULT_CAP_INR == Decimal("100")
 
 
 def test_single_expensive_call_stops_the_run(ledger: SpendLedger) -> None:
+    """Verify single expensive call stops the run."""
     from data.gen.spend_ledger import CostAnomaly
 
     with pytest.raises(CostAnomaly, match="ceiling"):
@@ -273,6 +291,7 @@ def test_single_expensive_call_stops_the_run(ledger: SpendLedger) -> None:
 
 
 def test_call_far_above_the_run_median_stops_the_run(ledger: SpendLedger) -> None:
+    """Verify call far above the run median stops the run."""
     from data.gen.spend_ledger import CostAnomaly
 
     price = _price("15")
@@ -288,6 +307,7 @@ def test_call_far_above_the_run_median_stops_the_run(ledger: SpendLedger) -> Non
 
 
 def test_normal_variation_is_not_an_anomaly(ledger: SpendLedger) -> None:
+    """Verify normal variation is not an anomaly."""
     price = _price("15")
     for completion in (500, 700, 900, 600, 1200, 1600, 400):
         ledger.record(script="t", model="m", price=price,
@@ -296,6 +316,7 @@ def test_normal_variation_is_not_an_anomaly(ledger: SpendLedger) -> None:
 
 
 def test_repeated_failures_stop_the_run() -> None:
+    """Verify repeated failures stop the run."""
     from data.gen.spend_ledger import RunawayStop, RunGuard
 
     guard = RunGuard(max_consecutive_failures=3)
@@ -306,6 +327,7 @@ def test_repeated_failures_stop_the_run() -> None:
 
 
 def test_a_success_resets_the_failure_streak() -> None:
+    """Verify a success resets the failure streak."""
     from data.gen.spend_ledger import RunGuard
 
     guard = RunGuard(max_consecutive_failures=3)
@@ -316,6 +338,7 @@ def test_a_success_resets_the_failure_streak() -> None:
 
 
 def test_call_count_limit_stops_a_runaway_loop() -> None:
+    """Verify call count limit stops a runaway loop."""
     from data.gen.spend_ledger import RunawayStop, RunGuard
 
     guard = RunGuard(max_calls=3)

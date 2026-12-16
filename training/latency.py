@@ -52,6 +52,7 @@ WARMUP = 5
 
 
 def summary(seconds: list[float]) -> dict[str, float]:
+    """Summarize per-document inference time."""
     return {"mean_s": statistics.fmean(seconds), "median_s": statistics.median(seconds),
             "max_s": max(seconds), "documents": len(seconds)}
 
@@ -67,6 +68,7 @@ def time_tagger(rows) -> list[float]:
     ).to(device).eval()
 
     def infer(row) -> set[tuple[int, int]]:
+        """Tokenize, batch, and run model inference for one document."""
         ids, offsets, labels, _ = label_document(row.input, [], tokenizer)
         chunks = chunk_document(row.id, ids, offsets, labels, tokenizer)
         batch = collate(chunks, tokenizer.pad_token_id)

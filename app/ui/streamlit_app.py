@@ -39,6 +39,7 @@ ACTION = {"add_if_true": "Add, if true", "learn": "Learn"}
 
 @st.cache_resource
 def _logging_configured() -> bool:
+    """Configure application logging once for the UI."""
     configure_logging()
     return True
 
@@ -50,17 +51,21 @@ def skill(name: str, canonical: str) -> str:
 
 
 def table(headers: list[str], rows: list[list[str]]) -> str:
+    """Render table headers and rows as HTML."""
     head = "".join(f"<th style='text-align:left'>{h}</th>" for h in headers)
     body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
     return f"<table style='width:100%'><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
 
 
 def quote(text: str) -> str:
+    """Escape text and wrap it in an HTML quotation element."""
     return f"<q>{html.escape(text)}</q>"
 
 
 def render(result: AnalysisResult) -> None:
+    """Display analysis scores, evidence, gaps, and suggestions."""
     c = result.components
+    # Show component scores alongside the combined score so users can audit it.
     cols = st.columns(3)
     cols[0].metric("Match score", "n/a" if result.score is None else f"{result.score:.0%}")
     cols[1].metric("Skill coverage", "n/a" if c.coverage is None else f"{c.coverage:.0%}")
@@ -122,10 +127,12 @@ def render(result: AnalysisResult) -> None:
 
 
 def main() -> None:
+    """Set up the Streamlit page and run the resume analysis UI."""
     st.set_page_config(page_title="Resume and job skill match", layout="wide")
     _logging_configured()
     settings = get_app_settings()
     if "tools" not in st.session_state:
+        # Keep expensive extractor and model instances across Streamlit reruns.
         st.session_state.tools = session_tools(settings)
 
     st.title("Resume and job description skill match")

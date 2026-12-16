@@ -30,6 +30,7 @@ def scoring_table(taxonomy: Taxonomy, alias_map: AliasMap) -> dict[str, str]:
     ``alias_map.resolve``.
     """
     table: dict[str, str] = {}
+    # Preserve the first concept to claim a normalized label or display alias.
     for skill in taxonomy.skills:
         for label in skill.all_labels:
             table.setdefault(canonical_form(label), skill.skill_id)
@@ -90,6 +91,7 @@ def matching_surfaces(
     allowed = set(allowed_ids) if allowed_ids is not None else None
 
     def keep(key: str) -> bool:
+        """Decide whether a skill key belongs in the selected surface table."""
         if allowed is not None:
             return key in allowed
         # A fallback key (an alias whose target carries no taxonomy label) is

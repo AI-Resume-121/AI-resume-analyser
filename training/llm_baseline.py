@@ -201,6 +201,7 @@ def nearest_rank(values: list[int], quantile: float) -> int:
 
 
 def token_line(label: str, values: list[int]) -> str:
+    """Format token usage statistics for the report."""
     if not values:
         return f"  {label:22} (no uncached calls)"
     return (f"  {label:22} mean {statistics.fmean(values):7.1f}  "
@@ -210,6 +211,7 @@ def token_line(label: str, values: list[int]) -> str:
 
 def macro(gold: dict[str, set[str]], predicted: dict[str, set[str]],
           docs: set[str]) -> dict[str, float]:
+    """Average document-level precision, recall, and F1."""
     scores = [set_prf(gold[d], predicted.get(d, set())) for d in sorted(docs)]
     return {"precision": statistics.fmean(s[0] for s in scores),
             "recall": statistics.fmean(s[1] for s in scores),
@@ -249,6 +251,7 @@ class QuoteScored:
 
 
 def _items(payload) -> list:
+    """Read the skills list from a parsed LLM response."""
     if isinstance(payload, dict):
         skills = payload.get("skills")
         return skills if isinstance(skills, list) else []
@@ -256,6 +259,7 @@ def _items(payload) -> list:
 
 
 def _pairs(payload, quote_of) -> tuple[list[tuple[str, str]], int]:
+    """Extract skill and quote pairs while counting malformed items."""
     pairs: list[tuple[str, str]] = []
     malformed = 0
     for item in _items(payload):
@@ -276,6 +280,7 @@ def v2_pairs(payload) -> tuple[list[tuple[str, str]], int]:
 def v1_pairs(payload) -> tuple[list[tuple[str, str]], int]:
     """``(name, quote)`` pairs from a v1 payload, offsets ignored (post-hoc)."""
     def quote_of(item):
+        """Read the evidence text from a response item."""
         span = item.get("evidence_span")
         return span.get("text") if isinstance(span, dict) else None
     return _pairs(payload, quote_of)
@@ -370,6 +375,7 @@ def load_validation():
     table = scoring_table(load_taxonomy(), alias_map)
 
     def key_of(text: str) -> str:
+        """Map a skill surface to its canonical key."""
         return canonical_key(text, alias_map, table)
 
     gold = {row.id: {key_of(s["name"]) for s in row.output["skills"]} for row in rows}
